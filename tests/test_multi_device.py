@@ -36,4 +36,14 @@ def test_manifest_version():
     manifest = json.loads(
         (COMPONENT / "manifest.json").read_text()
     )
-    assert manifest["version"] == "1.6.0"
+    assert manifest["version"] == "1.6.1"
+
+
+def test_minimum_home_assistant_version():
+    """Verify the declared Home Assistant compatibility floor."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    metadata = json.loads((root / "hacs.json").read_text())
+
+    assert metadata["homeassistant"] == "2026.11.1"
