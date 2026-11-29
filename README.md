@@ -591,3 +591,27 @@ Install Pironman 5 through HACS and follow the Quick Start for your Home Assista
 The main integration communicates through the local REST API. See the IR / HAIR instructions for optional infrared functionality.
 
 <!-- github-seo:end -->
+
+## Standalone Python library
+
+Starting with v1.6.0, the integration uses the
+python-pironman Python library for REST API communication.
+
+- [Python library on GitHub](https://github.com/ChristophKomenda/python-pironman)
+- [Python package on PyPI](https://pypi.org/project/python-pironman/0.2.0/)
+
+Home Assistant automatically installs python-pironman 0.2.0.
+
+The library provides four read and eleven write endpoints,
+including monitoring, GPIO fan, RGB and OLED controls.
+
+Existing Home Assistant entity identifiers, device identifiers,
+configuration entries and control interfaces are preserved.
+
+The standalone library has been tested on two physical
+Pironman 5 Max devices running API version 1.3.21.
+
+Other hardware variants remain physically unverified.
+Fan mode validation used same-value writes.
+
+Persistent vendor device identity remains pending upstream support.

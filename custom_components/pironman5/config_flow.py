@@ -1,11 +1,12 @@
 """Configuration and options flow for Pironman 5."""
 import logging
 import aiohttp
+from pironman import PironmanClient, PironmanError
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from .const import API_PATH, DEFAULT_HOST, DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,15 +20,14 @@ async def validate_connection(hass, host, port):
     if not host or '/' in host or ':' in host or ' ' in host:
         raise ValueError("Invalid hostname or IPv4 address")
     session = async_get_clientsession(hass)
-    async with session.get(
-        f"http://{host}:{port}{API_PATH}/get-device-info",
-        timeout=aiohttp.ClientTimeout(total=5),
-    ) as response:
-        response.raise_for_status()
-        result = await response.json()
-    if not isinstance(result, dict) or result.get("status") is not True:
-        raise ValueError("Invalid Pironman API response")
-    return result.get("data") or {}
+    client = PironmanClient(
+        host,
+        session,
+        port=port,
+        timeout=5,
+    )
+    return await client.async_get_device_info()
+
 
 class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -44,7 +44,7 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     title=MODEL_NAMES[model] if model else info.get("name", "Pironman 5"),
                     data=user_input,
                 )
-            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            except (PironmanError, aiohttp.ClientError, TimeoutError, ValueError) as err:
                 _LOGGER.debug("Pironman connection error: %s", err)
                 errors["base"] = "cannot_connect"
             except Exception:
@@ -79,7 +79,7 @@ class Pironman5OptionsFlow(config_entries.OptionsFlow):
                         user_input[CONF_IR_DEVICE_ID] = ident
                 if not errors:
                     return self.async_create_entry(title="", data=user_input)
-            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            except (PironmanError, aiohttp.ClientError, TimeoutError, ValueError) as err:
                 _LOGGER.debug("Pironman options connection error: %s", err)
                 errors["base"] = "cannot_connect"
             except Exception:
