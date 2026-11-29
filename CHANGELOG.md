@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.8.0-beta.1] - Unreleased
+
+### Added
+
+- 30 optional numeric system diagnostic sensors.
+- Eight optional Raspberry Pi hardware-health binary sensors.
+- Extended memory and swap diagnostics.
+- CPU, memory and I/O Pressure Stall Information (PSI).
+- System load, uptime and process count.
+- Raw firmware throttling bitmask.
+- Current and historical firmware health flags.
+- Dynamic discovery and registry restoration.
+- Regression tests using the hardware-validated upstream payload.
+
+### Compatibility
+
+- Existing entity and device identifiers are unchanged.
+- Missing diagnostic fields do not create false healthy states.
+- Older Pironman firmware remains supported.
+- No additional API requests or host permissions.
+- python-pironman remains pinned to 0.2.0.
+
+### Upstream status
+
+These optional fields are proposed in SunFounder pull requests:
+
+- https://github.com/sunfounder/sf_rpi_status/pull/2
+- https://github.com/sunfounder/sf_rpi_status/pull/3
+- https://github.com/sunfounder/pm_auto/pull/31
+
+Official vendor availability and Home Assistant runtime
+validation of the beta remain pending.
+
 ## [1.7.0]
 
 ### Added

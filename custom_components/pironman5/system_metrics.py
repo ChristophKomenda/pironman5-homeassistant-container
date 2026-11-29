@@ -5,7 +5,54 @@ import re
 
 CORE_PATTERN = re.compile(r"cpu_(0|[1-9][0-9]*)_percent")
 
+EXTENDED_DATA_SIZE_METRICS = (
+    "memory_free",
+    "memory_cached",
+    "memory_buffers",
+    "swap_total",
+    "swap_used",
+    "swap_free",
+    "swap_sin",
+    "swap_sout",
+)
+
+EXTENDED_PERCENT_METRICS = (
+    "swap_percent",
+    *(
+        f"psi_{resource}_{scope}_{average}"
+        for resource in ("cpu", "memory", "io")
+        for scope in (
+            ("some",) if resource == "cpu"
+            else ("some", "full")
+        )
+        for average in ("avg10", "avg60", "avg300")
+    ),
+)
+
+EXTENDED_SYSTEM_METRICS = (
+    *EXTENDED_DATA_SIZE_METRICS,
+    *EXTENDED_PERCENT_METRICS,
+    "load_1m",
+    "load_5m",
+    "load_15m",
+    "uptime_seconds",
+    "process_count",
+    "throttling_flags",
+)
+
+HEALTH_FLAGS = (
+    "rpi_undervoltage",
+    "rpi_frequency_capped",
+    "rpi_throttled",
+    "rpi_soft_temperature_limit",
+    "rpi_undervoltage_occurred",
+    "rpi_frequency_capped_occurred",
+    "rpi_throttling_occurred",
+    "rpi_soft_temperature_limit_occurred",
+)
+
 STATIC_METRICS = (
+    *EXTENDED_SYSTEM_METRICS,
     "cpu_count",
     "cpu_freq_min",
     "cpu_freq_max",
@@ -38,6 +85,23 @@ def metric_value(data, key):
     if CORE_PATTERN.fullmatch(key) and value > 100:
         return None
 
+    if key in EXTENDED_PERCENT_METRICS:
+        return value if value <= 100 else None
+
+    if key in (
+        *EXTENDED_DATA_SIZE_METRICS,
+        "uptime_seconds",
+        "process_count",
+        "throttling_flags",
+    ):
+        if int(value) != value:
+            return None
+
+        if key == "throttling_flags" and value > 0xFFFFFFFF:
+            return None
+
+        return int(value)
+
     if key == "cpu_count":
         if value < 1 or int(value) != value:
             return None
@@ -62,4 +126,29 @@ def discover_system_metrics(data):
         key: metric_value(data, key)
         for key in data
         if metric_value(data, key) is not None
+    }
+
+
+def health_flag_value(data, key):
+    """Return a valid health flag without inventing a healthy state."""
+    if not isinstance(data, dict) or key not in HEALTH_FLAGS:
+        return None
+
+    value = data.get(key)
+
+    if type(value) not in (int, float, bool):
+        return None
+
+    if value not in (0, 1):
+        return None
+
+    return bool(value)
+
+
+def discover_health_flags(data):
+    """Return explicitly reported firmware health flags."""
+    return {
+        key: health_flag_value(data, key)
+        for key in HEALTH_FLAGS
+        if health_flag_value(data, key) is not None
     }

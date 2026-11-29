@@ -15,6 +15,7 @@ from homeassistant.const import (
 
 from .coordinator import PironmanCoordinator, available_storage_devices
 from .entity import PironmanEntity
+from .extended_metrics import configure_extended_sensor
 from .system_metrics import (
     CORE_PATTERN,
     discover_system_metrics,
@@ -370,7 +371,7 @@ class PironmanRGBLEDCount(PironmanEntity, SensorEntity):
 
 
 class PironmanSystemMetric(PironmanEntity, SensorEntity):
-    """Read-only optional CPU and memory diagnostics."""
+    """Read-only optional system and hardware diagnostics."""
 
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -410,12 +411,21 @@ class PironmanSystemMetric(PironmanEntity, SensorEntity):
             self._attr_suggested_unit_of_measurement = UnitOfFrequency.GIGAHERTZ
             self._attr_suggested_display_precision = 2
 
-        elif metric.startswith("memory_"):
+        elif metric in ("memory_available", "memory_total"):
             self._attr_name = names[metric]
             self._attr_device_class = SensorDeviceClass.DATA_SIZE
             self._attr_native_unit_of_measurement = UnitOfInformation.BYTES
             self._attr_suggested_unit_of_measurement = UnitOfInformation.GIBIBYTES
             self._attr_suggested_display_precision = 2
+
+        else:
+            configure_extended_sensor(
+                self,
+                metric,
+                SensorDeviceClass,
+                SensorStateClass,
+                UnitOfInformation,
+            )
 
     @property
     def available(self):
