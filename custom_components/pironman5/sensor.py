@@ -15,6 +15,12 @@ from homeassistant.const import (
 
 from .coordinator import PironmanCoordinator, available_storage_devices
 from .entity import PironmanEntity
+from .system_metrics import (
+    CORE_PATTERN,
+    discover_system_metrics,
+    is_supported_metric,
+    metric_value,
+)
 
 
 SENSORS = [
@@ -99,6 +105,33 @@ async def async_setup_entry(hass, entry, async_add_entities):
             entities.append(PironmanSensor(
                 coordinator, entry.entry_id, key, name, device_class, unit, data_key
             ))
+
+        # Optional system metrics, including dynamically reported CPU cores.
+        metrics = set(discover_system_metrics(data))
+
+        # Restore existing entities even when their readings are temporarily absent.
+        prefix = f"{entry.entry_id}_system_"
+        for reg_entity in er.async_entries_for_config_entry(
+            registry, entry.entry_id
+        ):
+            if (
+                reg_entity.domain == "sensor"
+                and reg_entity.platform == "pironman5"
+                and reg_entity.unique_id.startswith(prefix)
+            ):
+                metric = reg_entity.unique_id[len(prefix):]
+                if is_supported_metric(metric):
+                    metrics.add(metric)
+
+        for metric in sorted(metrics):
+            key = f"system_{metric}"
+            if key not in known:
+                known.add(key)
+                entities.append(
+                    PironmanSystemMetric(
+                        coordinator, entry.entry_id, metric
+                    )
+                )
 
         # Network addresses require a successful optional vendor API response.
         for interface in sorted(coordinator.network_addresses):
@@ -334,3 +367,65 @@ class PironmanRGBLEDCount(PironmanEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.data.get("rgb_led_count")
+
+
+class PironmanSystemMetric(PironmanEntity, SensorEntity):
+    """Read-only optional CPU and memory diagnostics."""
+
+    _attr_has_entity_name = True
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator, entry_id, metric):
+        super().__init__(coordinator)
+
+        self._metric = metric
+        self._attr_unique_id = f"{entry_id}_system_{metric}"
+
+        names = {
+            "cpu_count": "CPU Core Count",
+            "cpu_freq_min": "CPU Minimum Frequency",
+            "cpu_freq_max": "CPU Maximum Frequency",
+            "memory_available": "Memory Available",
+            "memory_total": "Memory Total",
+        }
+
+        core = CORE_PATTERN.fullmatch(metric)
+
+        if core:
+            self._attr_name = f"CPU Core {core.group(1)} Usage"
+            self._attr_native_unit_of_measurement = PERCENTAGE
+            self._attr_suggested_display_precision = 1
+            self._attr_icon = "mdi:cpu-64-bit"
+
+        elif metric == "cpu_count":
+            self._attr_name = names[metric]
+            self._attr_icon = "mdi:cpu-64-bit"
+            self._attr_suggested_display_precision = 0
+
+        elif metric.startswith("cpu_freq_"):
+            self._attr_name = names[metric]
+            self._attr_device_class = SensorDeviceClass.FREQUENCY
+            self._attr_native_unit_of_measurement = UnitOfFrequency.MEGAHERTZ
+            self._attr_suggested_unit_of_measurement = UnitOfFrequency.GIGAHERTZ
+            self._attr_suggested_display_precision = 2
+
+        elif metric.startswith("memory_"):
+            self._attr_name = names[metric]
+            self._attr_device_class = SensorDeviceClass.DATA_SIZE
+            self._attr_native_unit_of_measurement = UnitOfInformation.BYTES
+            self._attr_suggested_unit_of_measurement = UnitOfInformation.GIBIBYTES
+            self._attr_suggested_display_precision = 2
+
+    @property
+    def available(self):
+        """Keep registered entities when readings become unavailable."""
+        return (
+            super().available
+            and metric_value(self.coordinator.data, self._metric) is not None
+        )
+
+    @property
+    def native_value(self):
+        """Return the validated native API reading."""
+        return metric_value(self.coordinator.data, self._metric)

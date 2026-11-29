@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.7.0]
+
+### Added
+
+- Dynamic per-core CPU utilization sensors.
+- CPU core count and minimum/maximum frequency sensors.
+- Available and total memory sensors.
+- Optional system metric discovery through the existing REST API.
+- Numeric validation and graceful handling of missing readings.
+- Restoration of previously registered optional system sensors.
+- Dedicated system metric regression tests.
+
+### Compatibility
+
+- Existing entity and device identifiers remain unchanged.
+- Older API versions may omit the optional metrics.
+- No additional privileges or host access required.
+- No additional API requests.
+- python-pironman remains pinned to 0.2.0.
+
+### Hardware validation
+
+- CPU and memory API fields confirmed on a Raspberry Pi 5
+  with Pironman 5 Max.
+- Home Assistant runtime validation pending.
+
+
 ## [1.6.0]
 
 ### Changed
