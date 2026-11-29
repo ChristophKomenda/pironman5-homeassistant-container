@@ -6,6 +6,8 @@ import logging
 import re
 from typing import Any
 
+from pironman import PironmanClient
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -44,6 +46,12 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.port = port
         self.base_url = f"http://{host}:{port}{API_PATH}"
         self.session = async_get_clientsession(hass)
+        self.client = PironmanClient(
+            host,
+            self.session,
+            port=port,
+            timeout=5,
+        )
         self.device_info_data: dict[str, Any] = {}
         self.peripherals: frozenset[str] | None = None
         self.model_key: str | None = None
@@ -77,14 +85,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_get_device_info(self) -> dict[str, Any]:
         try:
-            async with self.session.get(f"{self.base_url}/get-device-info", timeout=5) as response:
-                response.raise_for_status()
-                result = await response.json()
-            if not result.get("status"):
-                raise UpdateFailed("Pironman API returned status=false for get-device-info")
-            raw_data = result.get("data")
-            if not isinstance(raw_data, dict):
-                raise UpdateFailed("Invalid get-device-info data")
+            raw_data = await self.client.async_get_device_info()
             self.device_info_data = raw_data
             peripherals = raw_data.get("peripherals")
             if isinstance(peripherals, list) and all(isinstance(item, str) for item in peripherals):
@@ -116,33 +117,16 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return
         self._next_network_refresh = monotonic() + 60
         try:
-            async with self.session.get(f"{self.base_url}/get-ips", timeout=5) as response:
-                response.raise_for_status()
-                result = await response.json()
-            if not isinstance(result, dict) or result.get("status") is not True:
-                self.network_addresses = {}
-                return
-            self.network_addresses = extract_ip_addresses(result.get("data"))
+            data = await self.client.async_get_ips()
+            self.network_addresses = extract_ip_addresses(data)
         except Exception as err:
             self.network_addresses = {}
             _LOGGER.debug("Optional get-ips endpoint unavailable: %s", err)
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
-            async with self.session.get(f"{self.base_url}/get-data", timeout=5) as response:
-                response.raise_for_status()
-                data_result = await response.json()
-            async with self.session.get(f"{self.base_url}/get-config", timeout=5) as response:
-                response.raise_for_status()
-                config_result = await response.json()
-            if not data_result.get("status"):
-                raise UpdateFailed("Pironman API returned status=false for get-data")
-            if not config_result.get("status"):
-                raise UpdateFailed("Pironman API returned status=false for get-config")
-            data = data_result.get("data", {})
-            config_data = config_result.get("data", {})
-            if not isinstance(data, dict) or not isinstance(config_data, dict):
-                raise UpdateFailed("Invalid Pironman API payload")
+            data = await self.client.async_get_data()
+            config_data = await self.client.async_get_config()
             config = config_data.get("system", {})
             if not isinstance(config, dict):
                 raise UpdateFailed("Invalid Pironman configuration payload")
@@ -205,13 +189,8 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     async def post(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any]:
-        url = f"{self.base_url}/{endpoint}"
         try:
-            async with self.session.post(url, json=payload, timeout=5) as response:
-                response.raise_for_status()
-                result = await response.json()
-            if not result.get("status"):
-                raise UpdateFailed(f"Pironman API rejected request: {result}")
+            result = await self.client.async_post(endpoint, payload)
             await self.async_request_refresh()
             return result
         except Exception as err:

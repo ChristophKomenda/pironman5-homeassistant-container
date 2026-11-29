@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.6.0]
+
+### Changed
+
+- Migrate REST communication to python-pironman 0.2.0.
+- Delegate monitoring and hardware control requests
+  to the standalone asynchronous Python library.
+- Use the library during configuration flow validation.
+- Preserve existing entity and device identifiers.
+- Preserve existing control refresh behavior.
+
+### Dependencies
+
+- python-pironman==0.2.0
+
+### Testing
+
+- Add library migration regression tests.
+- Add write delegation and failure handling tests.
+
+### Compatibility
+
+No device registry migration is introduced.
+Existing IR handling remains unchanged.
+
 ## [1.4.0] - 2026-11-18
 
 ### Added
