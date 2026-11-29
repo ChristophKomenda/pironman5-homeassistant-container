@@ -57,12 +57,13 @@ A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)**
 | | |
 |---|---|
 | **Hardware** | Pironman 5 family (see verification matrix below) |
-| **Home Assistant** | 2024.1.0 or newer |
+| **Home Assistant** | v1.6.0 validated on 2026.11.1 Container; minimum version under review |
 | **Connection** | Local Pironman REST API, default TCP port `34001` |
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.5.0` (check GitHub Releases for the latest published tag) |
+| **Integration version** | `1.6.0` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Python SDK** | [python-pironman v0.2.0](https://pypi.org/project/python-pironman/0.2.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
 
@@ -72,7 +73,7 @@ The integration includes **automatic model detection**, a **manual model overrid
 
 | Hardware | Integration status | Hardware verification |
 |---|---|---|
-| SunFounder Pironman 5 Max | Implemented | **Maintainer-tested** with Home Assistant Container 2026.10.1 and Pironman API 1.3.20 |
+| SunFounder Pironman 5 Max | Implemented | **Maintainer-tested** on two devices with Home Assistant Container 2026.11.1 and Pironman API 1.3.21 |
 | SunFounder Pironman 5 | Model detection and capability handling implemented | Not verified on this hardware |
 | SunFounder Pironman 5 Mini | Model detection and capability handling implemented | Not verified on this hardware |
 | SunFounder Pironman 5 Pro Max | Model detection and capability handling implemented | Not verified on this hardware |
@@ -91,7 +92,74 @@ For a model-by-model matrix, reproducible test checklist, and instructions for s
 - **Flexible:** Configure API host, port, and polling interval without reinstalling.
 - **Optional IR receiver:** Use HAIR with the built-in Pironman 5 Max receiver. HAOS uses a community IR add-on; Container uses a separate host-side Python/systemd listener.
 
-## What's new in v1.5.0 — Native IR Receiver & HAIR Support
+## What's new in v1.6.0 — Standalone Python SDK Migration
+
+The integration now uses the independently maintained
+asynchronous [python-pironman SDK](https://github.com/ChristophKomenda/python-pironman).
+
+[![PyPI](https://img.shields.io/pypi/v/python-pironman)](https://pypi.org/project/python-pironman/)
+
+Home Assistant automatically installs the pinned
+`python-pironman==0.2.0` dependency.
+
+### Architecture
+
+```text
+SunFounder Pironman REST API
+            |
+python-pironman (PyPI SDK)
+            |
+Home Assistant integration
+```
+
+### Production validation
+
+- 126 SDK tests passed.
+- 100% SDK statement coverage.
+- 82 integration regression tests passed.
+- 9 pull request CI checks passed.
+- 30 physical REST API endpoint checks passed.
+- 4 Home Assistant service write tests passed.
+- Two physical Pironman 5 Max devices tested.
+- 81 existing entity registry entries preserved.
+- Automatic dependency installation verified.
+- Existing entity-to-device assignments preserved.
+- Backup and rollback tested.
+
+Home Assistant Container 2026.11.1 and Python 3.14.10
+were used for production validation.
+
+HAOS and additional hardware variants require
+release-specific practical validation.
+
+Fan mode SDK validation used same-value writes.
+HA service tests verified HA state readback and restoration.
+
+### Python dependency requirements
+
+The SDK requires:
+
+- Python >= 3.12
+- aiohttp >= 3.10, < 4
+- yarl >= 1.12, < 2
+
+The minimum compatible Home Assistant version is
+currently under review.
+
+### Home Assistant Core roadmap
+
+The standalone SDK establishes the architectural
+foundation for a potential future official Home
+Assistant Core integration.
+
+Persistent vendor device identity and upstream
+acceptance remain pending.
+
+- [Python SDK](https://github.com/ChristophKomenda/python-pironman)
+- [PyPI package](https://pypi.org/project/python-pironman/)
+- [Release v1.6.0](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.6.0)
+
+## Previous release: v1.5.0 — Native IR Receiver & HAIR Support
 
 Version **1.5.0** introduces optional, **receive-only** native infrared support
 for the built-in IR receiver in the **SunFounder Pironman 5 Max**. The receiver
@@ -383,7 +451,14 @@ Keep Pironman software and Home Assistant updated, restrict API access to truste
 
 **Manual:** Download the latest release, replace `custom_components/pironman5`, restart Home Assistant, and verify the integration under Devices & Services.
 
-Avoid mixing files from different releases. Existing configuration entries should normally remain intact.
+Avoid mixing files from different releases.
+
+Keep backup copies of integration directories outside
+`custom_components`. Duplicate integration domains can
+interfere with Home Assistant component discovery.
+
+The Python SDK is installed automatically.
+Manual pip installation is normally not required. Existing configuration entries should normally remain intact.
 
 ## Troubleshooting
 
@@ -434,6 +509,18 @@ Save the options and allow the integration to reload. If needed, restart Home As
 **Still stuck?** [Open a bug report](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) and include your integration version, Home Assistant version, Pironman model, installation type, reproduction steps, and **redacted** logs.
 
 ## Releases
+
+### v1.6.0 — Standalone Python SDK Migration
+
+- Independent asynchronous REST API SDK.
+- Automatic PyPI dependency installation.
+- Centralized monitoring and hardware control.
+- Production migration validated on two devices.
+- Existing entity identifiers preserved.
+- HAOS release-specific validation pending.
+
+[Release v1.6.0](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.6.0)
+
 
 ### v1.5.0 — Native IR Receiver & HAIR Support
 
@@ -527,6 +614,11 @@ See [all GitHub releases](https://github.com/ChristophKomenda/pironman5-homeassi
 
 Potential future improvements (not release commitments):
 
+- Explore official Home Assistant Core integration.
+- Persistent vendor device identity, pending upstream support.
+- Independent HAOS validation of the standalone SDK migration.
+- Expanded Home Assistant compatibility testing.
+
 - Persistent physical storage identification (serial number / WWN, subject to upstream API support)
 - Additional hardware monitoring and diagnostics
 - Persistent storage of the previous OLED timeout
@@ -576,8 +668,7 @@ Developed and maintained by [Christoph Komenda](https://github.com/ChristophKome
 
 <!-- github-seo:begin -->
 
-## Related projects
-
+- [**python-pironman**](https://github.com/ChristophKomenda/python-pironman) — Standalone asynchronous REST API SDK.
 - [Infrastructure HA Monitor](https://github.com/ChristophKomenda/infrastructure-ha-monitor)
 
 ## Frequently asked questions — quick answers
@@ -591,27 +682,3 @@ Install Pironman 5 through HACS and follow the Quick Start for your Home Assista
 The main integration communicates through the local REST API. See the IR / HAIR instructions for optional infrared functionality.
 
 <!-- github-seo:end -->
-
-## Standalone Python library
-
-Starting with v1.6.0, the integration uses the
-python-pironman Python library for REST API communication.
-
-- [Python library on GitHub](https://github.com/ChristophKomenda/python-pironman)
-- [Python package on PyPI](https://pypi.org/project/python-pironman/0.2.0/)
-
-Home Assistant automatically installs python-pironman 0.2.0.
-
-The library provides four read and eleven write endpoints,
-including monitoring, GPIO fan, RGB and OLED controls.
-
-Existing Home Assistant entity identifiers, device identifiers,
-configuration entries and control interfaces are preserved.
-
-The standalone library has been tested on two physical
-Pironman 5 Max devices running API version 1.3.21.
-
-Other hardware variants remain physically unverified.
-Fan mode validation used same-value writes.
-
-Persistent vendor device identity remains pending upstream support.
