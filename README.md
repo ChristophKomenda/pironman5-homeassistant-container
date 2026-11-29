@@ -57,12 +57,12 @@ A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)**
 | | |
 |---|---|
 | **Hardware** | Pironman 5 family (see verification matrix below) |
-| **Home Assistant** | v1.6.0 validated on 2026.11.1 Container; minimum version under review |
+| **Home Assistant** | 2026.11.1 or newer |
 | **Connection** | Local Pironman REST API, default TCP port `34001` |
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.6.0` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Integration version** | `1.6.1` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
 | **Python SDK** | [python-pironman v0.2.0](https://pypi.org/project/python-pironman/0.2.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
@@ -143,8 +143,11 @@ The SDK requires:
 - aiohttp >= 3.10, < 4
 - yarl >= 1.12, < 2
 
-The minimum compatible Home Assistant version is
-currently under review.
+The declared minimum Home Assistant version is 2026.11.1.
+
+This conservative minimum reflects the successfully validated
+production environment. Earlier versions may work but have
+not been sufficiently validated.
 
 ### Home Assistant Core roadmap
 
@@ -509,6 +512,16 @@ Save the options and allow the integration to reload. If needed, restart Home As
 **Still stuck?** [Open a bug report](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) and include your integration version, Home Assistant version, Pironman model, installation type, reproduction steps, and **redacted** logs.
 
 ## Releases
+
+### v1.6.1 — Home Assistant Compatibility Metadata
+
+- Set minimum Home Assistant version to 2026.11.1.
+- Align HACS compatibility metadata with validated usage.
+- Preserve python-pironman v0.2.0 dependency.
+- No changes to integration runtime logic.
+- No intended entity or device registry changes.
+- HAOS release-specific validation remains pending.
+
 
 ### v1.6.0 — Standalone Python SDK Migration
 
