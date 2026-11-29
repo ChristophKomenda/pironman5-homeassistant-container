@@ -695,3 +695,30 @@ Install Pironman 5 through HACS and follow the Quick Start for your Home Assista
 The main integration communicates through the local REST API. See the IR / HAIR instructions for optional infrared functionality.
 
 <!-- github-seo:end -->
+
+
+## Extended CPU and memory diagnostics (v1.7.0)
+
+The integration dynamically discovers optional CPU and memory
+metrics provided by the local Pironman REST API.
+
+| Sensor | Native unit |
+| --- | --- |
+| CPU Core N Usage | % |
+| CPU Core Count | Count |
+| CPU Minimum Frequency | MHz |
+| CPU Maximum Frequency | MHz |
+| Memory Available | Bytes |
+| Memory Total | Bytes |
+
+CPU cores are discovered dynamically rather than limited to
+a fixed number. Memory values use GiB as their suggested
+display unit, and frequency values use GHz.
+
+Optional sensors are discovered only when valid readings
+are reported. Existing registered entities remain available
+for recovery when readings temporarily disappear.
+
+These read-only diagnostics require no additional API
+requests, host privileges, Docker socket access, or SDK
+updates.
