@@ -722,3 +722,20 @@ for recovery when readings temporarily disappear.
 These read-only diagnostics require no additional API
 requests, host privileges, Docker socket access, or SDK
 updates.
+
+
+## Advanced system health monitoring (upcoming v1.8.0)
+
+The planned optional diagnostics include:
+
+- Extended memory and swap usage.
+- CPU, memory and I/O pressure (PSI).
+- System load, uptime and process count.
+- Current and historical Raspberry Pi firmware health flags.
+
+These features require corresponding vendor API fields.
+Older firmware continues to operate without these optional
+entities.
+
+The upstream API extensions are currently proposed, not
+yet confirmed as part of an official SunFounder release.
