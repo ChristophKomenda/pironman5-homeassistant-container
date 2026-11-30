@@ -739,3 +739,18 @@ entities.
 
 The upstream API extensions are currently proposed, not
 yet confirmed as part of an official SunFounder release.
+
+<!-- github-sponsors:begin -->
+
+## Support open-source development
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ChristophKomenda)
+
+If you find this project useful, consider supporting its continued development, testing, documentation and maintenance.
+
+[Become a GitHub Sponsor](https://github.com/sponsors/ChristophKomenda)
+
+Sponsorship is voluntary and helps support sustainable,
+local-first open-source development.
+
+<!-- github-sponsors:end -->
