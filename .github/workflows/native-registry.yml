@@ -1,0 +1,69 @@
+name: Native Registry Validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-registry:
+    name: Home Assistant 2026.11.1 Registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Pull Home Assistant runtime
+        run: |
+          docker pull \
+            ghcr.io/home-assistant/home-assistant:2026.11.1
+
+      - name: Prepare Python SDK
+        run: |
+          mkdir -p "$RUNNER_TEMP/pironman-dependencies"
+
+          docker run --rm \
+            --entrypoint python \
+            -v "$RUNNER_TEMP/pironman-dependencies:/dependencies" \
+            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            -m pip install \
+            --no-deps \
+            --target /dependencies \
+            python-pironman==0.3.0
+
+      - name: Run isolated native registry checks
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker run --rm \
+            --network none \
+            --entrypoint python \
+            -e PYTHONPATH="/dependencies:/workspace" \
+            -v "$GITHUB_WORKSPACE:/workspace:ro" \
+            -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
+            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            -u /workspace/native_tests/test_registry.py \
+            2>&1 | tee "$RUNNER_TEMP/native-registry.log"
+
+          grep -q "ALL NATIVE REGISTRY CHECKS PASSED" \
+            "$RUNNER_TEMP/native-registry.log"
+
+          if grep -Ei \
+            'async_get_device.*deprecated|config_entries.*deprecated' \
+            "$RUNNER_TEMP/native-registry.log"
+          then
+            exit 1
+          fi
+
+      - name: Upload native validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-registry-validation
+          path: ${{ runner.temp }}/native-registry.log
+          if-no-files-found: warn
