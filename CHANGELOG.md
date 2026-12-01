@@ -1,3 +1,12 @@
+## v1.9.0-beta.2 - Identity Migration
+
+- Add explicit legacy identity migration.
+- Add device reconfiguration flow.
+- Preserve registry device and entity IDs.
+- Reject conflicting device identities.
+- Verify identity during regular polling.
+- Add migration regression tests.
+
 ## v1.9.0-beta.1 - Stable Device Identity
 
 - Upgrade python-pironman to 0.3.0.

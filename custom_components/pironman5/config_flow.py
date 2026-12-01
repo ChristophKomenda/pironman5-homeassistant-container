@@ -12,6 +12,10 @@ from .identity import (
     endpoint_matches,
     identity_matches,
 )
+from .identity_migration import (
+    IdentityMigrationError,
+    async_migrate_identity,
+)
 from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 
 _LOGGER = logging.getLogger(__name__)
@@ -123,6 +127,154 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure(self, user_input=None):
+        """Reconfigure an endpoint or confirm a legacy identity."""
+
+        entry = self._get_reconfigure_entry()
+
+        current_host = entry.options.get(
+            CONF_HOST, entry.data[CONF_HOST]
+        )
+        current_port = entry.options.get(
+            CONF_PORT, entry.data[CONF_PORT]
+        )
+        expected = entry.data.get(CONF_DEVICE_IDENTITY)
+
+        errors = {}
+
+        if user_input is not None:
+            host = user_input[CONF_HOST].strip()
+            port = user_input[CONF_PORT]
+
+            try:
+                await validate_connection(self.hass, host, port)
+
+                observed = await read_device_identity(
+                    self.hass, host, port
+                )
+
+                if expected is not None:
+                    if not identity_matches(expected, observed):
+                        errors["base"] = "identity_mismatch"
+
+                elif observed is None:
+                    errors["base"] = "identity_unavailable"
+
+                elif not endpoint_matches(
+                    current_host, current_port, host, port
+                ):
+                    errors["base"] = "confirm_current_endpoint"
+
+                elif not identity_matches(
+                    user_input.get("confirm_identity"), observed
+                ):
+                    errors["base"] = "identity_confirmation_required"
+
+                if not errors:
+                    for other in self._async_current_entries():
+                        if other.entry_id == entry.entry_id:
+                            continue
+
+                        other_host = other.options.get(
+                            CONF_HOST, other.data[CONF_HOST]
+                        )
+                        other_port = other.options.get(
+                            CONF_PORT, other.data[CONF_PORT]
+                        )
+                        other_identity = other.data.get(
+                            CONF_DEVICE_IDENTITY
+                        )
+
+                        if other_identity is None:
+                            other_identity = await read_device_identity(
+                                self.hass, other_host, other_port
+                            )
+
+                        if (
+                            endpoint_matches(
+                                host, port, other_host, other_port
+                            )
+                            or identity_matches(
+                                observed, other_identity
+                            )
+                        ):
+                            errors["base"] = "identity_conflict"
+                            break
+
+                if not errors:
+                    options = dict(entry.options)
+                    options.pop(CONF_HOST, None)
+                    options.pop(CONF_PORT, None)
+
+                    updates = {
+                        CONF_HOST: host,
+                        CONF_PORT: port,
+                    }
+
+                    has_update_listeners = bool(
+                        entry.update_listeners
+                    )
+
+                    if expected is None:
+                        async_migrate_identity(
+                            self.hass,
+                            entry,
+                            observed,
+                            data_updates=updates,
+                            options=options,
+                        )
+                        changed = True
+                    else:
+                        changed = self.hass.config_entries.async_update_entry(
+                            entry,
+                            data={**entry.data, **updates},
+                            options=options,
+                        )
+
+                    # Changed entries with update listeners already
+                    # trigger a reload. Unloaded entries and unchanged
+                    # reconfigurations need an explicit reload.
+                    if not has_update_listeners or not changed:
+                        self.hass.config_entries.async_schedule_reload(
+                            entry.entry_id
+                        )
+
+                    return self.async_abort(
+                        reason="reconfigure_successful"
+                    )
+
+            except IdentityMigrationError:
+                errors["base"] = "identity_conflict"
+
+            except (
+                PironmanError,
+                aiohttp.ClientError,
+                TimeoutError,
+                ValueError,
+            ):
+                errors["base"] = "cannot_connect"
+
+        fields = {
+            vol.Required(
+                CONF_HOST, default=current_host
+            ): str,
+            vol.Required(
+                CONF_PORT, default=current_port
+            ): vol.All(
+                vol.Coerce(int),
+                vol.Range(min=1, max=65535),
+            ),
+        }
+
+        if expected is None:
+            fields[vol.Required("confirm_identity")] = str
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+        )
+
     @staticmethod
     def async_get_options_flow(config_entry):
         return Pironman5OptionsFlow()
@@ -156,7 +308,10 @@ class Pironman5OptionsFlow(config_entries.OptionsFlow):
                     old_host, old_port, new_host, new_port
                 )
 
-                if expected is not None or changed:
+                if changed:
+                    errors["base"] = "use_reconfigure"
+
+                elif expected is not None:
                     observed = await read_device_identity(
                         self.hass, new_host, new_port
                     )

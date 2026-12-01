@@ -149,6 +149,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
+            await self._async_verify_identity()
             data = await self.client.async_get_data()
             config_data = await self.client.async_get_config()
             config = config_data.get("system", {})
