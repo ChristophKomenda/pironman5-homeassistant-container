@@ -53,4 +53,4 @@ jobs:
             pytest pytest-asyncio
 
       - name: Run regression tests
-        run: python -m pytest tests -q
+        run: python -m pytest tests ir_bridge/tests -q
