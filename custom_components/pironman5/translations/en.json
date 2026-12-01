@@ -9,14 +9,29 @@
           "port": "Port",
           "model": "Pironman model (automatic detection or manual selection)"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Pironman",
+        "description": "For legacy installations, confirm the Ethernet MAC of the original device. Verify it directly on the Raspberry Pi.",
+        "data": {
+          "host": "Host / IP",
+          "port": "Port",
+          "confirm_identity": "Confirm Ethernet MAC"
+        }
       }
     },
     "error": {
       "cannot_connect": "Unable to connect to the Pironman REST API.",
-      "unknown": "An unexpected error occurred."
+      "unknown": "An unexpected error occurred.",
+      "identity_mismatch": "Device identity does not match.",
+      "identity_unavailable": "Device identity is unavailable.",
+      "identity_confirmation_required": "Confirm the actual Ethernet MAC address.",
+      "confirm_current_endpoint": "Confirm the device at its existing address first.",
+      "identity_conflict": "Identity is already assigned or registry ownership could not be verified."
     },
     "abort": {
-      "already_configured": "This Pironman device is already configured."
+      "already_configured": "This Pironman device is already configured.",
+      "reconfigure_successful": "Pironman was successfully reconfigured."
     }
   },
   "options": {

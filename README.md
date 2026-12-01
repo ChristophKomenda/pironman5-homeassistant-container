@@ -779,3 +779,30 @@ available for manual configuration.
 
 No vendor software modifications are required by the
 identity implementation.
+
+### Migrating legacy device identities
+
+Existing installations can explicitly bind their device
+identity through the Reconfigure flow.
+
+Verify the original Raspberry Pi Ethernet MAC locally,
+then confirm it in the reconfiguration form.
+
+The migration preserves config entry IDs, entity unique
+IDs and existing registry device IDs.
+
+Legacy host identifiers are replaced with the confirmed
+Ethernet identity. Conflicting or ambiguous device
+associations are rejected.
+
+After migration, endpoint changes require a matching
+device identity. Identity is verified during setup,
+regular polling and hardware control requests.
+
+The MAC is a configured network address, not a
+cryptographically authenticated hardware identity.
+
+Older installations can continue using their existing
+configuration without opting into identity migration.
+
+Back up Home Assistant before testing beta releases.

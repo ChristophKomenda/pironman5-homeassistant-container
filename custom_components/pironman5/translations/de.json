@@ -9,14 +9,29 @@
           "port": "Port",
           "model": "Pironman-Modell (automatisch erkennen oder manuell auswählen)"
         }
+      },
+      "reconfigure": {
+        "title": "Pironman neu konfigurieren",
+        "description": "Bei bestehenden Installationen muss die Ethernet-MAC des ursprünglichen Geräts bestätigt werden. Prüfe diese direkt am Raspberry Pi.",
+        "data": {
+          "host": "Hostname / IP-Adresse",
+          "port": "Port",
+          "confirm_identity": "Ethernet-MAC bestätigen"
+        }
       }
     },
     "error": {
       "cannot_connect": "Die Pironman-REST-API ist nicht erreichbar.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "identity_mismatch": "Die Geräteidentität stimmt nicht überein.",
+      "identity_unavailable": "Die Geräteidentität ist nicht verfügbar.",
+      "identity_confirmation_required": "Bitte bestätige die tatsächliche Ethernet-MAC.",
+      "confirm_current_endpoint": "Bestätige zuerst das Gerät unter der bisherigen Adresse.",
+      "identity_conflict": "Die Geräteidentität ist bereits vergeben oder die Registry-Zuordnung ist nicht eindeutig."
     },
     "abort": {
-      "already_configured": "Dieses Pironman-Gerät ist bereits eingerichtet."
+      "already_configured": "Dieses Pironman-Gerät ist bereits eingerichtet.",
+      "reconfigure_successful": "Pironman wurde erfolgreich neu konfiguriert."
     }
   },
   "options": {
