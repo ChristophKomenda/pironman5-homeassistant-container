@@ -2,7 +2,7 @@
 
 **Monitor your Raspberry Pi. Control your Pironman. Keep everything local.**
 
-Bring SunFounder Pironman 5 hardware into Home Assistant.
+Bring your SunFounder Pironman hardware into Home Assistant.
 
 Monitor temperatures, CPU, memory, storage and network activity,
 and control supported fans, RGB lighting and OLED displays
@@ -22,13 +22,30 @@ Pironman REST API — no cloud account or MQTT broker required.
 
 **Home Assistant OS + Container · Local REST API · No MQTT or cloud · Native entities · Optional IR / HAIR (Pironman 5 Max)**
 
-[Quick start](#quick-start--choose-your-home-assistant-installation) · [Compatibility](#hardware-compatibility-and-testing) · [Features](#features) · [Installation](#installation) · [Troubleshooting](#troubleshooting) · [Community](#community--support)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
+
+**Start here:** [Check hardware compatibility](#hardware-compatibility-and-testing) · [Follow the quick start](#quick-start--choose-your-home-assistant-installation)
+
+[Get started](#quick-start--choose-your-home-assistant-installation) · [Check compatibility](#hardware-compatibility-and-testing) · [Explore features](#features) · [Update safely](#updating) · [Get help](#troubleshooting) · [Join the community](#community--support)
 
 > [!IMPORTANT]
 > **Listed in the HACS default catalog.** Pironman 5 was reviewed and accepted via [hacs/default#12242](https://github.com/hacs/default/pull/12242). Find **Pironman 5** directly in HACS; no custom repository URL is needed.
 
+## Tested on real hardware
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
+| Quality indicator | Validated result |
+|---|---:|
+| Integration regression tests | **283/283 passed** |
+| Physical Pironman 5 Max test devices | **2** |
+| Registry entities preserved during upgrade | **138/138** |
+| Observed sensor availability regressions | **0** |
+
+Validation refers to the tested Home Assistant Container
+configuration for [v1.9.3](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.3),
+not every hardware model or deployment environment.
+
+An independent community member also validated the optional
+[HAOS infrared receiver setup](https://github.com/ChristophKomenda/pironman5-homeassistant-container/discussions/16).
 
 ## Integration Preview
 
@@ -43,6 +60,21 @@ Pironman REST API — no cloud account or MQTT broker required.
 <p align="left">
   <em>Monitor your Raspberry Pi and manage Pironman hardware directly from Home Assistant.</em>
 </p>
+
+## Hardware compatibility and testing
+
+The integration includes **automatic model detection**, a **manual model override**, and **capability-aware entity setup** for the Pironman 5 family. The integration reads the model ID and supported peripherals from the local SunFounder REST API when available. If the API does not provide a peripheral list, it retains the previous entity setup behavior for backward compatibility.
+
+| Hardware | Integration status | Hardware verification |
+|---|---|---|
+| SunFounder Pironman 5 Max | Implemented | **Maintainer-tested** on two devices with Home Assistant Container 2026.11.1 and Pironman API 1.3.21 |
+| SunFounder Pironman 5 | Model detection and capability handling implemented | Not verified on this hardware |
+| SunFounder Pironman 5 Mini | Model detection and capability handling implemented | Not verified on this hardware |
+| SunFounder Pironman 5 Pro Max | Model detection and capability handling implemented | Not verified on this hardware |
+
+**Important:** Implemented model recognition does **not** establish full compatibility. The Mini and Pro Max may expose different API endpoints and hardware controls. Real-device testing is still required before claiming verified support.
+
+For a model-by-model matrix, reproducible test checklist, and instructions for submitting hardware results, see [Hardware compatibility and testing](docs/hardware-testing.md).
 
 ## Quick start — choose your Home Assistant installation
 
@@ -63,6 +95,27 @@ Pironman REST API — no cloud account or MQTT broker required.
 > [!NOTE]
 > **HAOS is supported, but HACS alone does not configure GPIO or install the IR receiver add-on.** If you only need monitoring and control, no IR-specific installation is required.
 
+### Your first successful connection
+
+You are ready when:
+
+- Your Pironman device appears under **Devices & Services**.
+- A supported temperature or system sensor shows a live value.
+- Available controls match your hardware capabilities.
+
+Not seeing data yet? Follow the
+[connection troubleshooting guide](#integration-cannot-connect).
+
+Once your device is connected, add its entities to a dashboard
+or use them in your own Home Assistant automations.
+
+Working well? You can help other Pironman owners discover
+the integration by starring the repository or [sharing your setup](https://github.com/ChristophKomenda/pironman5-homeassistant-container/discussions).
+Both are entirely optional.
+
+No infrared bridge, cloud account or MQTT setup is required
+for standard monitoring and hardware control.
+
 ## At a glance
 
 | | |
@@ -77,21 +130,6 @@ Pironman REST API — no cloud account or MQTT broker required.
 | **Python SDK** | [python-pironman v0.4.0](https://pypi.org/project/python-pironman/0.4.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
-
-## Hardware compatibility and testing
-
-The integration includes **automatic model detection**, a **manual model override**, and **capability-aware entity setup** for the Pironman 5 family. The integration reads the model ID and supported peripherals from the local SunFounder REST API when available. If the API does not provide a peripheral list, it retains the previous entity setup behavior for backward compatibility.
-
-| Hardware | Integration status | Hardware verification |
-|---|---|---|
-| SunFounder Pironman 5 Max | Implemented | **Maintainer-tested** on two devices with Home Assistant Container 2026.11.1 and Pironman API 1.3.21 |
-| SunFounder Pironman 5 | Model detection and capability handling implemented | Not verified on this hardware |
-| SunFounder Pironman 5 Mini | Model detection and capability handling implemented | Not verified on this hardware |
-| SunFounder Pironman 5 Pro Max | Model detection and capability handling implemented | Not verified on this hardware |
-
-**Important:** Implemented model recognition does **not** establish full compatibility. The Mini and Pro Max may expose different API endpoints and hardware controls. Real-device testing is still required before claiming verified support.
-
-For a model-by-model matrix, reproducible test checklist, and instructions for submitting hardware results, see [Hardware compatibility and testing](docs/hardware-testing.md).
 
 ## Why use it?
 
@@ -388,8 +426,6 @@ Install Pironman 5 through HACS and follow the Quick Start for your Home Assista
 
 The main integration communicates through the local REST API. See the IR / HAIR instructions for optional infrared functionality.
 
-
-
 ### Can I monitor a remote Raspberry Pi from Home Assistant?
 
 Yes. Home Assistant and the Pironman software can run
@@ -421,6 +457,64 @@ the same Home Assistant instance.
 
 No. Infrared reception is optional and is not required
 for standard monitoring or hardware controls.
+
+## Community & support
+
+Contributions, bug reports, translations, and feature suggestions are welcome.
+
+### Help improve hardware compatibility
+
+**You do not need to be a developer to contribute.**
+
+Own a Pironman 5, Mini, Max or Pro Max?
+Your real-world experience can help improve compatibility
+for other users.
+
+A useful hardware report includes:
+
+- Your Pironman model.
+- Home Assistant OS or Container and its version.
+- Pironman software and integration versions.
+- Which sensors and controls work or do not work.
+
+Successful installations are valuable feedback, too.
+
+[View the hardware test checklist](docs/hardware-testing.md)
+· [Share your experience](https://github.com/ChristophKomenda/pironman5-homeassistant-container/discussions)
+· [Report a compatibility issue](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose)
+
+Please redact private network addresses, identifiers,
+credentials and sensitive logs before sharing diagnostics.
+
+### Find the right support channel
+
+| Need help with… | Go to |
+|---|---|
+| A reproducible problem | [Report an issue](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) |
+| A feature idea | [Request a feature](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) |
+| Contributing code | [Contributing guidelines](CONTRIBUTING.md) |
+| A suspected vulnerability | [Security policy](SECURITY.md) |
+| Community behavior | [Code of Conduct](CODE_OF_CONDUCT.md) |
+| Accessibility barriers | [Accessibility statement](ACCESSIBILITY.md) |
+| Existing changes | [Pull requests](https://github.com/ChristophKomenda/pironman5-homeassistant-container/pulls) |
+| Validation results | [GitHub Actions](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions) |
+
+Please search existing issues first and never publish passwords, access tokens, private information, or unredacted logs. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+## Latest release — v1.9.3
+
+The current release uses
+[python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/).
+
+It focuses on SDK quality, integration validation
+and safe upgrades. It does not introduce new
+hardware controls or sensors.
+
+Existing configuration entries do not need to be
+removed or recreated for this update.
+
+[Read the release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.3)
+· [Update instructions](#updating)
 
 ## What's new in v1.9.0 — Advanced System Health & Safe Device Identity
 
@@ -576,6 +670,9 @@ Back up Home Assistant before upgrading or migrating existing entries.
 
 ## Extended CPU and memory diagnostics (v1.7.0)
 
+<details>
+<summary>View optional CPU and memory measurements</summary>
+
 The integration dynamically discovers optional CPU and memory
 metrics provided by the local Pironman REST API.
 
@@ -600,7 +697,12 @@ These read-only diagnostics require no additional API
 requests, host privileges, Docker socket access, or SDK
 updates.
 
+</details>
+
 ## Advanced system health monitoring (v1.9.0)
+
+<details>
+<summary>View advanced health metrics and API requirements</summary>
 
 The optional diagnostics include:
 
@@ -616,7 +718,12 @@ entities.
 The upstream API extensions are currently proposed, not
 yet confirmed as part of an official SunFounder release.
 
+</details>
+
 ## Dynamic storage discovery (v1.3.0)
+
+<details>
+<summary>View storage behavior, identity limitations and cleanup safety</summary>
 
 Storage sensors are automatically discovered from the Pironman REST API.
 
@@ -650,7 +757,12 @@ not as evidence of physical device removal.
 Existing entity unique IDs are preserved. Reliable physical device
 identification is required before automatic cleanup can be enabled.
 
+</details>
+
 ## Previous release: v1.5.0 — Native IR Receiver & HAIR Support
+
+<details>
+<summary>View historical infrared implementation details</summary>
 
 Version **1.5.0** introduces optional, **receive-only** native infrared support
 for the built-in IR receiver in the **SunFounder Pironman 5 Max**. The receiver
@@ -673,7 +785,12 @@ when IR is disabled (the default).
 See the [full IR / HAIR setup guide](docs/native-ir-hair.md) and
 [host bridge instructions](ir_bridge/README.md).
 
+</details>
+
 ## Previous release: v1.4.0 — Extended Hardware Diagnostics & Pro Max Readiness
+
+<details>
+<summary>View historical hardware diagnostic details</summary>
 
 Version 1.4.0 expands **local, read-only diagnostics** while keeping existing
 entity unique IDs and existing hardware controls unchanged. The new diagnostics
@@ -705,7 +822,12 @@ controls must not be assumed to exist simply because a model is detected.
 See [v1.4.0 technical notes](docs/v1.4.0-extended-diagnostics.md) and the
 [hardware test matrix](docs/hardware-testing.md).
 
+</details>
+
 ## Releases
+
+<details>
+<summary>Explore earlier releases and implementation milestones</summary>
 
 ### v1.6.1 — Home Assistant Compatibility Metadata
 
@@ -715,7 +837,6 @@ See [v1.4.0 technical notes](docs/v1.4.0-extended-diagnostics.md) and the
 - No changes to integration runtime logic.
 - No intended entity or device registry changes.
 - HAOS release-specific validation remains pending.
-
 
 ### v1.6.0 — Standalone Python SDK Migration
 
@@ -727,7 +848,6 @@ See [v1.4.0 technical notes](docs/v1.4.0-extended-diagnostics.md) and the
 - HAOS release-specific validation pending.
 
 [Release v1.6.0](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.6.0)
-
 
 ### v1.5.0 — Native IR Receiver & HAIR Support
 
@@ -817,6 +937,8 @@ Earlier enhancements include OLED Always On, sleep timeout restoration behavior,
 
 See [all GitHub releases](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases).
 
+</details>
+
 ## Roadmap
 
 Potential future improvements (not release commitments):
@@ -833,23 +955,6 @@ Potential future improvements (not release commitments):
 - Further localization improvements
 
 Have an idea? [Suggest a feature](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose).
-
-## Community & support
-
-Contributions, bug reports, translations, and feature suggestions are welcome.
-
-| Need help with… | Go to |
-|---|---|
-| A reproducible problem | [Report an issue](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) |
-| A feature idea | [Request a feature](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) |
-| Contributing code | [Contributing guidelines](CONTRIBUTING.md) |
-| A suspected vulnerability | [Security policy](SECURITY.md) |
-| Community behavior | [Code of Conduct](CODE_OF_CONDUCT.md) |
-| Accessibility barriers | [Accessibility statement](ACCESSIBILITY.md) |
-| Existing changes | [Pull requests](https://github.com/ChristophKomenda/pironman5-homeassistant-container/pulls) |
-| Validation results | [GitHub Actions](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions) |
-
-Please search existing issues first and never publish passwords, access tokens, private information, or unredacted logs. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Related projects
 
