@@ -3,58 +3,58 @@
     "step": {
       "user": {
         "title": "Pironman 5",
-        "description": "Configure the connection to the local Pironman REST API.",
+        "description": "Connect Home Assistant to your Pironman. The Pironman software must already be running on your Raspberry Pi. Enter its local IP address or hostname and API port (usually 34001). Automatic model detection is recommended.",
         "data": {
-          "host": "Host",
-          "port": "Port",
-          "model": "Pironman model (automatic detection or manual selection)"
+          "host": "Raspberry Pi hostname or IP address",
+          "port": "Pironman API port",
+          "model": "Pironman model (Automatic recommended)"
         }
       },
       "reconfigure": {
         "title": "Reconfigure Pironman",
-        "description": "For legacy installations, confirm the Ethernet MAC of the original device. Verify it directly on the Raspberry Pi.",
+        "description": "Change the connection to your existing Pironman. For a legacy installation, first confirm the original device's Ethernet MAC at its current address. Verify the MAC directly on the Raspberry Pi. Do not enter the MAC of a replacement device.",
         "data": {
-          "host": "Host / IP",
-          "port": "Port",
-          "confirm_identity": "Confirm Ethernet MAC"
+          "host": "Raspberry Pi hostname or IP address",
+          "port": "Pironman API port",
+          "confirm_identity": "Verified original Ethernet MAC"
         }
       }
     },
     "error": {
-      "cannot_connect": "Unable to connect to the Pironman REST API.",
-      "unknown": "An unexpected error occurred.",
-      "identity_mismatch": "Device identity does not match.",
-      "identity_unavailable": "Device identity is unavailable.",
-      "identity_confirmation_required": "Confirm the actual Ethernet MAC address.",
-      "confirm_current_endpoint": "Confirm the device at its existing address first.",
-      "identity_conflict": "Identity is already assigned or registry ownership could not be verified."
+      "cannot_connect": "Could not connect to your Pironman. Check its hostname or IP address, API port (usually 34001), and whether the Pironman software is running.",
+      "unknown": "Something unexpected happened. Try again. If the problem persists, check the Home Assistant logs.",
+      "identity_mismatch": "The connected device does not match your configured Pironman. Check its address and Ethernet MAC. Do not remove the existing entry just to bypass this check.",
+      "identity_unavailable": "The device identity could not be verified. Check the Pironman software and API connection, then try again.",
+      "identity_confirmation_required": "Enter the original device's verified Ethernet MAC. You can check it on the Raspberry Pi using cat /sys/class/net/eth0/address.",
+      "confirm_current_endpoint": "First confirm your original device at its existing address. Then use Reconfigure again to change the address.",
+      "identity_conflict": "This identity is already assigned, or its device association could not be verified. Check existing Pironman entries before trying again."
     },
     "abort": {
-      "already_configured": "This Pironman device is already configured.",
-      "reconfigure_successful": "Pironman was successfully reconfigured."
+      "already_configured": "This Pironman is already connected to Home Assistant. Open its existing integration entry to manage its settings.",
+      "reconfigure_successful": "Your Pironman connection was updated. Check that its existing entities are available."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Pironman connection settings",
-        "description": "Update the local API connection and refresh interval.",
+        "title": "Pironman settings",
+        "description": "Choose how often Home Assistant updates your Pironman data. Shorter intervals produce more API requests. Ten seconds is a reasonable starting point. Use Reconfigure to change the device address. Infrared reception is optional and requires a separate platform-specific listener.",
         "data": {
-          "host": "Host / IP address",
-          "port": "Port",
-          "scan_interval": "Update interval (seconds)",
-          "model": "Pironman model (automatic detection or manual selection)",
-          "ir_enabled": "Enable experimental native infrared receiver (requires host bridge)",
-          "ir_device_id": "IR bridge device ID (must match --device-id)"
+          "host": "Raspberry Pi hostname or IP address",
+          "port": "Pironman API port",
+          "scan_interval": "Update interval in seconds (5-60)",
+          "model": "Pironman model (Automatic recommended)",
+          "ir_enabled": "Enable experimental infrared reception (requires a separate IR listener)",
+          "ir_device_id": "IR bridge ID (match the HAOS receiver_id or Container --device-id)"
         }
       }
     },
     "error": {
-      "cannot_connect": "Unable to connect to the Pironman REST API.",
-      "unknown": "An unexpected error occurred.",
-      "invalid_ir_device_id": "IR device ID must be 1-64 non-whitespace characters.",
-      "identity_mismatch": "The device identity does not match or could not be verified.",
-      "use_reconfigure": "Use Reconfigure to change the device address."
+      "cannot_connect": "Could not connect to your Pironman. Check its hostname or IP address, API port (usually 34001), and whether the Pironman software is running.",
+      "unknown": "Something unexpected happened. Try again. If the problem persists, check the Home Assistant logs.",
+      "invalid_ir_device_id": "Enter an IR bridge ID containing 1-64 characters without spaces. It must match the ID configured in your IR listener.",
+      "identity_mismatch": "The original Pironman could not be verified. Check the device address, API availability and Ethernet identity.",
+      "use_reconfigure": "To change the hostname or IP address, cancel this dialog and select Reconfigure on your existing Pironman integration entry."
     }
   }
 }
