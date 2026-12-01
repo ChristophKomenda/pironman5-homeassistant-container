@@ -33,7 +33,7 @@ jobs:
             -m pip install \
             --no-deps \
             --target /dependencies \
-            python-pironman==0.3.0
+            python-pironman==0.4.0
 
       - name: Run isolated native registry checks
         shell: bash

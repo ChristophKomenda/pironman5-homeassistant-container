@@ -155,11 +155,15 @@ For detailed compatibility information and community testing instructions, see:
 
 ## Requirements
 
-- Home Assistant 2024.1.0 or newer
+- Home Assistant 2026.11.1 or newer
 - Compatible Raspberry Pi with Pironman hardware
 - Installed and running SunFounder Pironman software
 - Accessible local Pironman REST API
 - Network connectivity between Home Assistant and the Pironman device
+
+The integration uses [python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/).
+Home Assistant installs the base SDK automatically.
+The optional developer conformance toolkit is not required.
 
 The default API port is `34001`.
 
