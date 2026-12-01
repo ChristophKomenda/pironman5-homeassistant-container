@@ -211,6 +211,10 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_PORT: port,
                     }
 
+                    has_update_listeners = bool(
+                        entry.update_listeners
+                    )
+
                     if expected is None:
                         async_migrate_identity(
                             self.hass,
@@ -219,14 +223,22 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             data_updates=updates,
                             options=options,
                         )
+                        changed = True
                     else:
-                        self.hass.config_entries.async_update_entry(
+                        changed = self.hass.config_entries.async_update_entry(
                             entry,
                             data={**entry.data, **updates},
                             options=options,
                         )
 
-                    # Existing update listener handles reload.
+                    # Changed entries with update listeners already
+                    # trigger a reload. Unloaded entries and unchanged
+                    # reconfigurations need an explicit reload.
+                    if not has_update_listeners or not changed:
+                        self.hass.config_entries.async_schedule_reload(
+                            entry.entry_id
+                        )
+
                     return self.async_abort(
                         reason="reconfigure_successful"
                     )
