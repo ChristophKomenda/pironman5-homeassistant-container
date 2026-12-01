@@ -1,6 +1,23 @@
 # Changelog
 
-## [1.9.0] - Unreleased
+## [1.9.1] - Unreleased
+
+### Fixed
+
+- Replace deprecated Home Assistant device registry APIs.
+- Detect multiple matching device identifiers across config entries.
+- Reject ambiguous, child and composite device associations.
+- Protect previously assigned MAC-based config entry identities.
+
+### Testing
+
+- Add 14 identity migration regression tests.
+- Add native Home Assistant registry validation to CI.
+- Validate registry behavior against Home Assistant 2026.11.1.
+- Preserve the existing Python SDK dependency and entity identifiers.
+
+
+## [1.9.0] - 2026-12-01
 
 ### Added
 
