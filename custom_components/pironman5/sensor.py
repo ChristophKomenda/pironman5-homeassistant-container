@@ -15,6 +15,7 @@ from homeassistant.const import (
 
 from .coordinator import PironmanCoordinator, available_storage_devices
 from .entity import PironmanEntity
+from .measurement import numeric_measurement
 from .extended_metrics import configure_extended_sensor
 from .system_metrics import (
     CORE_PATTERN,
@@ -260,6 +261,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     schedule_storage_tracking()
 
 
+
+
 class PironmanSensor(PironmanEntity, SensorEntity):
     """Expose a sensor backed by the coordinator's current API data."""
 
@@ -295,12 +298,17 @@ class PironmanSensor(PironmanEntity, SensorEntity):
             return False
         data = self.coordinator.data or {}
         if self._storage_device is not None:
-            return self._storage_device in discover_storage(data) and data.get(self._data_key) is not None
-        return data.get(self._data_key) is not None
+            return (
+                self._storage_device in discover_storage(data)
+                and self.native_value is not None
+            )
+        return self.native_value is not None
 
     @property
     def native_value(self):
-        return (self.coordinator.data or {}).get(self._data_key)
+        return numeric_measurement(
+            (self.coordinator.data or {}).get(self._data_key)
+        )
 
 
 class PironmanModelSensor(PironmanEntity, SensorEntity):

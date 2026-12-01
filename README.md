@@ -62,7 +62,7 @@ A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)**
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.9.1` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Integration version** | `1.9.2` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
 | **Python SDK** | [python-pironman v0.3.0](https://pypi.org/project/python-pironman/0.3.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.

@@ -1,6 +1,47 @@
 # Changelog
 
-## [1.9.1] - Unreleased
+## [1.9.2] - Unreleased
+
+### Fixed
+
+- Reject malformed numeric sensor measurements, including
+  booleans, non-numeric values, NaN and infinity.
+- Mark affected numeric sensors unavailable until valid
+  measurements become available again.
+- Preserve valid zero values and existing sensor identifiers.
+
+### Testing
+
+- Add 18 numeric measurement regression tests.
+- Add native Home Assistant sensor validation.
+- Add native coordinator recovery and multi-device isolation tests.
+- Verify that incorrect or missing device identities block
+  hardware writes for identity-bound entries.
+- Verify that an unavailable device does not affect other devices.
+- Verify recovery after connection and telemetry failures.
+- Extend native Home Assistant CI validation.
+
+### Compatibility
+
+- Existing config entries and entity unique IDs remain unchanged.
+- Existing device identity and migration behavior remain unchanged.
+- Existing hardware control features remain unchanged.
+- Home Assistant compatibility floor remains 2026.11.1.
+- Python SDK dependency remains python-pironman 0.3.0.
+
+### Validation
+
+Local candidate validation:
+
+- 283 automated regression tests passed.
+- 20 native measurement checks passed.
+- 15 native runtime checks passed.
+- 12 native registry checks passed.
+
+Physical-device production validation is pending.
+
+
+## [1.9.1] - 2026-12-01
 
 ### Fixed
 
