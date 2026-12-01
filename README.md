@@ -1,8 +1,19 @@
 # Pironman 5 Family — Home Assistant Integration for Raspberry Pi 5
 
-**Monitor and control compatible SunFounder Pironman 5 family hardware directly from Home Assistant.**
+**Monitor your Raspberry Pi. Control your Pironman. Keep everything local.**
 
-A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)** and **Home Assistant Container**. Monitor and control your Pironman through its local REST API — whether Home Assistant runs on the same Raspberry Pi or another device on your LAN.
+Bring SunFounder Pironman 5 hardware into Home Assistant.
+
+Monitor temperatures, CPU, memory, storage and network activity,
+and control supported fans, RGB lighting and OLED displays
+using native Home Assistant entities.
+
+Designed for **Home Assistant OS (HAOS)** and
+**Home Assistant Container (Docker)**, running on the
+same Raspberry Pi 5 or a separate host on your local network.
+
+The main integration communicates through the local
+Pironman REST API — no cloud account or MQTT broker required.
 
 [![Latest release](https://img.shields.io/github/v/release/ChristophKomenda/pironman5-homeassistant-container?label=release)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 [![Validate](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml/badge.svg)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml)
@@ -11,13 +22,27 @@ A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)**
 
 **Home Assistant OS + Container · Local REST API · No MQTT or cloud · Native entities · Optional IR / HAIR (Pironman 5 Max)**
 
-[Get started](#quick-start--choose-your-home-assistant-installation) · [Install](#installation) · [IR / HAIR](#native-ir-receiver--hair-v150) · [Features](#features) · [Troubleshooting](#troubleshooting) · [Community](#community--support)
+[Quick start](#quick-start--choose-your-home-assistant-installation) · [Compatibility](#hardware-compatibility-and-testing) · [Features](#features) · [Installation](#installation) · [Troubleshooting](#troubleshooting) · [Community](#community--support)
 
 > [!IMPORTANT]
-> **Official HACS default repository integration.** Pironman 5 was reviewed and accepted via [hacs/default#12242](https://github.com/hacs/default/pull/12242). Find **Pironman 5** directly in HACS; no custom repository URL is needed.
+> **Listed in the HACS default catalog.** Pironman 5 was reviewed and accepted via [hacs/default#12242](https://github.com/hacs/default/pull/12242). Find **Pironman 5** directly in HACS; no custom repository URL is needed.
 
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
+
+## Integration Preview
+
+<p align="left">
+  <img
+    src="images/pironman5-home-assistant-integration-overview.png"
+    alt="Pironman 5 and Pironman 5 Max integration overview in Home Assistant"
+    width="360"
+  />
+</p>
+
+<p align="left">
+  <em>Monitor your Raspberry Pi and manage Pironman hardware directly from Home Assistant.</em>
+</p>
 
 ## Quick start — choose your Home Assistant installation
 
@@ -37,20 +62,6 @@ A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)**
 
 > [!NOTE]
 > **HAOS is supported, but HACS alone does not configure GPIO or install the IR receiver add-on.** If you only need monitoring and control, no IR-specific installation is required.
-
-## Integration Preview
-
-<p align="left">
-  <img
-    src="images/pironman5-home-assistant-integration-overview.png"
-    alt="Pironman 5 and Pironman 5 Max integration overview in Home Assistant"
-    width="200"
-  />
-</p>
-
-<p align="left">
-  <em>Monitor your Raspberry Pi and manage Pironman hardware directly from Home Assistant.</em>
-</p>
 
 ## At a glance
 
@@ -85,201 +96,26 @@ For a model-by-model matrix, reproducible test checklist, and instructions for s
 ## Why use it?
 
 - **Local by design:** No external account, cloud service, or MQTT broker.
-- **Official HACS distribution:** Discover, install, and update from HACS.
+- **HACS default catalog:** Discover, install, and update from HACS.
 - **Cross-platform:** One integration for Home Assistant OS and Home Assistant Container, including remote Raspberry Pi deployments.
 - **Monitoring:** CPU, GPU, memory, dynamically discovered NVMe and USB storage, network traffic, and cooling.
 - **Control:** Fan profiles, RGB lighting, and OLED display settings.
 - **Flexible:** Configure API host, port, and polling interval without reinstalling.
 - **Optional IR receiver:** Use HAIR with the built-in Pironman 5 Max receiver. HAOS uses a community IR add-on; Container uses a separate host-side Python/systemd listener.
 
-## What's new in v1.9.0 — Advanced System Health & Safe Device Identity
+## What can you do with Pironman in Home Assistant?
 
-This release brings together extended CPU and memory
-diagnostics, optional advanced system health metrics,
-and explicit device identity migration.
-
-### Highlights
-
-- Extended per-core CPU and memory diagnostics.
-- Optional swap, pressure, load, uptime and hardware health metrics.
-- Ethernet MAC-based device identity when available.
-- Explicit migration of existing configuration entries.
-- Preservation of existing entity and device registry IDs.
-- Safe endpoint reconfiguration.
-- Duplicate identity and device mismatch detection.
-- Identity verification during polling and before control requests.
-- Improved reload and recovery handling.
-
-Home Assistant automatically installs the pinned
-[python-pironman 0.3.0](https://pypi.org/project/python-pironman/0.3.0/)
-dependency.
-
-No additional vendor API changes are required for the
-validated identity scenario. Advanced diagnostic fields
-depend on the installed vendor software.
-
-### Upgrading an existing installation
-
-1. Back up your Home Assistant configuration.
-2. Update Pironman 5 through HACS.
-3. Restart Home Assistant.
-4. Existing entries retain their legacy identity until explicitly migrated.
-5. Verify the original Ethernet MAC locally on the Raspberry Pi:
-
-   ```bash
-   cat /sys/class/net/eth0/address
-   ```
-
-6. Open the integration's **Reconfigure** flow.
-7. Retain the current endpoint and confirm the verified MAC address.
-8. Verify existing entities, device names, rooms and automations.
-
-After migration, endpoint changes require a matching
-device identity.
-
-Do not remove and re-add the integration solely to
-migrate an existing device.
-
-> [!IMPORTANT]
-> The configured Ethernet MAC is not an immutable hardware
-> serial number or cryptographically authenticated identity.
-> A bound entry may become unavailable if identity verification
-> fails. Keep a configuration backup because rolling back code
-> alone may not restore the previous registry associations.
-
-### Production validation
-
-The v1.9.0-beta.2 implementation was validated with two
-physical Pironman 5 Max devices.
-
-| Validation | Result |
+| Your goal | Example |
 |---|---|
-| Home Assistant Container | 2026.11.1 |
-| Pironman API | 1.3.21 |
-| Python SDK | 0.3.0 |
-| Integration regression tests | 251 passed |
-| GitHub PR CI checks | 9 passed |
-| Production device migrations | 2/2 |
-| Existing registry entities preserved | 138/138 |
-| New registry devices | 0 |
-| Observed sensor availability regressions | 0 |
-| Negative identity tests | 4/4 |
-| Identity persistence after restart | PASS |
-| Unchanged reconfiguration reloads | 2/2 |
-| Recovery after controlled API outage | PASS |
+| Monitor Raspberry Pi health | Track CPU temperature, memory usage and system diagnostics |
+| Prevent storage surprises | Monitor disk usage and discover supported NVMe, USB and microSD devices |
+| Manage cooling | Select supported fan profiles from Home Assistant |
+| Personalize your setup | Control supported RGB lighting and OLED displays |
+| Monitor multiple devices | Connect several Pironman devices to one Home Assistant instance |
+| Build smart automations | Combine native entities with dashboards, alerts and notifications |
 
-Release-specific HAOS and additional hardware-model
-validation remain pending.
-
-### Architecture
-
-```text
-SunFounder Pironman REST API
-            |
-python-pironman (PyPI SDK)
-            |
-Home Assistant integration
-```
-
-The standalone SDK and API-based identity provide
-the foundation for a potential official Home Assistant
-Core integration.
-
-Core acceptance and a vendor-guaranteed permanent
-hardware identity remain open.
-
-- [Python SDK](https://github.com/ChristophKomenda/python-pironman)
-- [PyPI package](https://pypi.org/project/python-pironman/)
-- [Release history](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases)
-
-## Previous release: v1.5.0 — Native IR Receiver & HAIR Support
-
-Version **1.5.0** introduces optional, **receive-only** native infrared support
-for the built-in IR receiver in the **SunFounder Pironman 5 Max**. The receiver
-was tested with an RC-5 remote and **HAIR**, which discovered it and captured
-remote-control signals. Existing monitoring and hardware controls are unaffected
-when IR is disabled (the default).
-
-- Native Home Assistant `InfraredReceiverEntity` integrated in your existing
-  **Pironman 5** configuration entry; no second custom integration required.
-- Unique **IR bridge device ID** per configured Pironman, suitable for multiple
-  independently configured Raspberry Pi hosts.
-- Optional Linux LIRC host-side bridge with systemd autostart, device rediscovery
-  and reconnection. The host bridge must be installed separately; **HACS cannot
-  install systemd services** on the Raspberry Pi.
-- Raw pulse/space frames preserve RC-5 toggle information in the waveform;
-  the bridge does not independently decode toggle bits or generate press/release events.
-
-**Status:** v1.5.0 is a regular GitHub release; the **IR feature remains optional and experimental**. The host-side Container route and the HAOS community add-on route have each been tested on real Pironman 5 Max hardware, including an independent HAOS report by [@eugenioparise](https://github.com/eugenioparise). Broader model and OS coverage and long-term reliability still need testing. The Pironman GPIO receiver is **receive-only**.
-
-See the [full IR / HAIR setup guide](docs/native-ir-hair.md) and
-[host bridge instructions](ir_bridge/README.md).
-
-## Previous release: v1.4.0 — Extended Hardware Diagnostics & Pro Max Readiness
-
-Version 1.4.0 expands **local, read-only diagnostics** while keeping existing
-entity unique IDs and existing hardware controls unchanged. The new diagnostics
-use the Pironman software's existing REST API; no new broker, daemon, cloud
-service, or Home Assistant add-on is required.
-
-| Feature | What it does | Availability |
-|---|---|---|
-| Network interface IP sensors | Creates a diagnostic sensor for each interface reported by `GET /api/v1.0/get-ips` | Only when the optional endpoint supplies an IP address |
-| RGB LED Count | Displays the configured `rgb_led_count` as a **read-only** diagnostic sensor | Only when the API returns the setting and RGB support is reported by the existing compatibility logic |
-| Expanded model diagnostics | Shows the Pironman software version and reported peripheral names as attributes of the existing model sensor | Values depend on `/get-device-info` |
-| Home Assistant diagnostics download | Includes an allowlisted summary of model, version, peripheral names, network interface names, disk device names, and update status | Excludes the host, IP addresses, MAC addresses, configuration contents, and logs |
-| Explicit capability check | Provides `supports_explicit()` for future model-specific integrations; missing peripheral metadata is **not** considered positive evidence | Internal safeguard; does not create new Pro Max controls |
-
-**Network polling:** Optional IP metadata is refreshed at most once
-every **60 seconds**. Bound device identities are verified separately during
-regular polling and before hardware control requests, resulting in additional
-`get-ips` requests. Legacy entries without a bound identity can continue
-monitoring if the optional endpoint fails. Bound entries require successful
-identity verification.
-
-**Pro Max scope:** The upstream Pironman software identifies the Pro Max model,
-but its touchscreen, camera, speakers, IR receiver, and power-button events are
-**not exposed as verified controls by the REST API used here**. This release
-does not add camera, touchscreen, audio, IR, or power-button entities. Pro Max
-compatibility still requires testing with physical hardware. Fan profile
-controls must not be assumed to exist simply because a model is detected.
-
-See [v1.4.0 technical notes](docs/v1.4.0-extended-diagnostics.md) and the
-[hardware test matrix](docs/hardware-testing.md).
-
-## Dynamic storage discovery (v1.3.0)
-
-Storage sensors are automatically discovered from the Pironman REST API.
-
-- Detects supported NVMe (`/dev/nvmeXnY`) and USB/SATA (`/dev/sdX`) devices.
-- Creates sensors for newly detected drives during coordinator updates.
-- Supports USB hot-plug without restarting Home Assistant.
-- Marks removed drives as unavailable while retaining their entity registry entries.
-- Preserves existing NVMe sensor unique IDs for backward compatibility.
-- Ignores empty device placeholders and partition entries.
-
-**Device identity limitation:** Storage sensors currently use Linux device
-names, not persistent hardware identifiers. After reconnecting a USB drive,
-Linux may assign a different `/dev/sdX` name. A sensor can therefore refer
-to a different physical drive after device reassignment. Automations should
-not assume that `/dev/sdX` permanently identifies one physical disk.
-
-Verified on a Pironman 5 Max using Pironman API 1.3.20 and
-Home Assistant Container. Other hardware variants require additional testing.
-
-### Storage cleanup safety (v1.3.1)
-
-The integration includes experimental persistent storage tracking and
-non-destructive cleanup dry-run infrastructure.
-
-**Automatic removal of storage entities is disabled.**
-
-The Pironman API may return `None` or `0` for unavailable measurements
-or unused device placeholders. These values are treated as unknown,
-not as evidence of physical device removal.
-
-Existing entity unique IDs are preserved. Reliable physical device
-identification is required before automatic cleanup can be enabled.
+These are example use cases, not preinstalled automations.
+Available entities depend on hardware and API capabilities.
 
 ## Features
 
@@ -369,15 +205,6 @@ Home Assistant OS users can pair the [community Pironman IR Receiver add-on v0.2
 **Independent HAOS validation:** [@eugenioparise](https://github.com/eugenioparise) confirmed on 23 November 2026 that the HACS-linked mode captured IR codes through HAIR after reloading the Pironman 5 integration. Only the Pironman 5 receiver was active in HAIR. This is one confirmed setup, not a guarantee for all HAOS versions or Pironman models. [Community discussion](https://github.com/ChristophKomenda/pironman5-homeassistant-container/discussions/16).
 
 **Legacy alternative:** `event_mode: standalone` still supports the separately installed `sunfounder_ir` custom integration; it is not required for the recommended HACS-linked path.
-
-## Native IR receiver / HAIR (v1.5.0)
-
-**Pironman 5 Max only (tested). Receive-only GPIO IR hardware.** The HACS integration exposes an optional Home Assistant `InfraredReceiverEntity` for HAIR, but **a platform-specific listener must supply IR frames**:
-
-- **Home Assistant OS:** Use the [community IR add-on](#haos-community-ir-add-on-v020-independently-tested) in `pironman5` event mode. No additional manually copied `sunfounder_ir` integration is required. After configuring matching receiver IDs, reload the Pironman 5 integration.
-- **Home Assistant Container:** Use the [separate host-side Python/systemd LIRC bridge](ir_bridge/README.md). HACS cannot install systemd services or configure GPIO on the Raspberry Pi host. Use a unique bridge ID matching the listener and configure a Home Assistant access token securely.
-
-For either route, enable **Enable experimental native infrared receiver** in the correct Pironman 5 configuration entry, then select its IR receiver in **HAIR → Sniffer**. Do not activate multiple receiver integrations for the same physical IR input. For requirements, test results and troubleshooting see the [complete IR / HAIR setup guide](docs/native-ir-hair.md).
 
 ## Installation
 
@@ -479,6 +306,15 @@ Confirm that the API is reachable across your local network and that firewall ru
 
 Keep Pironman software and Home Assistant updated, restrict API access to trusted devices, and consider firewall rules or network segmentation. See [Security Policy](SECURITY.md).
 
+## Native IR receiver / HAIR (v1.5.0)
+
+**Pironman 5 Max only (tested). Receive-only GPIO IR hardware.** The HACS integration exposes an optional Home Assistant `InfraredReceiverEntity` for HAIR, but **a platform-specific listener must supply IR frames**:
+
+- **Home Assistant OS:** Use the [community IR add-on](#haos-community-ir-add-on-v020-independently-tested) in `pironman5` event mode. No additional manually copied `sunfounder_ir` integration is required. After configuring matching receiver IDs, reload the Pironman 5 integration.
+- **Home Assistant Container:** Use the [separate host-side Python/systemd LIRC bridge](ir_bridge/README.md). HACS cannot install systemd services or configure GPIO on the Raspberry Pi host. Use a unique bridge ID matching the listener and configure a Home Assistant access token securely.
+
+For either route, enable **Enable experimental native infrared receiver** in the correct Pironman 5 configuration entry, then select its IR receiver in **HAIR → Sniffer**. Do not activate multiple receiver integrations for the same physical IR input. For requirements, test results and troubleshooting see the [complete IR / HAIR setup guide](docs/native-ir-hair.md).
+
 ## Updating
 
 **HACS:** Open HACS, install the offered update, restart Home Assistant if prompted, and confirm that entities remain available.
@@ -541,6 +377,333 @@ The previous positive timeout is stored only in memory. After Home Assistant or 
 Save the options and allow the integration to reload. If needed, restart Home Assistant and inspect the logs.
 
 **Still stuck?** [Open a bug report](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) and include your integration version, Home Assistant version, Pironman model, installation type, reproduction steps, and **redacted** logs.
+
+## Frequently asked questions — quick answers
+
+### How do I integrate Pironman 5 into Home Assistant?
+
+Install Pironman 5 through HACS and follow the Quick Start for your Home Assistant installation type. Check the compatibility and prerequisites in this README.
+
+### Does Pironman monitoring require MQTT or a cloud account?
+
+The main integration communicates through the local REST API. See the IR / HAIR instructions for optional infrared functionality.
+
+
+
+### Can I monitor a remote Raspberry Pi from Home Assistant?
+
+Yes. Home Assistant and the Pironman software can run
+on separate hosts connected to a trusted local network.
+
+### Does this replace the SunFounder Pironman software?
+
+No. The upstream hardware service and its local REST API
+are required.
+
+### Does this support Pironman 5 Mini and Pro Max?
+
+Model recognition is implemented, but real-device
+verification is still pending. See the hardware
+compatibility matrix above.
+
+### Is this part of Home Assistant Core?
+
+No. This is an independently maintained custom integration
+listed in the HACS default catalog. Home Assistant Core
+integration remains a potential future goal.
+
+### Can I monitor multiple Pironman devices?
+
+Yes. Each device can be configured independently within
+the same Home Assistant instance.
+
+### Do I need the infrared receiver add-on?
+
+No. Infrared reception is optional and is not required
+for standard monitoring or hardware controls.
+
+## What's new in v1.9.0 — Advanced System Health & Safe Device Identity
+
+This release brings together extended CPU and memory
+diagnostics, optional advanced system health metrics,
+and explicit device identity migration.
+
+### Highlights
+
+- Extended per-core CPU and memory diagnostics.
+- Optional swap, pressure, load, uptime and hardware health metrics.
+- Ethernet MAC-based device identity when available.
+- Explicit migration of existing configuration entries.
+- Preservation of existing entity and device registry IDs.
+- Safe endpoint reconfiguration.
+- Duplicate identity and device mismatch detection.
+- Identity verification during polling and before control requests.
+- Improved reload and recovery handling.
+
+Home Assistant automatically installs the pinned
+[python-pironman 0.3.0](https://pypi.org/project/python-pironman/0.3.0/)
+dependency.
+
+No additional vendor API changes are required for the
+validated identity scenario. Advanced diagnostic fields
+depend on the installed vendor software.
+
+### Upgrading an existing installation
+
+1. Back up your Home Assistant configuration.
+2. Update Pironman 5 through HACS.
+3. Restart Home Assistant.
+4. Existing entries retain their legacy identity until explicitly migrated.
+5. Verify the original Ethernet MAC locally on the Raspberry Pi:
+
+   ```bash
+   cat /sys/class/net/eth0/address
+   ```
+
+6. Open the integration's **Reconfigure** flow.
+7. Retain the current endpoint and confirm the verified MAC address.
+8. Verify existing entities, device names, rooms and automations.
+
+After migration, endpoint changes require a matching
+device identity.
+
+Do not remove and re-add the integration solely to
+migrate an existing device.
+
+> [!IMPORTANT]
+> The configured Ethernet MAC is not an immutable hardware
+> serial number or cryptographically authenticated identity.
+> A bound entry may become unavailable if identity verification
+> fails. Keep a configuration backup because rolling back code
+> alone may not restore the previous registry associations.
+
+### Production validation
+
+The v1.9.0-beta.2 implementation was validated with two
+physical Pironman 5 Max devices.
+
+| Validation | Result |
+|---|---|
+| Home Assistant Container | 2026.11.1 |
+| Pironman API | 1.3.21 |
+| Python SDK | 0.3.0 |
+| Integration regression tests | 251 passed |
+| GitHub PR CI checks | 9 passed |
+| Production device migrations | 2/2 |
+| Existing registry entities preserved | 138/138 |
+| New registry devices | 0 |
+| Observed sensor availability regressions | 0 |
+| Negative identity tests | 4/4 |
+| Identity persistence after restart | PASS |
+| Unchanged reconfiguration reloads | 2/2 |
+| Recovery after controlled API outage | PASS |
+
+Release-specific HAOS and additional hardware-model
+validation remain pending.
+
+### Architecture
+
+```text
+SunFounder Pironman REST API
+            |
+python-pironman (PyPI SDK)
+            |
+Home Assistant integration
+```
+
+The standalone SDK and API-based identity provide
+the foundation for a potential official Home Assistant
+Core integration.
+
+Core acceptance and a vendor-guaranteed permanent
+hardware identity remain open.
+
+- [Python SDK](https://github.com/ChristophKomenda/python-pironman)
+- [PyPI package](https://pypi.org/project/python-pironman/)
+- [Release history](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases)
+
+### API-based device identity
+
+New installations use the Ethernet MAC returned by the
+existing Pironman REST API whenever available.
+
+The integration uses python-pironman 0.3.0 to normalize
+and validate the identity.
+
+Existing configurations retain their legacy registry
+identifiers until explicit migration.
+
+Endpoint changes require matching API identities.
+A configured identity is verified during setup,
+regular polling and before hardware control requests.
+
+The configured Ethernet MAC is not guaranteed to be
+a permanent hardware identifier. Missing or changed
+identities must not silently replace a known device.
+
+Older API versions without identity support remain
+available for manual configuration.
+
+No vendor software modifications are required by the
+identity implementation.
+
+### Migrating legacy device identities
+
+Existing installations can explicitly bind their device
+identity through the Reconfigure flow.
+
+Verify the original Raspberry Pi Ethernet MAC locally,
+then confirm it in the reconfiguration form.
+
+The migration preserves config entry IDs, entity unique
+IDs and existing registry device IDs.
+
+Legacy host identifiers are replaced with the confirmed
+Ethernet identity. Conflicting or ambiguous device
+associations are rejected.
+
+After migration, endpoint changes require a matching
+device identity. Identity is verified during setup,
+regular polling and hardware control requests.
+
+The MAC is a configured network address, not a
+cryptographically authenticated hardware identity.
+
+Older installations can continue using their existing
+configuration without opting into identity migration.
+
+Back up Home Assistant before upgrading or migrating existing entries.
+
+## Extended CPU and memory diagnostics (v1.7.0)
+
+The integration dynamically discovers optional CPU and memory
+metrics provided by the local Pironman REST API.
+
+| Sensor | Native unit |
+| --- | --- |
+| CPU Core N Usage | % |
+| CPU Core Count | Count |
+| CPU Minimum Frequency | MHz |
+| CPU Maximum Frequency | MHz |
+| Memory Available | Bytes |
+| Memory Total | Bytes |
+
+CPU cores are discovered dynamically rather than limited to
+a fixed number. Memory values use GiB as their suggested
+display unit, and frequency values use GHz.
+
+Optional sensors are discovered only when valid readings
+are reported. Existing registered entities remain available
+for recovery when readings temporarily disappear.
+
+These read-only diagnostics require no additional API
+requests, host privileges, Docker socket access, or SDK
+updates.
+
+## Advanced system health monitoring (v1.9.0)
+
+The optional diagnostics include:
+
+- Extended memory and swap usage.
+- CPU, memory and I/O pressure (PSI).
+- System load, uptime and process count.
+- Current and historical Raspberry Pi firmware health flags.
+
+These features require corresponding vendor API fields.
+Older firmware continues to operate without these optional
+entities.
+
+The upstream API extensions are currently proposed, not
+yet confirmed as part of an official SunFounder release.
+
+## Dynamic storage discovery (v1.3.0)
+
+Storage sensors are automatically discovered from the Pironman REST API.
+
+- Detects supported NVMe (`/dev/nvmeXnY`) and USB/SATA (`/dev/sdX`) devices.
+- Creates sensors for newly detected drives during coordinator updates.
+- Supports USB hot-plug without restarting Home Assistant.
+- Marks removed drives as unavailable while retaining their entity registry entries.
+- Preserves existing NVMe sensor unique IDs for backward compatibility.
+- Ignores empty device placeholders and partition entries.
+
+**Device identity limitation:** Storage sensors currently use Linux device
+names, not persistent hardware identifiers. After reconnecting a USB drive,
+Linux may assign a different `/dev/sdX` name. A sensor can therefore refer
+to a different physical drive after device reassignment. Automations should
+not assume that `/dev/sdX` permanently identifies one physical disk.
+
+Verified on a Pironman 5 Max using Pironman API 1.3.20 and
+Home Assistant Container. Other hardware variants require additional testing.
+
+### Storage cleanup safety (v1.3.1)
+
+The integration includes experimental persistent storage tracking and
+non-destructive cleanup dry-run infrastructure.
+
+**Automatic removal of storage entities is disabled.**
+
+The Pironman API may return `None` or `0` for unavailable measurements
+or unused device placeholders. These values are treated as unknown,
+not as evidence of physical device removal.
+
+Existing entity unique IDs are preserved. Reliable physical device
+identification is required before automatic cleanup can be enabled.
+
+## Previous release: v1.5.0 — Native IR Receiver & HAIR Support
+
+Version **1.5.0** introduces optional, **receive-only** native infrared support
+for the built-in IR receiver in the **SunFounder Pironman 5 Max**. The receiver
+was tested with an RC-5 remote and **HAIR**, which discovered it and captured
+remote-control signals. Existing monitoring and hardware controls are unaffected
+when IR is disabled (the default).
+
+- Native Home Assistant `InfraredReceiverEntity` integrated in your existing
+  **Pironman 5** configuration entry; no second custom integration required.
+- Unique **IR bridge device ID** per configured Pironman, suitable for multiple
+  independently configured Raspberry Pi hosts.
+- Optional Linux LIRC host-side bridge with systemd autostart, device rediscovery
+  and reconnection. The host bridge must be installed separately; **HACS cannot
+  install systemd services** on the Raspberry Pi.
+- Raw pulse/space frames preserve RC-5 toggle information in the waveform;
+  the bridge does not independently decode toggle bits or generate press/release events.
+
+**Status:** v1.5.0 is a regular GitHub release; the **IR feature remains optional and experimental**. The host-side Container route and the HAOS community add-on route have each been tested on real Pironman 5 Max hardware, including an independent HAOS report by [@eugenioparise](https://github.com/eugenioparise). Broader model and OS coverage and long-term reliability still need testing. The Pironman GPIO receiver is **receive-only**.
+
+See the [full IR / HAIR setup guide](docs/native-ir-hair.md) and
+[host bridge instructions](ir_bridge/README.md).
+
+## Previous release: v1.4.0 — Extended Hardware Diagnostics & Pro Max Readiness
+
+Version 1.4.0 expands **local, read-only diagnostics** while keeping existing
+entity unique IDs and existing hardware controls unchanged. The new diagnostics
+use the Pironman software's existing REST API; no new broker, daemon, cloud
+service, or Home Assistant add-on is required.
+
+| Feature | What it does | Availability |
+|---|---|---|
+| Network interface IP sensors | Creates a diagnostic sensor for each interface reported by `GET /api/v1.0/get-ips` | Only when the optional endpoint supplies an IP address |
+| RGB LED Count | Displays the configured `rgb_led_count` as a **read-only** diagnostic sensor | Only when the API returns the setting and RGB support is reported by the existing compatibility logic |
+| Expanded model diagnostics | Shows the Pironman software version and reported peripheral names as attributes of the existing model sensor | Values depend on `/get-device-info` |
+| Home Assistant diagnostics download | Includes an allowlisted summary of model, version, peripheral names, network interface names, disk device names, and update status | Excludes the host, IP addresses, MAC addresses, configuration contents, and logs |
+| Explicit capability check | Provides `supports_explicit()` for future model-specific integrations; missing peripheral metadata is **not** considered positive evidence | Internal safeguard; does not create new Pro Max controls |
+
+**Network polling:** Optional IP metadata is refreshed at most once
+every **60 seconds**. Bound device identities are verified separately during
+regular polling and before hardware control requests, resulting in additional
+`get-ips` requests. Legacy entries without a bound identity can continue
+monitoring if the optional endpoint fails. Bound entries require successful
+identity verification.
+
+**Pro Max scope:** The upstream Pironman software identifies the Pro Max model,
+but its touchscreen, camera, speakers, IR receiver, and power-button events are
+**not exposed as verified controls by the REST API used here**. This release
+does not add camera, touchscreen, audio, IR, or power-button entities. Pro Max
+compatibility still requires testing with physical hardware. Fan profile
+controls must not be assumed to exist simply because a model is detected.
+
+See [v1.4.0 technical notes](docs/v1.4.0-extended-diagnostics.md) and the
+[hardware test matrix](docs/hardware-testing.md).
 
 ## Releases
 
@@ -688,6 +851,14 @@ Contributions, bug reports, translations, and feature suggestions are welcome.
 
 Please search existing issues first and never publish passwords, access tokens, private information, or unredacted logs. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
+## Related projects
+
+- [**Pironman IR Receiver**](https://github.com/ChristophKomenda/home-assistant-addon) — Built-in infrared reception for HAOS.
+- [**Home Assistant Community Apps**](https://github.com/ChristophKomenda/home-assistant-apps) — Local-first Home Assistant app catalog.
+
+- [**python-pironman**](https://github.com/ChristophKomenda/python-pironman) — Standalone asynchronous REST API SDK.
+- [Infrastructure HA Monitor](https://github.com/ChristophKomenda/infrastructure-ha-monitor)
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
@@ -696,82 +867,13 @@ Licensed under the [MIT License](LICENSE).
 
 Thanks to [SunFounder](https://www.sunfounder.com/) for the Pironman hardware and software ecosystem, and to the Home Assistant community and HACS maintainers for supporting custom integrations.
 
-Official HACS acceptance: [hacs/default#12242](https://github.com/hacs/default/pull/12242).
+HACS default catalog acceptance: [hacs/default#12242](https://github.com/hacs/default/pull/12242).
 
 ## Maintainer
 
 Developed and maintained by [Christoph Komenda](https://github.com/ChristophKomenda).
 
 **Built for the SunFounder Pironman community.** If this integration helps you, consider starring the repository on GitHub.
-
-<!-- github-growth-related-projects -->
-## Related projects
-
-- [**Pironman IR Receiver**](https://github.com/ChristophKomenda/home-assistant-addon) — Built-in infrared reception for HAOS.
-- [**Home Assistant Community Apps**](https://github.com/ChristophKomenda/home-assistant-apps) — Local-first Home Assistant app catalog.
-
-<!-- github-seo:begin -->
-
-- [**python-pironman**](https://github.com/ChristophKomenda/python-pironman) — Standalone asynchronous REST API SDK.
-- [Infrastructure HA Monitor](https://github.com/ChristophKomenda/infrastructure-ha-monitor)
-
-## Frequently asked questions — quick answers
-
-### How do I integrate Pironman 5 into Home Assistant?
-
-Install Pironman 5 through HACS and follow the Quick Start for your Home Assistant installation type. Check the compatibility and prerequisites in this README.
-
-### Does Pironman monitoring require MQTT or a cloud account?
-
-The main integration communicates through the local REST API. See the IR / HAIR instructions for optional infrared functionality.
-
-<!-- github-seo:end -->
-
-
-## Extended CPU and memory diagnostics (v1.7.0)
-
-The integration dynamically discovers optional CPU and memory
-metrics provided by the local Pironman REST API.
-
-| Sensor | Native unit |
-| --- | --- |
-| CPU Core N Usage | % |
-| CPU Core Count | Count |
-| CPU Minimum Frequency | MHz |
-| CPU Maximum Frequency | MHz |
-| Memory Available | Bytes |
-| Memory Total | Bytes |
-
-CPU cores are discovered dynamically rather than limited to
-a fixed number. Memory values use GiB as their suggested
-display unit, and frequency values use GHz.
-
-Optional sensors are discovered only when valid readings
-are reported. Existing registered entities remain available
-for recovery when readings temporarily disappear.
-
-These read-only diagnostics require no additional API
-requests, host privileges, Docker socket access, or SDK
-updates.
-
-
-## Advanced system health monitoring (v1.9.0)
-
-The optional diagnostics include:
-
-- Extended memory and swap usage.
-- CPU, memory and I/O pressure (PSI).
-- System load, uptime and process count.
-- Current and historical Raspberry Pi firmware health flags.
-
-These features require corresponding vendor API fields.
-Older firmware continues to operate without these optional
-entities.
-
-The upstream API extensions are currently proposed, not
-yet confirmed as part of an official SunFounder release.
-
-<!-- github-sponsors:begin -->
 
 ## Support open-source development
 
@@ -783,57 +885,3 @@ If you find this project useful, consider supporting its continued development, 
 
 Sponsorship is voluntary and helps support sustainable,
 local-first open-source development.
-
-<!-- github-sponsors:end -->
-
-### API-based device identity
-
-New installations use the Ethernet MAC returned by the
-existing Pironman REST API whenever available.
-
-The integration uses python-pironman 0.3.0 to normalize
-and validate the identity.
-
-Existing configurations retain their legacy registry
-identifiers until explicit migration.
-
-Endpoint changes require matching API identities.
-A configured identity is verified during setup,
-regular polling and before hardware control requests.
-
-The configured Ethernet MAC is not guaranteed to be
-a permanent hardware identifier. Missing or changed
-identities must not silently replace a known device.
-
-Older API versions without identity support remain
-available for manual configuration.
-
-No vendor software modifications are required by the
-identity implementation.
-
-### Migrating legacy device identities
-
-Existing installations can explicitly bind their device
-identity through the Reconfigure flow.
-
-Verify the original Raspberry Pi Ethernet MAC locally,
-then confirm it in the reconfiguration form.
-
-The migration preserves config entry IDs, entity unique
-IDs and existing registry device IDs.
-
-Legacy host identifiers are replaced with the confirmed
-Ethernet identity. Conflicting or ambiguous device
-associations are rejected.
-
-After migration, endpoint changes require a matching
-device identity. Identity is verified during setup,
-regular polling and hardware control requests.
-
-The MAC is a configured network address, not a
-cryptographically authenticated hardware identity.
-
-Older installations can continue using their existing
-configuration without opting into identity migration.
-
-Back up Home Assistant before upgrading or migrating existing entries.
