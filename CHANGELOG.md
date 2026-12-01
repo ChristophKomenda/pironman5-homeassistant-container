@@ -1,3 +1,13 @@
+## v1.9.0-beta.1 - Stable Device Identity
+
+- Upgrade python-pironman to 0.3.0.
+- Add API-based identity for new config entries.
+- Add duplicate detection using Ethernet MAC addresses.
+- Validate identity during endpoint changes.
+- Verify configured identity during setup and before writes.
+- Retain legacy registry identifiers for existing installations.
+- Add identity policy regression tests.
+
 # Changelog
 
 ## [1.8.0-beta.1] - Unreleased

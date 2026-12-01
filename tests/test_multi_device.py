@@ -15,10 +15,10 @@ def test_multiple_config_entries_allowed():
     assert manifest.get("single_config_entry") is not True
 
 
-def test_unique_id_uses_host():
+def test_unique_id_uses_api_identity():
     source = (COMPONENT / "config_flow.py").read_text()
     assert "async_set_unique_id" in source
-    assert "user_input[CONF_HOST].strip()" in source
+    assert "async_set_unique_id(identity)" in source
     assert "_abort_if_unique_id_configured()" in source
 
 
@@ -29,14 +29,14 @@ def test_entities_use_config_entry_id():
 
 def test_device_registry_uses_host():
     source = (COMPONENT / "coordinator.py").read_text()
-    assert "identifiers={(DOMAIN, self.host)}" in source
+    assert "CONF_DEVICE_IDENTITY, self.host" in source
 
 
 def test_manifest_version():
     manifest = json.loads(
         (COMPONENT / "manifest.json").read_text()
     )
-    assert manifest["version"] == "1.8.0-beta.1"
+    assert manifest["version"] == "1.9.0-beta.1"
 
 
 def test_minimum_home_assistant_version():

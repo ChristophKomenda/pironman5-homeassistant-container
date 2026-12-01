@@ -21,7 +21,7 @@ def test_manifest_dependency():
     manifest = json.loads(
         (ROOT / "manifest.json").read_text()
     )
-    assert "python-pironman==0.2.0" in manifest["requirements"]
+    assert "python-pironman==0.3.0" in manifest["requirements"]
 
 
 def test_coordinator_uses_library():
@@ -52,7 +52,7 @@ def test_config_flow_uses_library():
 def test_existing_device_identity_preserved():
     source = (ROOT / "coordinator.py").read_text()
 
-    assert "identifiers={(DOMAIN, self.host)}" in source
+    assert "CONF_DEVICE_IDENTITY, self.host" in source
 
 
 class UpdateFailed(Exception):
