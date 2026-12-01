@@ -1,10 +1,10 @@
 # Pironman 5 Family — Home Assistant Integration
 
-**Monitor and control compatible SunFounder Pironman 5 family hardware directly from Home Assistant.**
+**Monitor your Raspberry Pi. Control your Pironman. Keep everything local.**
 
 A fully local, **cross-platform** custom integration for **Home Assistant OS and Home Assistant Container**, using the Pironman software's local REST API.
 
-The integration communicates with the Pironman software through its local REST API — **no cloud account, MQTT broker, or additional Home Assistant add-on required.**
+The integration communicates with the Pironman software through its local REST API — **no cloud account, MQTT broker, or additional IR add-on required for standard monitoring and controls.**
 
 [![Latest Release](https://img.shields.io/github/v/release/ChristophKomenda/pironman5-homeassistant-container?label=release)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://github.com/hacs/default/pull/12242)
@@ -15,6 +15,38 @@ The integration communicates with the Pironman software through its local REST A
 > **Official HACS default repository integration**
 >
 > Pironman 5 has been reviewed and accepted into the HACS default repository. You can install it directly through HACS without adding a custom repository.
+
+## Get started
+
+**Requirements:** Home Assistant 2026.11.1 or newer,
+running Pironman software and a reachable local API
+(usually port `34001`).
+
+1. Install **Pironman 5** from HACS.
+2. Restart Home Assistant when prompted.
+3. Add Pironman 5 under **Settings → Devices & Services**.
+4. Enter your Raspberry Pi address and API port.
+
+Your first connection is successful when the device
+appears in Home Assistant and supported sensors
+show live values.
+
+[Full installation and compatibility guide](https://github.com/ChristophKomenda/pironman5-homeassistant-container#quick-start--choose-your-home-assistant-installation)
+· [Automation examples](https://github.com/ChristophKomenda/pironman5-homeassistant-container/blob/main/docs/automation-examples.md)
+· [Get help](https://github.com/ChristophKomenda/pironman5-homeassistant-container#troubleshooting)
+
+## Tested with real hardware
+
+Release v1.9.3 passed 283 integration regression tests
+and preserved 138/138 registered entities during the
+validated upgrade of two physical Pironman 5 Max devices.
+
+These results apply to the tested Home Assistant Container
+configuration. Other hardware models and environments
+require separate verification.
+
+[Release validation](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.3)
+· [Hardware compatibility](https://github.com/ChristophKomenda/pironman5-homeassistant-container/blob/main/docs/hardware-testing.md)
 
 ## Features
 

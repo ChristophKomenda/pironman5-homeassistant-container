@@ -24,8 +24,6 @@ Pironman REST API — no cloud account or MQTT broker required.
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
 
-**Start here:** [Check hardware compatibility](#hardware-compatibility-and-testing) · [Follow the quick start](#quick-start--choose-your-home-assistant-installation)
-
 [Get started](#quick-start--choose-your-home-assistant-installation) · [Check compatibility](#hardware-compatibility-and-testing) · [Explore features](#features) · [Update safely](#updating) · [Get help](#troubleshooting) · [Join the community](#community--support)
 
 > [!IMPORTANT]
@@ -106,8 +104,14 @@ You are ready when:
 Not seeing data yet? Follow the
 [connection troubleshooting guide](#integration-cannot-connect).
 
-Once your device is connected, add its entities to a dashboard
-or use them in your own Home Assistant automations.
+Once your device is connected, put your data to work:
+
+- Get notified when your Raspberry Pi becomes too warm.
+- Receive an alert before your storage fills up.
+- Schedule supported RGB lighting to turn off at night.
+
+[Explore ready-to-adapt automation examples](docs/automation-examples.md)
+and use the entities in your own dashboard.
 
 Working well? You can help other Pironman owners discover
 the integration by starring the repository or [sharing your setup](https://github.com/ChristophKomenda/pironman5-homeassistant-container/discussions).
@@ -120,7 +124,7 @@ for standard monitoring and hardware control.
 
 | | |
 |---|---|
-| **Hardware** | Pironman 5 family (see verification matrix below) |
+| **Hardware** | Pironman 5 family ([verification matrix](#hardware-compatibility-and-testing)) |
 | **Home Assistant** | 2026.11.1 or newer |
 | **Connection** | Local Pironman REST API, default TCP port `34001` |
 | **Installation** | HACS (recommended) or manual |
