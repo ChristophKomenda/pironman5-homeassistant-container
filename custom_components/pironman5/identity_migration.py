@@ -26,6 +26,16 @@ def async_migrate_identity(hass, entry, identity, *, data_updates=None, options=
     if expected is not None and expected != identity:
         raise IdentityMigrationError("Identity already assigned")
 
+    assigned_identity = normalize_mac(entry.unique_id)
+
+    if (
+        assigned_identity is not None
+        and assigned_identity != identity
+    ):
+        raise IdentityMigrationError(
+            "Config entry identity already assigned"
+        )
+
     for other in hass.config_entries.async_entries(DOMAIN):
         if other.entry_id == entry.entry_id:
             continue
@@ -73,14 +83,18 @@ def async_migrate_identity(hass, entry, identity, *, data_updates=None, options=
     legacy_identifier = (DOMAIN, host)
     new_identifier = (DOMAIN, identity)
 
-    existing = registry.async_get_device(
+    existing_devices = registry.async_get_devices(
         identifiers={new_identifier}
     )
 
     device = None
 
     if device_ids:
-        device = registry.async_get(next(iter(device_ids)))
+        device = registry.async_get(
+            next(iter(device_ids)),
+            include_child_devices=False,
+            include_composite_devices=False,
+        )
 
         if device is None:
             raise IdentityMigrationError("Device missing")
@@ -94,38 +108,25 @@ def async_migrate_identity(hass, entry, identity, *, data_updates=None, options=
             )
 
     else:
-        device = registry.async_get_device(
+        legacy_devices = registry.async_get_devices(
             identifiers={legacy_identifier}
         )
 
-        if device is not None:
+        if legacy_devices:
             raise IdentityMigrationError(
                 "Cannot establish registry ownership"
             )
 
-    if existing is not None:
+    for existing in existing_devices:
         if device is None or existing.id != device.id:
             raise IdentityMigrationError(
                 "Device registry identity collision"
             )
 
     if device is not None:
-        owner = getattr(device, "config_entry_id", None)
-        owners = getattr(device, "config_entries", None)
-
-        if owner is not None:
-            if owner != entry.entry_id:
-                raise IdentityMigrationError(
-                    "Device belongs to another config entry"
-                )
-        elif owners is not None:
-            if set(owners) != {entry.entry_id}:
-                raise IdentityMigrationError(
-                    "Shared or unrelated registry device"
-                )
-        else:
+        if device.config_entry_id != entry.entry_id:
             raise IdentityMigrationError(
-                "Cannot verify registry ownership"
+                "Device belongs to another config entry"
             )
 
         original_identifiers = set(device.identifiers)
