@@ -62,8 +62,8 @@ A **cross-platform Home Assistant integration** for **Home Assistant OS (HAOS)**
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.6.1` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
-| **Python SDK** | [python-pironman v0.2.0](https://pypi.org/project/python-pironman/0.2.0/) |
+| **Integration version** | `1.9.0` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Python SDK** | [python-pironman v0.3.0](https://pypi.org/project/python-pironman/0.3.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
 
@@ -92,15 +92,84 @@ For a model-by-model matrix, reproducible test checklist, and instructions for s
 - **Flexible:** Configure API host, port, and polling interval without reinstalling.
 - **Optional IR receiver:** Use HAIR with the built-in Pironman 5 Max receiver. HAOS uses a community IR add-on; Container uses a separate host-side Python/systemd listener.
 
-## What's new in v1.6.0 — Standalone Python SDK Migration
+## What's new in v1.9.0 — Advanced System Health & Safe Device Identity
 
-The integration now uses the independently maintained
-asynchronous [python-pironman SDK](https://github.com/ChristophKomenda/python-pironman).
+This release brings together extended CPU and memory
+diagnostics, optional advanced system health metrics,
+and explicit device identity migration.
 
-[![PyPI](https://img.shields.io/pypi/v/python-pironman)](https://pypi.org/project/python-pironman/)
+### Highlights
+
+- Extended per-core CPU and memory diagnostics.
+- Optional swap, pressure, load, uptime and hardware health metrics.
+- Ethernet MAC-based device identity when available.
+- Explicit migration of existing configuration entries.
+- Preservation of existing entity and device registry IDs.
+- Safe endpoint reconfiguration.
+- Duplicate identity and device mismatch detection.
+- Identity verification during polling and before control requests.
+- Improved reload and recovery handling.
 
 Home Assistant automatically installs the pinned
-`python-pironman==0.2.0` dependency.
+[python-pironman 0.3.0](https://pypi.org/project/python-pironman/0.3.0/)
+dependency.
+
+No additional vendor API changes are required for the
+validated identity scenario. Advanced diagnostic fields
+depend on the installed vendor software.
+
+### Upgrading an existing installation
+
+1. Back up your Home Assistant configuration.
+2. Update Pironman 5 through HACS.
+3. Restart Home Assistant.
+4. Existing entries retain their legacy identity until explicitly migrated.
+5. Verify the original Ethernet MAC locally on the Raspberry Pi:
+
+   ```bash
+   cat /sys/class/net/eth0/address
+   ```
+
+6. Open the integration's **Reconfigure** flow.
+7. Retain the current endpoint and confirm the verified MAC address.
+8. Verify existing entities, device names, rooms and automations.
+
+After migration, endpoint changes require a matching
+device identity.
+
+Do not remove and re-add the integration solely to
+migrate an existing device.
+
+> [!IMPORTANT]
+> The configured Ethernet MAC is not an immutable hardware
+> serial number or cryptographically authenticated identity.
+> A bound entry may become unavailable if identity verification
+> fails. Keep a configuration backup because rolling back code
+> alone may not restore the previous registry associations.
+
+### Production validation
+
+The v1.9.0-beta.2 implementation was validated with two
+physical Pironman 5 Max devices.
+
+| Validation | Result |
+|---|---|
+| Home Assistant Container | 2026.11.1 |
+| Pironman API | 1.3.21 |
+| Python SDK | 0.3.0 |
+| Integration regression tests | 251 passed |
+| GitHub PR CI checks | 9 passed |
+| Production device migrations | 2/2 |
+| Existing registry entities preserved | 138/138 |
+| New registry devices | 0 |
+| Observed sensor availability regressions | 0 |
+| Negative identity tests | 4/4 |
+| Identity persistence after restart | PASS |
+| Unchanged reconfiguration reloads | 2/2 |
+| Recovery after controlled API outage | PASS |
+
+Release-specific HAOS and additional hardware-model
+validation remain pending.
 
 ### Architecture
 
@@ -112,55 +181,16 @@ python-pironman (PyPI SDK)
 Home Assistant integration
 ```
 
-### Production validation
+The standalone SDK and API-based identity provide
+the foundation for a potential official Home Assistant
+Core integration.
 
-- 126 SDK tests passed.
-- 100% SDK statement coverage.
-- 82 integration regression tests passed.
-- 9 pull request CI checks passed.
-- 30 physical REST API endpoint checks passed.
-- 4 Home Assistant service write tests passed.
-- Two physical Pironman 5 Max devices tested.
-- 81 existing entity registry entries preserved.
-- Automatic dependency installation verified.
-- Existing entity-to-device assignments preserved.
-- Backup and rollback tested.
-
-Home Assistant Container 2026.11.1 and Python 3.14.10
-were used for production validation.
-
-HAOS and additional hardware variants require
-release-specific practical validation.
-
-Fan mode SDK validation used same-value writes.
-HA service tests verified HA state readback and restoration.
-
-### Python dependency requirements
-
-The SDK requires:
-
-- Python >= 3.12
-- aiohttp >= 3.10, < 4
-- yarl >= 1.12, < 2
-
-The declared minimum Home Assistant version is 2026.11.1.
-
-This conservative minimum reflects the successfully validated
-production environment. Earlier versions may work but have
-not been sufficiently validated.
-
-### Home Assistant Core roadmap
-
-The standalone SDK establishes the architectural
-foundation for a potential future official Home
-Assistant Core integration.
-
-Persistent vendor device identity and upstream
-acceptance remain pending.
+Core acceptance and a vendor-guaranteed permanent
+hardware identity remain open.
 
 - [Python SDK](https://github.com/ChristophKomenda/python-pironman)
 - [PyPI package](https://pypi.org/project/python-pironman/)
-- [Release v1.6.0](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.6.0)
+- [Release history](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases)
 
 ## Previous release: v1.5.0 — Native IR Receiver & HAIR Support
 
@@ -200,11 +230,12 @@ service, or Home Assistant add-on is required.
 | Home Assistant diagnostics download | Includes an allowlisted summary of model, version, peripheral names, network interface names, disk device names, and update status | Excludes the host, IP addresses, MAC addresses, configuration contents, and logs |
 | Explicit capability check | Provides `supports_explicit()` for future model-specific integrations; missing peripheral metadata is **not** considered positive evidence | Internal safeguard; does not create new Pro Max controls |
 
-**Network polling:** `get-ips` is requested at most once every **60 seconds**
-regardless of the normal **5–60 second** integration polling interval. If the
-optional API endpoint is absent or fails, core monitoring continues to work.
-An IP-address diagnostic sensor can become unavailable until networking or
-API access recovers.
+**Network polling:** Optional IP metadata is refreshed at most once
+every **60 seconds**. Bound device identities are verified separately during
+regular polling and before hardware control requests, resulting in additional
+`get-ips` requests. Legacy entries without a bound identity can continue
+monitoring if the optional endpoint fails. Bound entries require successful
+identity verification.
 
 **Pro Max scope:** The upstream Pironman software identifies the Pro Max model,
 but its touchscreen, camera, speakers, IR receiver, and power-button events are
@@ -406,7 +437,7 @@ The integration also reads the API's `peripherals` list, when provided, to avoid
 
 ### Change connection settings
 
-Navigate to **Settings → Devices & Services → Pironman 5 → Configure**.
+Navigate to **Settings → Devices & Services → Pironman 5 → Configure** for polling and other options. Use **Reconfigure** for host or port changes and device identity migration.
 
 | Setting | Description |
 |---|---|
@@ -628,7 +659,7 @@ See [all GitHub releases](https://github.com/ChristophKomenda/pironman5-homeassi
 Potential future improvements (not release commitments):
 
 - Explore official Home Assistant Core integration.
-- Persistent vendor device identity, pending upstream support.
+- Vendor-guaranteed permanent hardware identity (API-based Ethernet identity is already implemented).
 - Independent HAOS validation of the standalone SDK migration.
 - Expanded Home Assistant compatibility testing.
 
@@ -724,9 +755,9 @@ requests, host privileges, Docker socket access, or SDK
 updates.
 
 
-## Advanced system health monitoring (upcoming v1.8.0)
+## Advanced system health monitoring (v1.9.0)
 
-The planned optional diagnostics include:
+The optional diagnostics include:
 
 - Extended memory and swap usage.
 - CPU, memory and I/O pressure (PSI).
@@ -764,11 +795,11 @@ The integration uses python-pironman 0.3.0 to normalize
 and validate the identity.
 
 Existing configurations retain their legacy registry
-identifiers during this initial migration stage.
+identifiers until explicit migration.
 
 Endpoint changes require matching API identities.
-A configured identity is verified during setup and
-before hardware control requests.
+A configured identity is verified during setup,
+regular polling and before hardware control requests.
 
 The configured Ethernet MAC is not guaranteed to be
 a permanent hardware identifier. Missing or changed
@@ -805,4 +836,4 @@ cryptographically authenticated hardware identity.
 Older installations can continue using their existing
 configuration without opting into identity migration.
 
-Back up Home Assistant before testing beta releases.
+Back up Home Assistant before upgrading or migrating existing entries.

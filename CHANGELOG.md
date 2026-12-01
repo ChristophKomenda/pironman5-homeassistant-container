@@ -1,56 +1,54 @@
-## v1.9.0-beta.2 - Identity Migration
-
-- Add explicit legacy identity migration.
-- Add device reconfiguration flow.
-- Preserve registry device and entity IDs.
-- Reject conflicting device identities.
-- Verify identity during regular polling.
-- Add migration regression tests.
-
-## v1.9.0-beta.1 - Stable Device Identity
-
-- Upgrade python-pironman to 0.3.0.
-- Add API-based identity for new config entries.
-- Add duplicate detection using Ethernet MAC addresses.
-- Validate identity during endpoint changes.
-- Verify configured identity during setup and before writes.
-- Retain legacy registry identifiers for existing installations.
-- Add identity policy regression tests.
-
 # Changelog
 
-## [1.8.0-beta.1] - Unreleased
+## [1.9.0] - Unreleased
 
 ### Added
 
-- 30 optional numeric system diagnostic sensors.
-- Eight optional Raspberry Pi hardware-health binary sensors.
-- Extended memory and swap diagnostics.
-- CPU, memory and I/O Pressure Stall Information (PSI).
-- System load, uptime and process count.
-- Raw firmware throttling bitmask.
-- Current and historical firmware health flags.
-- Dynamic discovery and registry restoration.
-- Regression tests using the hardware-validated upstream payload.
+- Optional advanced system health diagnostics.
+- Extended memory, swap, pressure, load and uptime monitoring.
+- Current and historical firmware health indicators.
+- API-based Ethernet MAC identity for new entries.
+- Explicit legacy identity migration.
+- Safe endpoint reconfiguration.
+- Duplicate identity and device mismatch detection.
+- Identity verification during setup, polling and before writes.
+- Reload fallback for unchanged reconfiguration and unloaded entries.
 
 ### Compatibility
 
-- Existing entity and device identifiers are unchanged.
-- Missing diagnostic fields do not create false healthy states.
-- Older Pironman firmware remains supported.
-- No additional API requests or host permissions.
-- python-pironman remains pinned to 0.2.0.
+- Requires Home Assistant 2026.11.1 or newer.
+- Requires python-pironman 0.3.0.
+- Existing entries retain legacy identifiers until explicit migration.
+- Existing registry IDs are preserved in validated migration scenarios.
+- Bound identity verification adds API requests.
+- Failed identity verification may make a bound entry unavailable.
+- The configured MAC is not an immutable or authenticated hardware identity.
+- Optional diagnostics depend on vendor API capabilities.
 
-### Upstream status
+### Validation
 
-These optional fields are proposed in SunFounder pull requests:
+The v1.9.0-beta.2 implementation passed 251 integration
+regression tests and nine GitHub PR CI checks.
 
-- https://github.com/sunfounder/sf_rpi_status/pull/2
-- https://github.com/sunfounder/sf_rpi_status/pull/3
-- https://github.com/sunfounder/pm_auto/pull/31
+Production validation on two physical Pironman 5 Max devices:
 
-Official vendor availability and Home Assistant runtime
-validation of the beta remain pending.
+- 2/2 successful device migrations.
+- 138/138 original registry entities preserved.
+- No new registry devices.
+- No observed sensor availability regressions.
+- Four successful negative identity tests.
+- Successful restart persistence.
+- Successful unchanged reconfiguration reloads.
+- Successful recovery after a controlled API outage.
+
+Direct upgrade from v1.7.0 and release-specific HAOS
+validation remain pending.
+
+### Upgrade
+
+Back up Home Assistant before installing the release.
+Use the Reconfigure flow to explicitly migrate legacy
+device identities. See README.md for details.
 
 ## [1.7.0]
 
