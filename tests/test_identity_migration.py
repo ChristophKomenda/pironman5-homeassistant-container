@@ -213,3 +213,37 @@ def test_rollback_on_config_failure():
         "device-a",
         new_identifiers={(DOMAIN, HOST)},
     )
+
+
+def test_registry_update_failure():
+    env = environment()
+
+    env.registry.async_update_device.return_value = None
+
+    with pytest.raises(env.error):
+        env.migrate(env.hass, env.entry, MAC)
+
+    env.hass.config_entries.async_update_entry.assert_not_called()
+
+
+def test_migration_combines_endpoint_and_identity_update():
+    env = environment()
+
+    env.migrate(
+        env.hass,
+        env.entry,
+        MAC,
+        data_updates={"host": HOST, "port": 34001},
+        options={"scan_interval": 15},
+    )
+
+    env.hass.config_entries.async_update_entry.assert_called_once_with(
+        env.entry,
+        unique_id=MAC,
+        data={
+            "host": HOST,
+            "port": 34001,
+            "device_identity": MAC,
+        },
+        options={"scan_interval": 15},
+    )

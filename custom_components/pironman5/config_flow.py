@@ -201,9 +201,34 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             errors["base"] = "identity_conflict"
                             break
 
-                if not errors and expected is None:
-                    async_migrate_identity(
-                        self.hass, entry, observed
+                if not errors:
+                    options = dict(entry.options)
+                    options.pop(CONF_HOST, None)
+                    options.pop(CONF_PORT, None)
+
+                    updates = {
+                        CONF_HOST: host,
+                        CONF_PORT: port,
+                    }
+
+                    if expected is None:
+                        async_migrate_identity(
+                            self.hass,
+                            entry,
+                            observed,
+                            data_updates=updates,
+                            options=options,
+                        )
+                    else:
+                        self.hass.config_entries.async_update_entry(
+                            entry,
+                            data={**entry.data, **updates},
+                            options=options,
+                        )
+
+                    # Existing update listener handles reload.
+                    return self.async_abort(
+                        reason="reconfigure_successful"
                     )
 
             except IdentityMigrationError:
@@ -216,23 +241,6 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ValueError,
             ):
                 errors["base"] = "cannot_connect"
-
-            if not errors:
-                options = dict(entry.options)
-
-                # Legacy options may override connection data.
-                options.pop(CONF_HOST, None)
-                options.pop(CONF_PORT, None)
-
-                return self.async_update_reload_and_abort(
-                    entry,
-                    data_updates={
-                        CONF_HOST: host,
-                        CONF_PORT: port,
-                    },
-                    options=options,
-                    reason="reconfigure_successful",
-                )
 
         fields = {
             vol.Required(
@@ -288,7 +296,10 @@ class Pironman5OptionsFlow(config_entries.OptionsFlow):
                     old_host, old_port, new_host, new_port
                 )
 
-                if expected is not None or changed:
+                if changed:
+                    errors["base"] = "use_reconfigure"
+
+                elif expected is not None:
                     observed = await read_device_identity(
                         self.hass, new_host, new_port
                     )

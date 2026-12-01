@@ -13,7 +13,7 @@ class IdentityMigrationError(Exception):
     """An identity migration cannot be performed safely."""
 
 
-def async_migrate_identity(hass, entry, identity):
+def async_migrate_identity(hass, entry, identity, *, data_updates=None, options=None):
     """Bind a confirmed identity without replacing existing entities."""
 
     identity = normalize_mac(identity)
@@ -37,6 +37,18 @@ def async_migrate_identity(hass, entry, identity):
             ) == identity
         ):
             raise IdentityMigrationError("Identity already configured")
+
+    updates = {
+        "unique_id": identity,
+        "data": {
+            **entry.data,
+            **(data_updates or {}),
+            CONF_DEVICE_IDENTITY: identity,
+        },
+    }
+
+    if options is not None:
+        updates["options"] = options
 
     registry = dr.async_get(hass)
     entities = er.async_get(hass)
@@ -122,19 +134,19 @@ def async_migrate_identity(hass, entry, identity):
         identifiers = original_identifiers - {legacy_identifier}
         identifiers.add(new_identifier)
 
-        registry.async_update_device(
+        updated = registry.async_update_device(
             device.id,
             new_identifiers=identifiers,
         )
 
+        if updated is None:
+            raise IdentityMigrationError(
+                "Device registry update failed"
+            )
+
         try:
             hass.config_entries.async_update_entry(
-                entry,
-                unique_id=identity,
-                data={
-                    **entry.data,
-                    CONF_DEVICE_IDENTITY: identity,
-                },
+                entry, **updates
             )
         except Exception:
             registry.async_update_device(
@@ -145,10 +157,5 @@ def async_migrate_identity(hass, entry, identity):
 
     else:
         hass.config_entries.async_update_entry(
-            entry,
-            unique_id=identity,
-            data={
-                **entry.data,
-                CONF_DEVICE_IDENTITY: identity,
-            },
+            entry, **updates
         )

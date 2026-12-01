@@ -50,7 +50,8 @@
     "error": {
       "cannot_connect": "Unable to connect to the Pironman REST API.",
       "unknown": "An unexpected error occurred.",
-      "identity_mismatch": "The device identity does not match or could not be verified."
+      "identity_mismatch": "The device identity does not match or could not be verified.",
+      "use_reconfigure": "Use Reconfigure to change the device address."
     }
   }
 }

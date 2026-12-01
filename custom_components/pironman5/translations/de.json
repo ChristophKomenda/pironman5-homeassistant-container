@@ -50,7 +50,8 @@
     "error": {
       "cannot_connect": "Verbindung zur Pironman-REST-API nicht möglich.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
-      "identity_mismatch": "Die Geräteidentität stimmt nicht überein oder konnte nicht überprüft werden."
+      "identity_mismatch": "Die Geräteidentität stimmt nicht überein oder konnte nicht überprüft werden.",
+      "use_reconfigure": "Bitte verwende Neu konfigurieren, um die Geräteadresse zu ändern."
     }
   }
 }
