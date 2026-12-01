@@ -60,10 +60,49 @@ jobs:
             exit 1
           fi
 
+      - name: Run isolated native measurement checks
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker run --rm \
+            --network none \
+            --entrypoint python \
+            -e PYTHONPATH="/dependencies:/workspace" \
+            -v "$GITHUB_WORKSPACE:/workspace:ro" \
+            -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
+            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            -u /workspace/native_tests/test_measurements.py \
+            2>&1 | tee "$RUNNER_TEMP/native-measurements.log"
+
+          grep -q "ALL NATIVE MEASUREMENT CHECKS PASSED" \
+            "$RUNNER_TEMP/native-measurements.log"
+
+      - name: Run isolated native runtime checks
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker run --rm \
+            --network none \
+            --entrypoint python \
+            -e PYTHONPATH="/dependencies:/workspace" \
+            -v "$GITHUB_WORKSPACE:/workspace:ro" \
+            -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
+            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            -u /workspace/native_tests/test_runtime.py \
+            2>&1 | tee "$RUNNER_TEMP/native-runtime.log"
+
+          grep -q "ALL NATIVE RUNTIME CHECKS PASSED" \
+            "$RUNNER_TEMP/native-runtime.log"
+
       - name: Upload native validation evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: native-registry-validation
-          path: ${{ runner.temp }}/native-registry.log
+          path: |
+            ${{ runner.temp }}/native-registry.log
+            ${{ runner.temp }}/native-measurements.log
+            ${{ runner.temp }}/native-runtime.log
           if-no-files-found: warn

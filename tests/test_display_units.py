@@ -30,9 +30,21 @@ def _load_sensor_definitions():
             for target in node.targets
         )) or (isinstance(node, ast.ClassDef) and node.name == "PironmanSensor")
     ]
+    measurement_scope = {}
+    measurement_path = SENSOR.parent / "measurement.py"
+    exec(
+        compile(
+            measurement_path.read_text(),
+            str(measurement_path),
+            "exec",
+        ),
+        measurement_scope,
+    )
+
     names = _Names()
     scope = {
         "PironmanEntity": _PironmanEntity,
+        "numeric_measurement": measurement_scope["numeric_measurement"],
         "SensorEntity": object,
         "SensorDeviceClass": names,
         "SensorStateClass": names,

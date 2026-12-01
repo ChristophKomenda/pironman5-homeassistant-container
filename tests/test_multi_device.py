@@ -36,7 +36,7 @@ def test_manifest_version():
     manifest = json.loads(
         (COMPONENT / "manifest.json").read_text()
     )
-    assert manifest["version"] == "1.9.1"
+    assert manifest["version"] == "1.9.2"
 
 
 def test_minimum_home_assistant_version():
