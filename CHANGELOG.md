@@ -1,3 +1,5 @@
+# Changelog
+
 ## [1.9.1] - Unreleased
 
 ### Fixed
@@ -14,9 +16,8 @@
 - Validate registry behavior against Home Assistant 2026.11.1.
 - Preserve the existing Python SDK dependency and entity identifiers.
 
-# Changelog
 
-## [1.9.0] - Unreleased
+## [1.9.0] - 2026-12-01
 
 ### Added
 
