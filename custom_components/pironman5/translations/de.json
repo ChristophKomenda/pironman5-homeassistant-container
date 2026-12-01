@@ -34,7 +34,8 @@
     },
     "error": {
       "cannot_connect": "Verbindung zur Pironman-REST-API nicht möglich.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "identity_mismatch": "Die Geräteidentität stimmt nicht überein oder konnte nicht überprüft werden."
     }
   }
 }

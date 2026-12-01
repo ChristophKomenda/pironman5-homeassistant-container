@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import API_PATH, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
+from .identity import CONF_DEVICE_IDENTITY, identity_matches
 from .network import extract_ip_addresses
 from .storage_cleanup import StorageCleanupTracker
 
@@ -73,13 +74,36 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_setup(self) -> None:
         await self.async_get_device_info()
+        await self._async_verify_identity()
+
+    async def _async_verify_identity(self) -> None:
+        """Reject a different device at the configured endpoint."""
+        expected = self.config_entry.data.get(CONF_DEVICE_IDENTITY)
+
+        if expected is None:
+            return
+
+        observed = await self.client.async_get_device_identity()
+
+        if not identity_matches(expected, observed):
+            raise UpdateFailed(
+                "Pironman device identity could not be verified"
+            )
 
     @property
     def device_info(self) -> DeviceInfo:
         info = self.device_info_data
         name = MODEL_NAMES.get(self.model_key) or info.get("name", "Pironman 5")
         return DeviceInfo(
-            identifiers={(DOMAIN, self.host)}, name=name,
+            identifiers={
+                (
+                    DOMAIN,
+                    self.config_entry.data.get(
+                        CONF_DEVICE_IDENTITY, self.host
+                    ),
+                )
+            },
+            name=name,
             manufacturer="SunFounder", model=name, sw_version=info.get("version"),
         )
 
@@ -190,6 +214,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def post(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any]:
         try:
+            await self._async_verify_identity()
             result = await self.client.async_post(endpoint, payload)
             await self.async_request_refresh()
             return result

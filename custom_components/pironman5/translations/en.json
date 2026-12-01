@@ -34,7 +34,8 @@
     },
     "error": {
       "cannot_connect": "Unable to connect to the Pironman REST API.",
-      "unknown": "An unexpected error occurred."
+      "unknown": "An unexpected error occurred.",
+      "identity_mismatch": "The device identity does not match or could not be verified."
     }
   }
 }

@@ -754,3 +754,28 @@ Sponsorship is voluntary and helps support sustainable,
 local-first open-source development.
 
 <!-- github-sponsors:end -->
+
+### API-based device identity
+
+New installations use the Ethernet MAC returned by the
+existing Pironman REST API whenever available.
+
+The integration uses python-pironman 0.3.0 to normalize
+and validate the identity.
+
+Existing configurations retain their legacy registry
+identifiers during this initial migration stage.
+
+Endpoint changes require matching API identities.
+A configured identity is verified during setup and
+before hardware control requests.
+
+The configured Ethernet MAC is not guaranteed to be
+a permanent hardware identifier. Missing or changed
+identities must not silently replace a known device.
+
+Older API versions without identity support remain
+available for manual configuration.
+
+No vendor software modifications are required by the
+identity implementation.
