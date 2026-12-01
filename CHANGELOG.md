@@ -1,6 +1,61 @@
 # Changelog
 
-## [1.9.2] - Unreleased
+## [1.9.3] - 2026-12-01
+
+### Changed
+
+- Upgrade the standalone Python SDK to python-pironman 0.4.0.
+- Align integration tests and native Home Assistant CI
+  with the published SDK version.
+- Update dependency documentation.
+
+### SDK quality improvements
+
+The independently published python-pironman 0.4.0
+release includes:
+
+- 200 SDK regression tests with 100% statement coverage.
+- 134 additional conformance toolkit regression tests.
+- 97.07% statement coverage across reporting,
+  compatibility and CLI modules.
+- 26/26 successful read-only live API tests on
+  two physical Pironman 5 Max devices.
+- Expanded API contract and compatibility validation.
+
+These figures describe upstream SDK release validation,
+not Home Assistant integration test coverage.
+
+### Compatibility
+
+- No changes to integration runtime source code.
+- No changes to existing config entry identities.
+- No changes to entity unique ID generation.
+- No new sensors or hardware controls.
+- No new mandatory SDK runtime dependencies.
+- No conformance or pytest dependencies requested
+  by the Home Assistant integration.
+- Home Assistant compatibility floor remains 2026.11.1.
+
+The optional API conformance toolkit remains a separate
+developer and hardware testing tool.
+
+### Validation
+
+- 283 integration regression tests passed.
+- Native Home Assistant registry validation passed.
+- Native measurement validation passed.
+- Native runtime validation passed.
+- No failed, errored or skipped regression tests.
+
+Production upgrade validation is pending.
+
+### Resources
+
+- [python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/)
+- [SDK release evidence](https://github.com/ChristophKomenda/python-pironman/releases/tag/v0.4.0)
+
+
+## [1.9.2] - 2026-12-01
 
 ### Fixed
 

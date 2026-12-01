@@ -73,8 +73,8 @@ Pironman REST API — no cloud account or MQTT broker required.
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.9.2` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
-| **Python SDK** | [python-pironman v0.3.0](https://pypi.org/project/python-pironman/0.3.0/) |
+| **Integration version** | `1.9.3` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Python SDK** | [python-pironman v0.4.0](https://pypi.org/project/python-pironman/0.4.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
 
@@ -441,7 +441,7 @@ and explicit device identity migration.
 - Improved reload and recovery handling.
 
 Home Assistant automatically installs the pinned
-[python-pironman 0.3.0](https://pypi.org/project/python-pironman/0.3.0/)
+[python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/)
 dependency.
 
 No additional vendor API changes are required for the
@@ -486,7 +486,7 @@ physical Pironman 5 Max devices.
 |---|---|
 | Home Assistant Container | 2026.11.1 |
 | Pironman API | 1.3.21 |
-| Python SDK | 0.3.0 |
+| Python SDK | 0.4.0 |
 | Integration regression tests | 251 passed |
 | GitHub PR CI checks | 9 passed |
 | Production device migrations | 2/2 |
@@ -527,7 +527,7 @@ hardware identity remain open.
 New installations use the Ethernet MAC returned by the
 existing Pironman REST API whenever available.
 
-The integration uses python-pironman 0.3.0 to normalize
+The integration uses python-pironman 0.4.0 to normalize
 and validate the identity.
 
 Existing configurations retain their legacy registry

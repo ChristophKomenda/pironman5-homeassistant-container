@@ -21,7 +21,7 @@ def test_manifest_dependency():
     manifest = json.loads(
         (ROOT / "manifest.json").read_text()
     )
-    assert "python-pironman==0.3.0" in manifest["requirements"]
+    assert "python-pironman==0.4.0" in manifest["requirements"]
 
 
 def test_coordinator_uses_library():
