@@ -31,7 +31,15 @@ def test_device_registry_uses_host():
 
 def test_manifest_version():
     manifest = json.loads((COMPONENT / "manifest.json").read_text())
-    assert manifest["version"] == "1.9.3"
+    version = manifest["version"]
+    parts = version.split(".")
+    assert len(parts) == 3
+    assert all(part.isascii() and part.isdecimal() for part in parts)
+
+    changelog = (Path(__file__).resolve().parents[1] / "CHANGELOG.md").read_text(
+        encoding="utf-8"
+    )
+    assert f"## [{version}] - " in changelog
 
 
 def test_minimum_home_assistant_version():

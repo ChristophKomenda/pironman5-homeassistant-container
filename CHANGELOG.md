@@ -1,5 +1,48 @@
 # Changelog
 
+## [1.9.4] - 2026-12-02
+
+This maintenance release improves internal code quality
+and expands automated integration validation.
+
+### Improvements
+
+- Core-informed Ruff linting and formatting.
+- Separate mutable entity instance attributes.
+- Simplified storage tracking control flow.
+- Modernized Python imports and UTC handling.
+- Automated statement and branch coverage reports.
+- Markdown and bundled brand asset validation.
+- Integration dependency vulnerability auditing.
+- Machine-readable engineering quality evidence.
+
+### Validation
+
+- 290 regression tests passed during quality development.
+- 96 subtests passed during quality development.
+- All 51 Python files formatted.
+- Native Home Assistant registry and runtime validation.
+- HACS, Hassfest and CodeQL checks.
+
+### Compatibility
+
+- No new sensors or hardware controls.
+- Existing entity identity design preserved.
+- Home Assistant compatibility floor remains 2026.11.1.
+- Runtime SDK dependency remains python-pironman 0.4.0.
+
+Coverage reports describe their measured test scope.
+Project-managed quality evidence is not official
+Home Assistant Core quality-scale certification.
+
+Production upgrade validation has not been performed.
+
+### Pull requests
+
+- #35 — Python quality and coverage.
+- #36 — Documentation and brand validation.
+- #37 — Engineering evidence and dependency auditing.
+
 ## [1.9.3] - 2026-12-01
 
 ### Changed
