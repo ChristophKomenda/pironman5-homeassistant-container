@@ -19,6 +19,16 @@ from custom_components.pironman5.coordinator import (
 )
 from custom_components.pironman5.sensor import PironmanSensor
 
+
+from homeassistant.exceptions import ConfigEntryNotReady
+
+from custom_components.pironman5 import (
+    PLATFORMS,
+    async_setup_entry,
+    async_unload_entry,
+    async_update_options,
+)
+
 MAC_A = "2c:cf:67:00:00:10"
 MAC_B = "88:a2:9e:00:00:20"
 
@@ -108,7 +118,177 @@ def make_sensor(coordinator, entry_id):
     )
 
 
+
+async def verify_lifecycle():
+    """Verify setup and unload contracts with mocked I/O."""
+
+    for ir_enabled in (False, True):
+        hass = MagicMock()
+
+        entry = make_entry(
+            "lifecycle-entry", HOST_A, MAC_A
+        )
+
+        entry.options = {
+            "host": HOST_B,
+            "port": 34002,
+            "scan_interval": 45,
+            "ir_enabled": ir_enabled,
+        }
+
+        entry.runtime_data = None
+
+        coordinator = MagicMock()
+        events = []
+
+        async def load_storage():
+            events.append("storage")
+
+        async def first_refresh():
+            events.append("refresh")
+
+        expected_platforms = list(PLATFORMS)
+
+        if ir_enabled:
+            expected_platforms.append("infrared")
+
+        async def forward(config_entry, platforms):
+            events.append("forward")
+
+            assert config_entry is entry
+            assert entry.runtime_data is coordinator
+            assert list(platforms) == expected_platforms
+
+        coordinator.storage_cleanup.async_load = AsyncMock(
+            side_effect=load_storage
+        )
+
+        coordinator.async_config_entry_first_refresh = AsyncMock(
+            side_effect=first_refresh
+        )
+
+        hass.config_entries.async_forward_entry_setups = AsyncMock(
+            side_effect=forward
+        )
+
+        hass.config_entries.async_unload_platforms = AsyncMock(
+            side_effect=[False, True]
+        )
+
+        hass.config_entries.async_reload = AsyncMock()
+
+        with patch(
+            "custom_components.pironman5.PironmanCoordinator",
+            return_value=coordinator,
+        ) as constructor:
+            assert await async_setup_entry(hass, entry)
+
+        constructor.assert_called_once_with(
+            hass, entry, HOST_B, 34002
+        )
+
+        assert events == [
+            "storage",
+            "refresh",
+            "forward",
+        ]
+
+        assert entry.runtime_data is coordinator
+
+        assert (
+            coordinator.update_interval.total_seconds()
+            == 45
+        )
+
+        assert coordinator.ir_platform_loaded is ir_enabled
+
+        entry.async_on_unload.assert_called_once()
+
+        passed(
+            "Lifecycle setup order and runtime data "
+            f"(IR={ir_enabled})"
+        )
+
+        # A failed unload must propagate its result.
+
+        assert not await async_unload_entry(hass, entry)
+
+        hass.config_entries.async_unload_platforms.assert_awaited_with(
+            entry, expected_platforms
+        )
+
+        # A subsequent successful unload must work.
+
+        assert await async_unload_entry(hass, entry)
+
+        assert (
+            hass.config_entries.async_unload_platforms.await_count
+            == 2
+        )
+
+        passed(
+            "Lifecycle unload result and platform symmetry "
+            f"(IR={ir_enabled})"
+        )
+
+        await async_update_options(hass, entry)
+
+        hass.config_entries.async_reload.assert_awaited_once_with(
+            entry.entry_id
+        )
+
+        passed(
+            "Options update delegates reload "
+            f"(IR={ir_enabled})"
+        )
+
+    # Failed first refresh must not create active platforms.
+
+    hass = MagicMock()
+
+    hass.config_entries.async_forward_entry_setups = AsyncMock()
+
+    entry = make_entry(
+        "failed-lifecycle-entry", HOST_A, MAC_A
+    )
+
+    entry.runtime_data = None
+
+    coordinator = MagicMock()
+
+    coordinator.storage_cleanup.async_load = AsyncMock()
+
+    coordinator.async_config_entry_first_refresh = AsyncMock(
+        side_effect=ConfigEntryNotReady(
+            "Simulated unavailable device"
+        )
+    )
+
+    with patch(
+        "custom_components.pironman5.PironmanCoordinator",
+        return_value=coordinator,
+    ):
+        try:
+            await async_setup_entry(hass, entry)
+        except ConfigEntryNotReady:
+            pass
+        else:
+            raise AssertionError(
+                "Setup retry was not propagated"
+            )
+
+    hass.config_entries.async_forward_entry_setups.assert_not_awaited()
+
+    assert entry.runtime_data is None
+
+    passed(
+        "Failed initial refresh prevents platform setup"
+    )
+
+
 async def main():
+    await verify_lifecycle()
+
     with tempfile.TemporaryDirectory(
         prefix="pironman-runtime-"
     ) as directory:
