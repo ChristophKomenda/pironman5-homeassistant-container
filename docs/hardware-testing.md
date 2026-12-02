@@ -4,7 +4,6 @@
 >
 > v1.4.0 software tests passed on November 18, 2026; on-device verification for new features is still pending. Earlier hardware verification is documented separately below.
 
-
 This document tracks **verified hardware configurations** and provides a reproducible test plan for the community. It is not a promise of compatibility with untested Pironman variants.
 
 ## Compatibility matrix
@@ -150,6 +149,6 @@ and power-button event entities. No new services are required.
 
 ## Contributing test results
 
-Open an issue at https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues and include the test record above. Do not publish tokens, private IP addresses, or unredacted logs.
+Open an issue at <https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues> and include the test record above. Do not publish tokens, private IP addresses, or unredacted logs.
 
 This is a community-maintained integration and is not official SunFounder software.
