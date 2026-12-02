@@ -35,10 +35,7 @@ def metric_name(metric):
             "io": "I/O",
         }[resource]
 
-        return (
-            f"{resource} Pressure "
-            f"{scope.title()} {average[3:]}s"
-        )
+        return f"{resource} Pressure {scope.title()} {average[3:]}s"
 
     return NAMES[metric]
 
@@ -55,19 +52,13 @@ def configure_extended_sensor(
 
     if metric in EXTENDED_DATA_SIZE_METRICS:
         entity._attr_device_class = device_class.DATA_SIZE
-        entity._attr_native_unit_of_measurement = (
-            information_unit.BYTES
-        )
-        entity._attr_suggested_unit_of_measurement = (
-            information_unit.MEBIBYTES
-        )
+        entity._attr_native_unit_of_measurement = information_unit.BYTES
+        entity._attr_suggested_unit_of_measurement = information_unit.MEBIBYTES
         entity._attr_suggested_display_precision = 2
         entity._attr_icon = "mdi:memory"
 
         if metric in ("swap_sin", "swap_sout"):
-            entity._attr_state_class = (
-                state_class.TOTAL_INCREASING
-            )
+            entity._attr_state_class = state_class.TOTAL_INCREASING
 
     elif metric in EXTENDED_PERCENT_METRICS:
         entity._attr_native_unit_of_measurement = "%"

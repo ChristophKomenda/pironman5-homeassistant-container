@@ -58,10 +58,12 @@ async def async_setup_entry(
         entities.append(PironmanRGBEffect(coordinator, entry.entry_id))
 
     if coordinator.supports("oled"):
-        entities.extend([
-            PironmanOLEDRotation(coordinator, entry.entry_id),
-            PironmanOLEDPage(coordinator, entry.entry_id),
-        ])
+        entities.extend(
+            [
+                PironmanOLEDRotation(coordinator, entry.entry_id),
+                PironmanOLEDPage(coordinator, entry.entry_id),
+            ]
+        )
 
     async_add_entities(entities)
 
@@ -82,14 +84,9 @@ class PironmanFanMode(PironmanEntity, SelectEntity):
 
     @property
     def current_option(self):
-        mode = self.coordinator.data.get(
-            "gpio_fan_mode"
-        )
+        mode = self.coordinator.data.get("gpio_fan_mode")
 
-        reverse = {
-            value: key
-            for key, value in FAN_MODES.items()
-        }
+        reverse = {value: key for key, value in FAN_MODES.items()}
 
         return reverse.get(mode)
 
@@ -117,14 +114,9 @@ class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
 
     @property
     def current_option(self):
-        led = self.coordinator.data.get(
-            "gpio_fan_led"
-        )
+        led = self.coordinator.data.get("gpio_fan_led")
 
-        reverse = {
-            value: key
-            for key, value in GPIO_FAN_LED_MODES.items()
-        }
+        reverse = {value: key for key, value in GPIO_FAN_LED_MODES.items()}
 
         return reverse.get(led)
 
@@ -152,14 +144,9 @@ class PironmanRGBEffect(PironmanEntity, SelectEntity):
 
     @property
     def current_option(self):
-        style = self.coordinator.data.get(
-            "rgb_style"
-        )
+        style = self.coordinator.data.get("rgb_style")
 
-        reverse = {
-            value: key
-            for key, value in RGB_EFFECTS.items()
-        }
+        reverse = {value: key for key, value in RGB_EFFECTS.items()}
 
         return reverse.get(style)
 
@@ -200,9 +187,7 @@ class PironmanOLEDRotation(PironmanEntity, SelectEntity):
         return f"{rotation}°"
 
     async def async_select_option(self, option):
-        rotation = int(
-            option.rstrip("°")
-        )
+        rotation = int(option.rstrip("°"))
 
         await self.oled.set_rotation(rotation)
         await self.coordinator.async_request_refresh()
@@ -240,10 +225,7 @@ class PironmanOLEDPage(PironmanEntity, SelectEntity):
         if not pages:
             return None
 
-        reverse = {
-            value: key
-            for key, value in OLED_PAGES.items()
-        }
+        reverse = {value: key for key, value in OLED_PAGES.items()}
 
         return reverse.get(pages[0])
 

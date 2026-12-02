@@ -36,8 +36,7 @@ def load_reload_block():
                 continue
 
             if not any(
-                isinstance(target, ast.Name)
-                and target.id == "has_update_listeners"
+                isinstance(target, ast.Name) and target.id == "has_update_listeners"
                 for target in statement.targets
             ):
                 continue
@@ -120,12 +119,8 @@ def test_reconfigure_reload(
         manager.async_update_entry.assert_called_once()
 
     if explicit_reload:
-        manager.async_schedule_reload.assert_called_once_with(
-            "test-entry"
-        )
+        manager.async_schedule_reload.assert_called_once_with("test-entry")
     else:
         manager.async_schedule_reload.assert_not_called()
 
-    flow.async_abort.assert_called_once_with(
-        reason="reconfigure_successful"
-    )
+    flow.async_abort.assert_called_once_with(reason="reconfigure_successful")

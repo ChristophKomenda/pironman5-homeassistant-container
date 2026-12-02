@@ -3,11 +3,15 @@
 This uses the HA infrared platform (available in recent Home Assistant versions).
 The optional host bridge sends pironman5_ir_raw_received events to HA's REST API.
 """
+
 from __future__ import annotations
 
 import logging
 
-from homeassistant.components.infrared import InfraredReceivedSignal, InfraredReceiverEntity
+from homeassistant.components.infrared import (
+    InfraredReceivedSignal,
+    InfraredReceiverEntity,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -37,7 +41,9 @@ class PironmanIRReceiver(InfraredReceiverEntity):
     _attr_has_entity_name = True
     _attr_name = "IR Receiver"
 
-    def __init__(self, entry: ConfigEntry, coordinator: PironmanCoordinator, device_id: str) -> None:
+    def __init__(
+        self, entry: ConfigEntry, coordinator: PironmanCoordinator, device_id: str
+    ) -> None:
         self._device_id = device_id
         self._attr_unique_id = f"{entry.entry_id}_ir_receiver"
         self._attr_device_info = coordinator.device_info

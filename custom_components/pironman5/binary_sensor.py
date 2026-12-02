@@ -22,28 +22,22 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
 
     if coordinator.supports("gpio_fan_state"):
-        async_add_entities([
-            PironmanFanState(coordinator, entry.entry_id)
-        ])
+        async_add_entities([PironmanFanState(coordinator, entry.entry_id)])
 
     registry = er.async_get(hass)
     known = set()
     prefix = f"{entry.entry_id}_health_"
 
     def discover():
-        metrics = set(
-            discover_health_flags(coordinator.data)
-        )
+        metrics = set(discover_health_flags(coordinator.data))
 
-        for registered in er.async_entries_for_config_entry(
-            registry, entry.entry_id
-        ):
+        for registered in er.async_entries_for_config_entry(registry, entry.entry_id):
             if (
                 registered.domain == "binary_sensor"
                 and registered.platform == "pironman5"
                 and registered.unique_id.startswith(prefix)
             ):
-                metric = registered.unique_id[len(prefix):]
+                metric = registered.unique_id[len(prefix) :]
 
                 if metric in HEALTH_FLAGS:
                     metrics.add(metric)
@@ -65,9 +59,7 @@ async def async_setup_entry(
             async_add_entities(entities)
 
     discover()
-    entry.async_on_unload(
-        coordinator.async_add_listener(discover)
-    )
+    entry.async_on_unload(coordinator.async_add_listener(discover))
 
 
 class PironmanFanState(PironmanEntity, BinarySensorEntity):
@@ -94,9 +86,7 @@ class PironmanFanState(PironmanEntity, BinarySensorEntity):
         )
 
 
-class PironmanHardwareHealth(
-    PironmanEntity, BinarySensorEntity
-):
+class PironmanHardwareHealth(PironmanEntity, BinarySensorEntity):
     """Expose explicitly reported Raspberry Pi health flags."""
 
     _attr_has_entity_name = True
@@ -130,7 +120,8 @@ class PironmanHardwareHealth(
             and health_flag_value(
                 self.coordinator.data,
                 self._metric,
-            ) is not None
+            )
+            is not None
         )
 
     @property

@@ -7,11 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-ROOT = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "pironman5"
-)
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 
 spec = importlib.util.spec_from_file_location(
     "system_metrics", ROOT / "system_metrics.py"
@@ -47,74 +43,68 @@ def test_live_pironman5_max_payload():
 
 
 def test_dynamic_core_discovery():
-    assert metrics.discover_system_metrics({
-        "cpu_0_percent": 0,
-        "cpu_7_percent": 100,
-    }) == {
+    assert metrics.discover_system_metrics(
+        {
+            "cpu_0_percent": 0,
+            "cpu_7_percent": 100,
+        }
+    ) == {
         "cpu_0_percent": 0,
         "cpu_7_percent": 100,
     }
 
 
 def test_legacy_api_compatibility():
-    assert metrics.discover_system_metrics({
-        "cpu_percent": 10,
-        "memory_used": 1024,
-    }) == {}
+    assert (
+        metrics.discover_system_metrics(
+            {
+                "cpu_percent": 10,
+                "memory_used": 1024,
+            }
+        )
+        == {}
+    )
 
 
-@pytest.mark.parametrize(
-    "payload", [None, [], {}, "invalid"]
-)
+@pytest.mark.parametrize("payload", [None, [], {}, "invalid"])
 def test_invalid_payload(payload):
     assert metrics.discover_system_metrics(payload) == {}
 
 
 @pytest.mark.parametrize(
     "value",
-    [None, True, False, "10", -1, 101,
-     float("nan"), float("inf")],
+    [None, True, False, "10", -1, 101, float("nan"), float("inf")],
 )
 def test_invalid_core_usage(value):
-    assert metrics.metric_value(
-        {"cpu_0_percent": value}, "cpu_0_percent"
-    ) is None
+    assert metrics.metric_value({"cpu_0_percent": value}, "cpu_0_percent") is None
 
 
 def test_zero_is_valid():
-    assert metrics.metric_value(
-        {"cpu_0_percent": 0}, "cpu_0_percent"
-    ) == 0
+    assert metrics.metric_value({"cpu_0_percent": 0}, "cpu_0_percent") == 0
 
-    assert metrics.metric_value(
-        {"memory_available": 0}, "memory_available"
-    ) == 0
+    assert metrics.metric_value({"memory_available": 0}, "memory_available") == 0
 
 
 def test_cpu_count_validation():
     for value in (0, -1, 1.5, True):
-        assert metrics.metric_value(
-            {"cpu_count": value}, "cpu_count"
-        ) is None
+        assert metrics.metric_value({"cpu_count": value}, "cpu_count") is None
 
 
 def test_memory_validation():
-    assert metrics.metric_value(
-        {"memory_total": 0}, "memory_total"
-    ) is None
-    assert metrics.metric_value(
-        {"memory_available": 1.5}, "memory_available"
-    ) is None
+    assert metrics.metric_value({"memory_total": 0}, "memory_total") is None
+    assert metrics.metric_value({"memory_available": 1.5}, "memory_available") is None
 
 
 def test_ignore_unrelated_fields():
-    result = metrics.discover_system_metrics({
-        "cpu_percent": 5,
-        "cpu_foo_percent": 10,
-        "cpu_01_percent": 10,
-        "memory_used": 100,
-        "password": "private",
-    })
+    result = metrics.discover_system_metrics(
+        {
+            "cpu_percent": 5,
+            "cpu_foo_percent": 10,
+            "cpu_01_percent": 10,
+            "memory_used": 100,
+            "password": "private",
+        }
+    )
 
     assert result == {}
 
@@ -138,9 +128,9 @@ def load_sensor():
     tree = ast.parse(path.read_text())
 
     cls = next(
-        node for node in tree.body
-        if isinstance(node, ast.ClassDef)
-        and node.name == "PironmanSystemMetric"
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "PironmanSystemMetric"
     )
 
     names = Names()
@@ -175,9 +165,7 @@ def test_sensor_lifecycle():
         data={"cpu_0_percent": 5.1},
         last_update_success=True,
     )
-    sensor = load_sensor()(
-        coordinator, "entry_a", "cpu_0_percent"
-    )
+    sensor = load_sensor()(coordinator, "entry_a", "cpu_0_percent")
 
     assert sensor.available
     assert sensor.native_value == 5.1

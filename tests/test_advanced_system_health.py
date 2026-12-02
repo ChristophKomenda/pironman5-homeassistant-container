@@ -10,11 +10,7 @@ from unittest.mock import patch
 
 import pytest
 
-ROOT = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "pironman5"
-)
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 
 PACKAGE = "pironman_extended_test"
 
@@ -125,9 +121,7 @@ def test_all_numeric_fields_accept_zero(key):
     [None, True, "5", -1, float("nan"), float("inf")],
 )
 def test_invalid_numeric_values(value):
-    assert metrics.metric_value(
-        {"swap_used": value}, "swap_used"
-    ) is None
+    assert metrics.metric_value({"swap_used": value}, "swap_used") is None
 
 
 @pytest.mark.parametrize(
@@ -135,13 +129,9 @@ def test_invalid_numeric_values(value):
     metrics.EXTENDED_PERCENT_METRICS,
 )
 def test_percentage_bounds(key):
-    assert metrics.metric_value(
-        {key: 101}, key
-    ) is None
+    assert metrics.metric_value({key: 101}, key) is None
 
-    assert metrics.metric_value(
-        {key: 100}, key
-    ) == 100
+    assert metrics.metric_value({key: 100}, key) == 100
 
 
 def test_integer_only_metrics():
@@ -151,34 +141,31 @@ def test_integer_only_metrics():
         "uptime_seconds",
         "throttling_flags",
     ):
-        assert metrics.metric_value(
-            {key: 1.5}, key
-        ) is None
+        assert metrics.metric_value({key: 1.5}, key) is None
 
 
 def test_raw_bitmask_bounds():
     key = "throttling_flags"
 
-    assert metrics.metric_value(
-        {key: 0xFFFFFFFF}, key
-    ) == 0xFFFFFFFF
+    assert metrics.metric_value({key: 0xFFFFFFFF}, key) == 0xFFFFFFFF
 
-    assert metrics.metric_value(
-        {key: 0x100000000}, key
-    ) is None
+    assert metrics.metric_value({key: 0x100000000}, key) is None
 
 
 def test_load_is_not_a_percentage():
-    assert metrics.metric_value(
-        {"load_1m": 110}, "load_1m"
-    ) == 110
+    assert metrics.metric_value({"load_1m": 110}, "load_1m") == 110
 
 
 def test_invalid_cpu_full_pressure_ignored():
-    assert metrics.discover_system_metrics({
-        "psi_cpu_full_avg10": 0,
-        "psi_unknown_some_avg10": 10,
-    }) == {}
+    assert (
+        metrics.discover_system_metrics(
+            {
+                "psi_cpu_full_avg10": 0,
+                "psi_unknown_some_avg10": 10,
+            }
+        )
+        == {}
+    )
 
 
 @pytest.mark.parametrize(
@@ -194,15 +181,12 @@ def test_health_flag_states(key):
 
 @pytest.mark.parametrize(
     "value",
-    [None, -1, 2, 0.5, "0", "1",
-     float("nan"), float("inf")],
+    [None, -1, 2, 0.5, "0", "1", float("nan"), float("inf")],
 )
 def test_invalid_health_flags(value):
     key = "rpi_throttled"
 
-    assert metrics.health_flag_value(
-        {key: value}, key
-    ) is None
+    assert metrics.health_flag_value({key: value}, key) is None
 
 
 class Names:
@@ -223,9 +207,9 @@ def load_entity(file, name):
     tree = ast.parse((ROOT / file).read_text())
 
     node = next(
-        item for item in tree.body
-        if isinstance(item, ast.ClassDef)
-        and item.name == name
+        item
+        for item in tree.body
+        if isinstance(item, ast.ClassDef) and item.name == name
     )
 
     scope = {
@@ -242,8 +226,7 @@ def load_entity(file, name):
         "CORE_PATTERN": metrics.CORE_PATTERN,
         "metric_value": metrics.metric_value,
         "health_flag_value": metrics.health_flag_value,
-        "configure_extended_sensor":
-            metadata.configure_extended_sensor,
+        "configure_extended_sensor": metadata.configure_extended_sensor,
     }
 
     exec(
@@ -263,9 +246,7 @@ def load_entity(file, name):
     metrics.EXTENDED_SYSTEM_METRICS,
 )
 def test_numeric_sensor_lifecycle(key):
-    cls = load_entity(
-        "sensor.py", "PironmanSystemMetric"
-    )
+    cls = load_entity("sensor.py", "PironmanSystemMetric")
 
     coordinator = SimpleNamespace(
         data=LIVE_SAMPLE.copy(),
@@ -303,9 +284,7 @@ def test_binary_sensor_lifecycle():
         last_update_success=True,
     )
 
-    entity = cls(
-        coordinator, "entry_a", "rpi_throttled"
-    )
+    entity = cls(coordinator, "entry_a", "rpi_throttled")
 
     assert entity.available
     assert entity.is_on is False
@@ -335,20 +314,14 @@ def test_binary_sensor_multi_device_identity():
 
     coordinator = SimpleNamespace(data={})
 
-    a = cls(
-        coordinator, "entry_a", "rpi_throttled"
-    )
-    b = cls(
-        coordinator, "entry_b", "rpi_throttled"
-    )
+    a = cls(coordinator, "entry_a", "rpi_throttled")
+    b = cls(coordinator, "entry_b", "rpi_throttled")
 
     assert a._attr_unique_id != b._attr_unique_id
 
 
 def test_counter_and_bitmask_state_classes():
-    cls = load_entity(
-        "sensor.py", "PironmanSystemMetric"
-    )
+    cls = load_entity("sensor.py", "PironmanSystemMetric")
 
     coordinator = SimpleNamespace(data={})
 
@@ -363,14 +336,12 @@ def test_counter_and_bitmask_state_classes():
 
 
 async def test_binary_dynamic_discovery_and_registry_restore():
-    tree = ast.parse(
-        (ROOT / "binary_sensor.py").read_text()
-    )
+    tree = ast.parse((ROOT / "binary_sensor.py").read_text())
 
     setup = next(
-        item for item in tree.body
-        if isinstance(item, ast.AsyncFunctionDef)
-        and item.name == "async_setup_entry"
+        item
+        for item in tree.body
+        if isinstance(item, ast.AsyncFunctionDef) and item.name == "async_setup_entry"
     )
 
     cls = load_entity(
@@ -423,9 +394,7 @@ async def test_binary_dynamic_discovery_and_registry_restore():
         scope,
     )
 
-    await scope["async_setup_entry"](
-        None, entry, entities.extend
-    )
+    await scope["async_setup_entry"](None, entry, entities.extend)
 
     assert len(entities) == 1
     assert not entities[0].available

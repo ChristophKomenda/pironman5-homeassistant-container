@@ -29,9 +29,9 @@ def load_tracker():
     tree = ast.parse(path.read_text())
 
     classes = [
-        node for node in tree.body
-        if isinstance(node, ast.ClassDef)
-        and node.name == "StorageCleanupTracker"
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "StorageCleanupTracker"
     ]
 
     namespace = {
@@ -40,9 +40,7 @@ def load_tracker():
         "CLEANUP_AFTER": timedelta(hours=24),
         "datetime": datetime,
         "timezone": timezone,
-        "is_usb_candidate": lambda device: bool(
-            re.fullmatch(r"sd[a-z]+", device)
-        ),
+        "is_usb_candidate": lambda device: bool(re.fullmatch(r"sd[a-z]+", device)),
     }
 
     exec(
@@ -71,13 +69,15 @@ async def test_not_due_before_24_hours(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=23, minutes=59),
         absent_devices={"sda"},
     )
@@ -90,13 +90,15 @@ async def test_due_after_24_hours(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=24),
         absent_devices={"sda"},
     )
@@ -109,13 +111,15 @@ async def test_reconnect_prevents_cleanup(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, {"sda"},
+        {"sda"},
+        {"sda"},
         now=START + timedelta(hours=25),
         absent_devices=set(),
     )
@@ -131,13 +135,15 @@ async def test_unknown_snapshot_does_not_trigger_cleanup(
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=25),
         absent_devices=set(),
     )
@@ -151,7 +157,8 @@ async def test_restart_preserves_countdown(tracker_class):
     first = tracker_class(None, "integration")
 
     await first.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
@@ -160,7 +167,8 @@ async def test_restart_preserves_countdown(tracker_class):
     await restarted.async_load()
 
     due = await restarted.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=25),
         absent_devices={"sda"},
     )
@@ -173,7 +181,8 @@ async def test_forget_only_after_explicit_success(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )

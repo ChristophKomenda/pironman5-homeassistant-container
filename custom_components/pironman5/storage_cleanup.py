@@ -76,18 +76,15 @@ class StorageCleanupTracker:
         now = now.astimezone(timezone.utc)
 
         registered = {
-            device for device in registered_devices
-            if is_usb_candidate(device)
+            device for device in registered_devices if is_usb_candidate(device)
         }
-        present = {
-            device for device in present_devices
-            if is_usb_candidate(device)
-        }
+        present = {device for device in present_devices if is_usb_candidate(device)}
 
         # Fail closed: an unspecified absence set must never
         # be interpreted as evidence of device removal.
         absent = {
-            device for device in (absent_devices or set())
+            device
+            for device in (absent_devices or set())
             if is_usb_candidate(device)
             and device in registered
             and device not in present
@@ -108,18 +105,19 @@ class StorageCleanupTracker:
                 changed = True
 
         if changed:
-            await self._store.async_save({
-                "missing": {
-                    device: timestamp.isoformat()
-                    for device, timestamp in sorted(self._missing.items())
+            await self._store.async_save(
+                {
+                    "missing": {
+                        device: timestamp.isoformat()
+                        for device, timestamp in sorted(self._missing.items())
+                    }
                 }
-            })
+            )
 
         return {
             device
             for device, timestamp in self._missing.items()
-            if device in absent
-            and now - timestamp >= CLEANUP_AFTER
+            if device in absent and now - timestamp >= CLEANUP_AFTER
         }
 
     async def async_forget(self, devices: set[str]) -> None:
@@ -132,9 +130,11 @@ class StorageCleanupTracker:
                 changed = True
 
         if changed:
-            await self._store.async_save({
-                "missing": {
-                    device: timestamp.isoformat()
-                    for device, timestamp in sorted(self._missing.items())
+            await self._store.async_save(
+                {
+                    "missing": {
+                        device: timestamp.isoformat()
+                        for device, timestamp in sorted(self._missing.items())
+                    }
                 }
-            })
+            )

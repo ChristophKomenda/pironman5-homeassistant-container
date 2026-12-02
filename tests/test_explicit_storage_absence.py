@@ -29,14 +29,15 @@ class FakeStore:
 
 def is_usb_candidate(device):
     import re
+
     return bool(re.fullmatch(r"sd[a-z]+", device))
 
 
 tree = ast.parse(SOURCE.read_text())
 selected = [
-    node for node in tree.body
-    if isinstance(node, ast.ClassDef)
-    and node.name == "StorageCleanupTracker"
+    node
+    for node in tree.body
+    if isinstance(node, ast.ClassDef) and node.name == "StorageCleanupTracker"
 ]
 
 namespace = {

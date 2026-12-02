@@ -9,10 +9,12 @@ from .oled import PironmanOLED
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     if coordinator.supports("oled"):
-        async_add_entities([
-            PironmanOLEDEnabledSwitch(coordinator, entry.entry_id),
-            PironmanOLEDAlwaysOnSwitch(coordinator, entry.entry_id),
-        ])
+        async_add_entities(
+            [
+                PironmanOLEDEnabledSwitch(coordinator, entry.entry_id),
+                PironmanOLEDAlwaysOnSwitch(coordinator, entry.entry_id),
+            ]
+        )
 
 
 class PironmanOLEDEnabledSwitch(PironmanEntity, SwitchEntity):
@@ -56,9 +58,8 @@ class PironmanOLEDAlwaysOnSwitch(PironmanEntity, SwitchEntity):
 
     @property
     def available(self) -> bool:
-        return (
-            super().available
-            and "oled_sleep_timeout" in (self.coordinator.data or {})
+        return super().available and "oled_sleep_timeout" in (
+            self.coordinator.data or {}
         )
 
     @property
@@ -67,13 +68,21 @@ class PironmanOLEDAlwaysOnSwitch(PironmanEntity, SwitchEntity):
 
     def _handle_coordinator_update(self) -> None:
         timeout = (self.coordinator.data or {}).get("oled_sleep_timeout")
-        if isinstance(timeout, (int, float)) and not isinstance(timeout, bool) and timeout > 0:
+        if (
+            isinstance(timeout, (int, float))
+            and not isinstance(timeout, bool)
+            and timeout > 0
+        ):
             self._previous_timeout = int(timeout)
         super()._handle_coordinator_update()
 
     async def async_turn_on(self, **kwargs) -> None:
         timeout = (self.coordinator.data or {}).get("oled_sleep_timeout")
-        if isinstance(timeout, (int, float)) and not isinstance(timeout, bool) and timeout > 0:
+        if (
+            isinstance(timeout, (int, float))
+            and not isinstance(timeout, bool)
+            and timeout > 0
+        ):
             self._previous_timeout = int(timeout)
         await self.oled.set_sleep_timeout(0)
 

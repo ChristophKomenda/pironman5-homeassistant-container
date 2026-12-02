@@ -5,11 +5,7 @@ import unittest
 from pathlib import Path
 
 
-ROOT = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "pironman5"
-)
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 
 
 def load(path):
@@ -31,15 +27,10 @@ def flatten(data, prefix=()):
 
 
 class UXTranslationTests(unittest.TestCase):
-
     def setUp(self):
         self.canonical = flatten(load(ROOT / "strings.json"))
-        self.english = flatten(
-            load(ROOT / "translations/en.json")
-        )
-        self.german = flatten(
-            load(ROOT / "translations/de.json")
-        )
+        self.english = flatten(load(ROOT / "translations/en.json"))
+        self.german = flatten(load(ROOT / "translations/de.json"))
 
     def test_english_matches_canonical(self):
         self.assertEqual(self.canonical, self.english)
@@ -75,9 +66,7 @@ class UXTranslationTests(unittest.TestCase):
     def test_connection_errors_include_recovery_guidance(self):
         for language in (self.english, self.german):
             for section in ("config", "options"):
-                value = language[
-                    (section, "error", "cannot_connect")
-                ]
+                value = language[(section, "error", "cannot_connect")]
 
                 self.assertIn("34001", value)
                 self.assertIn("IP", value)

@@ -9,9 +9,7 @@ COMPONENT = ROOT / "custom_components" / "pironman5"
 
 
 def test_multiple_config_entries_allowed():
-    manifest = json.loads(
-        (COMPONENT / "manifest.json").read_text()
-    )
+    manifest = json.loads((COMPONENT / "manifest.json").read_text())
     assert manifest.get("single_config_entry") is not True
 
 
@@ -33,9 +31,7 @@ def test_device_registry_uses_host():
 
 
 def test_manifest_version():
-    manifest = json.loads(
-        (COMPONENT / "manifest.json").read_text()
-    )
+    manifest = json.loads((COMPONENT / "manifest.json").read_text())
     assert manifest["version"] == "1.9.3"
 
 

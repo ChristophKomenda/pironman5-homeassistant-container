@@ -20,9 +20,7 @@ async def async_setup_entry(
         entities.append(PironmanRGBSpeed(coordinator, entry.entry_id))
 
     if coordinator.supports("oled"):
-        entities.append(
-            PironmanOLEDSleepTimeout(coordinator, entry.entry_id)
-        )
+        entities.append(PironmanOLEDSleepTimeout(coordinator, entry.entry_id))
 
     async_add_entities(entities)
 
@@ -91,8 +89,6 @@ class PironmanOLEDSleepTimeout(
         )
 
     async def async_set_native_value(self, value):
-        await self.oled.set_sleep_timeout(
-            int(value)
-        )
+        await self.oled.set_sleep_timeout(int(value))
 
         await self.coordinator.async_request_refresh()

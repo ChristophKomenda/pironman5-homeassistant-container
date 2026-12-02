@@ -28,7 +28,8 @@ class FakeStore:
 
 source_tree = ast.parse(SOURCE.read_text())
 selected = [
-    node for node in source_tree.body
+    node
+    for node in source_tree.body
     if (
         isinstance(node, (ast.ClassDef, ast.FunctionDef))
         and node.name in {"StorageCleanupTracker", "is_usb_candidate"}
@@ -85,8 +86,8 @@ async def test_due_after_24_hours():
     await tracker.async_observe({"sda"}, set(), now=START, absent_devices={"sda"})
 
     due = await tracker.async_observe(
-        {"sda"}, set(), now=START + timedelta(hours=24)
-    , absent_devices={"sda"})
+        {"sda"}, set(), now=START + timedelta(hours=24), absent_devices={"sda"}
+    )
     assert due == {"sda"}
 
 
@@ -95,9 +96,7 @@ async def test_reconnect_cancels_cleanup():
     tracker = Tracker(None, "test")
     await tracker.async_observe({"sda"}, set(), now=START)
 
-    due = await tracker.async_observe(
-        {"sda"}, {"sda"}, now=START + timedelta(hours=25)
-    )
+    due = await tracker.async_observe({"sda"}, {"sda"}, now=START + timedelta(hours=25))
     assert due == set()
     assert "sda" not in tracker._missing
 
@@ -111,8 +110,8 @@ async def test_restart_preserves_timestamp():
     await restarted.async_load()
 
     due = await restarted.async_observe(
-        {"sda"}, set(), now=START + timedelta(hours=25)
-    , absent_devices={"sda"})
+        {"sda"}, set(), now=START + timedelta(hours=25), absent_devices={"sda"}
+    )
     assert due == {"sda"}
 
 
@@ -135,9 +134,7 @@ async def test_invalid_snapshot_does_not_start_or_complete_cleanup():
 async def test_nvme_is_never_tracked():
     tracker = Tracker(None, "test")
 
-    due = await tracker.async_observe(
-        {"nvme0n1"}, set(), now=START
-    )
+    due = await tracker.async_observe({"nvme0n1"}, set(), now=START)
     assert due == set()
     assert tracker._missing == {}
 

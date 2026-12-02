@@ -9,11 +9,7 @@ import pytest
 
 from pironman import normalize_mac
 
-ROOT = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "pironman5"
-)
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 
 MAC = "2c:cf:67:00:00:10"
 OTHER_MAC = "88:a2:9e:00:00:20"
@@ -58,13 +54,10 @@ def environment():
         )
     ]
 
-    tree = ast.parse(
-        (ROOT / "identity_migration.py").read_text()
-    )
+    tree = ast.parse((ROOT / "identity_migration.py").read_text())
 
     tree.body = [
-        node for node in tree.body
-        if not isinstance(node, (ast.Import, ast.ImportFrom))
+        node for node in tree.body if not isinstance(node, (ast.Import, ast.ImportFrom))
     ]
 
     namespace = {
@@ -144,9 +137,7 @@ def test_config_entry_collision():
 def test_registry_collision():
     env = environment()
 
-    env.registry.async_get_devices.return_value = [
-        SimpleNamespace(id="device-b")
-    ]
+    env.registry.async_get_devices.return_value = [SimpleNamespace(id="device-b")]
 
     with pytest.raises(env.error):
         env.migrate(env.hass, env.entry, MAC)
@@ -200,8 +191,8 @@ def test_invalid_identity(value):
 def test_rollback_on_config_failure():
     env = environment()
 
-    env.hass.config_entries.async_update_entry.side_effect = (
-        RuntimeError("Update failed")
+    env.hass.config_entries.async_update_entry.side_effect = RuntimeError(
+        "Update failed"
     )
 
     with pytest.raises(RuntimeError):
@@ -333,9 +324,7 @@ def test_deprecated_config_entries_property_not_accessed():
 
         @property
         def config_entries(self):
-            raise AssertionError(
-                "Deprecated property accessed"
-            )
+            raise AssertionError("Deprecated property accessed")
 
     env.registry.async_get.return_value = ModernDevice()
 
@@ -355,9 +344,7 @@ def test_deprecated_registry_lookup_not_called():
 
     env.registry.async_get_device.assert_not_called()
 
-    env.registry.async_get_devices.assert_called_once_with(
-        identifiers={(DOMAIN, MAC)}
-    )
+    env.registry.async_get_devices.assert_called_once_with(identifiers={(DOMAIN, MAC)})
 
 
 def test_missing_device_owner_rejected():
