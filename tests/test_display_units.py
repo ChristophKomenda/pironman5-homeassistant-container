@@ -37,7 +37,8 @@ def _load_sensor_definitions():
     ]
     measurement_scope = {}
     measurement_path = SENSOR.parent / "measurement.py"
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             measurement_path.read_text(),
             str(measurement_path),
@@ -59,7 +60,8 @@ def _load_sensor_definitions():
         "UnitOfInformation": names,
         "PERCENTAGE": "%",
     }
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(ast.Module(body=selection, type_ignores=[]), str(SENSOR), "exec"), scope
     )
     return scope

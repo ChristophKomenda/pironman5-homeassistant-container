@@ -38,10 +38,6 @@ def make_scheduler(coordinator):
         raise AssertionError("Scheduler functions not found")
 
     async def factory():
-        tracking_task = None
-        tracking_stopped = False
-        tracking_pending = False
-        reported_due_devices = set()
 
         logger = logging.getLogger("pironman5.test")
 
@@ -116,7 +112,8 @@ def make_scheduler(coordinator):
 
         module = ast.fix_missing_locations(ast.Module(body=[wrapper], type_ignores=[]))
 
-        exec(compile(module, str(SOURCE), "exec"), namespace)
+        # Execute trusted local project source in an isolated test scope.
+        exec(compile(module, str(SOURCE), "exec"), namespace)  # noqa: S102
         return await namespace["build"]()
 
     return factory()

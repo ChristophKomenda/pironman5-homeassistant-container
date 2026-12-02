@@ -274,36 +274,32 @@ async def async_setup_entry(hass, entry, async_add_entities):
         """Process pending storage updates without overlapping tracker writes."""
         nonlocal tracking_pending
 
-        try:
-            while tracking_pending and not tracking_stopped:
-                tracking_pending = False
+        while tracking_pending and not tracking_stopped:
+            tracking_pending = False
 
-                try:
-                    due_devices = await coordinator.async_track_storage_absence()
+            try:
+                due_devices = await coordinator.async_track_storage_absence()
 
-                    if tracking_stopped:
-                        return
+                if tracking_stopped:
+                    return
 
-                    newly_due = due_devices - reported_due_devices
+                newly_due = due_devices - reported_due_devices
 
-                    for device in sorted(newly_due):
-                        logger.warning(
-                            "Pironman storage cleanup dry-run: "
-                            "device %s has reached the 24-hour absence threshold; "
-                            "registry entities remain untouched",
-                            device,
-                        )
+                for device in sorted(newly_due):
+                    logger.warning(
+                        "Pironman storage cleanup dry-run: "
+                        "device %s has reached the 24-hour absence threshold; "
+                        "registry entities remain untouched",
+                        device,
+                    )
 
-                    reported_due_devices.clear()
-                    reported_due_devices.update(due_devices)
+                reported_due_devices.clear()
+                reported_due_devices.update(due_devices)
 
-                except asyncio.CancelledError:
-                    raise
-                except Exception:
-                    logger.exception("Pironman storage absence tracking failed")
-
-        except asyncio.CancelledError:
-            raise
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("Pironman storage absence tracking failed")
 
     def schedule_storage_tracking():
         nonlocal tracking_task, tracking_pending

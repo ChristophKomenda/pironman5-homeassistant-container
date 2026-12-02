@@ -15,7 +15,8 @@ def extract(path, names, globals_):
         for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name in names
     ]
-    exec(compile(ast.Module(body=selected, type_ignores=[]), path, "exec"), globals_)
+    # Execute trusted local project source in an isolated test scope.
+    exec(compile(ast.Module(body=selected, type_ignores=[]), path, "exec"), globals_)  # noqa: S102
     return globals_
 
 

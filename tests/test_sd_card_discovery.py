@@ -15,7 +15,8 @@ def load_function(filename, name, namespace):
         if isinstance(node, ast.FunctionDef) and node.name == name
     ]
     assert len(selected) == 1
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(ast.Module(body=selected, type_ignores=[]), filename, "exec"),
         namespace,
     )

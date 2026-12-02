@@ -4,6 +4,7 @@ import ast
 import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -12,7 +13,7 @@ COMPONENT = ROOT / "custom_components/pironman5"
 
 
 class FakeStore:
-    data = {}
+    data: ClassVar[dict] = {}
 
     def __init__(self, hass, version, key):
         self.key = key
@@ -44,7 +45,8 @@ def load_tracker():
         "is_usb_candidate": lambda device: bool(re.fullmatch(r"sd[a-z]+", device)),
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=classes, type_ignores=[]),
             str(path),

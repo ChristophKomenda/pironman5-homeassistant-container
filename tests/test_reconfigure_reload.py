@@ -108,7 +108,8 @@ def test_reconfigure_reload(
         "async_migrate_identity": migrate_identity,
     }
 
-    exec(load_reload_block(), namespace)
+    # Execute trusted local project source in an isolated test scope.
+    exec(load_reload_block(), namespace)  # noqa: S102
 
     if legacy:
         migrate_identity.assert_called_once()

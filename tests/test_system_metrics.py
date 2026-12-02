@@ -148,7 +148,8 @@ def load_sensor():
         "metric_value": metrics.metric_value,
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=[cls], type_ignores=[]),
             str(path),

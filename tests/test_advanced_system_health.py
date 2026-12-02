@@ -228,7 +228,8 @@ def load_entity(file, name):
         "configure_extended_sensor": metadata.configure_extended_sensor,
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=[node], type_ignores=[]),
             file,
@@ -384,7 +385,8 @@ async def test_binary_dynamic_discovery_and_registry_restore():
         "PironmanHardwareHealth": cls,
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=[setup], type_ignores=[]),
             "binary_sensor.py",

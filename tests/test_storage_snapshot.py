@@ -10,7 +10,8 @@ SOURCE = (
 )
 
 namespace = {"re": re}
-exec(
+# Execute trusted local project source in an isolated test scope.
+exec(  # noqa: S102
     compile(ast.parse(SOURCE.read_text()), str(SOURCE), "exec"),
     namespace,
 )

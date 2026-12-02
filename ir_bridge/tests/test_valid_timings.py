@@ -11,7 +11,8 @@ func = next(
     if isinstance(n, ast.FunctionDef) and n.name == "valid_timings"
 )
 namespace = {}
-exec(compile(ast.Module(body=[func], type_ignores=[]), str(path), "exec"), namespace)
+# Execute trusted local project source in an isolated test scope.
+exec(compile(ast.Module(body=[func], type_ignores=[]), str(path), "exec"), namespace)  # noqa: S102
 valid = namespace["valid_timings"]
 
 

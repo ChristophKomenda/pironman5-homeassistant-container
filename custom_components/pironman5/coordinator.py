@@ -159,7 +159,8 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data = await self.client.async_get_ips()
             self.network_addresses = extract_ip_addresses(data)
-        except Exception as err:
+        # Optional endpoint failures must not interrupt primary telemetry.
+        except Exception as err:  # noqa: BLE001
             self.network_addresses = {}
             _LOGGER.debug("Optional get-ips endpoint unavailable: %s", err)
 

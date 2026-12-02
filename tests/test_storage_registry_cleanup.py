@@ -15,7 +15,8 @@ def load_function(path, name, namespace):
         for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == name
     ]
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=selected, type_ignores=[]),
             str(path),

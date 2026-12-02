@@ -77,7 +77,8 @@ def load_method(name, namespace):
         **namespace,
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(module, "coordinator.py", "exec"),
         namespace,
     )

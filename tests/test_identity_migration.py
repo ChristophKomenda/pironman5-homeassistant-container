@@ -3,6 +3,7 @@
 import ast
 from pathlib import Path
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest.mock import Mock
 
 import pytest
@@ -67,7 +68,8 @@ def environment():
         "CONF_DEVICE_IDENTITY": "device_identity",
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(tree, "identity_migration.py", "exec"),
         namespace,
     )
@@ -318,7 +320,7 @@ def test_deprecated_config_entries_property_not_accessed():
 
     class ModernDevice:
         id = "device-a"
-        identifiers = {(DOMAIN, HOST)}
+        identifiers: ClassVar[set[tuple[str, str]]] = {(DOMAIN, HOST)}
         config_entry_id = "entry-a"
 
         @property

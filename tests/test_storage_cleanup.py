@@ -4,6 +4,7 @@ import ast
 import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -14,7 +15,7 @@ SOURCE = (
 
 
 class FakeStore:
-    data = {}
+    data: ClassVar[dict] = {}
 
     def __init__(self, hass, version, key):
         self.key = key
@@ -45,7 +46,8 @@ namespace = {
     "CLEANUP_AFTER": timedelta(hours=24),
     "USB_DEVICE_PATTERN": re.compile(r"sd[a-z]+", re.ASCII),
 }
-exec(
+# Execute trusted local project source in an isolated test scope.
+exec(  # noqa: S102
     compile(ast.Module(body=selected, type_ignores=[]), str(SOURCE), "exec"),
     namespace,
 )
