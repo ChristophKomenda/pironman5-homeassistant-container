@@ -22,7 +22,7 @@ jobs:
 
       - name: Markdown validation
         run: |
-          npx --yes markdownlint-cli2 \
+          npx --yes markdownlint-cli2@0.24.2 \
             "README.md" \
             "CONTRIBUTING.md" \
             "docs/**/*.md"

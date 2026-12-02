@@ -32,7 +32,7 @@ Pironman REST API — no cloud account or MQTT broker required.
 ## Tested on real hardware
 
 | Quality indicator | Validated result |
-|---|---:|
+| --- | ---: |
 | Integration regression tests | **283/283 passed** |
 | Physical Pironman 5 Max test devices | **2** |
 | Registry entities preserved during upgrade | **138/138** |
@@ -64,7 +64,7 @@ An independent community member also validated the optional
 The integration includes **automatic model detection**, a **manual model override**, and **capability-aware entity setup** for the Pironman 5 family. The integration reads the model ID and supported peripherals from the local SunFounder REST API when available. If the API does not provide a peripheral list, it retains the previous entity setup behavior for backward compatibility.
 
 | Hardware | Integration status | Hardware verification |
-|---|---|---|
+| --- | --- | --- |
 | SunFounder Pironman 5 Max | Implemented | **Maintainer-tested** on two devices with Home Assistant Container 2026.11.1 and Pironman API 1.3.21 |
 | SunFounder Pironman 5 | Model detection and capability handling implemented | Not verified on this hardware |
 | SunFounder Pironman 5 Mini | Model detection and capability handling implemented | Not verified on this hardware |
@@ -79,7 +79,7 @@ For a model-by-model matrix, reproducible test checklist, and instructions for s
 **Install the same Pironman 5 integration through HACS in both environments.** The Pironman software and its reachable REST API (typically port `34001`) are required in either case; the integration does not replace the SunFounder hardware service.
 
 | Your setup | Pironman API | Standard monitoring & controls | Optional built-in IR receiver (Pironman 5 Max) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Home Assistant OS (HAOS)** | Typically supplied by the compatible SunFounder Pironman add-on | Install **Pironman 5** through HACS, then add it under Devices & Services | Install the [community Pironman IR Receiver add-on](https://github.com/ChristophKomenda/home-assistant-addon) v0.2.0+, set `event_mode: pironman5`, and match the bridge ID |
 | **Home Assistant Container** | Pironman software running on the Raspberry Pi host | Install **Pironman 5** through HACS and connect to the host REST API | Install the separate [Python/systemd LIRC host bridge](ir_bridge/README.md) and match its device ID |
 
@@ -123,7 +123,7 @@ for standard monitoring and hardware control.
 ## At a glance
 
 | | |
-|---|---|
+| --- | --- |
 | **Hardware** | Pironman 5 family ([verification matrix](#hardware-compatibility-and-testing)) |
 | **Home Assistant** | 2026.11.1 or newer |
 | **Connection** | Local Pironman REST API, default TCP port `34001` |
@@ -148,7 +148,7 @@ The Pironman software must be installed and its REST API running. This integrati
 ## What can you do with Pironman in Home Assistant?
 
 | Your goal | Example |
-|---|---|
+| --- | --- |
 | Monitor Raspberry Pi health | Track CPU temperature, memory usage and system diagnostics |
 | Prevent storage surprises | Monitor disk usage and discover supported NVMe, USB and microSD devices |
 | Manage cooling | Select supported fan profiles from Home Assistant |
@@ -164,7 +164,7 @@ Available entities depend on hardware and API capabilities.
 ### System monitoring
 
 | Category | Available measurements |
-|---|---|
+| --- | --- |
 | CPU | Temperature, usage, frequency |
 | GPU | Temperature |
 | Memory | Usage percentage and used memory |
@@ -178,7 +178,7 @@ Sensor availability depends on the hardware and data provided by the installed P
 #### NVMe and USB storage monitoring
 
 | Drive | Expected device path |
-|---|---|
+| --- | --- |
 | NVMe 0 | `/dev/nvme0n1` |
 | NVMe 1 | `/dev/nvme1n1` |
 
@@ -195,7 +195,7 @@ GPIO fan LED modes: **On**, **Off**, and **Follow**. Changes are sent to the loc
 Control RGB power, brightness, color, lighting effect, and effect speed using native Home Assistant entities.
 
 | Effect | Behavior |
-|---|---|
+| --- | --- |
 | Solid | Static color |
 | Breathing | Pulsing brightness |
 | Flow / Flow Reverse | Moving light animation |
@@ -213,7 +213,7 @@ Available pages: **Mix**, **Performance**, **IPs**, and **Disk** (depending on u
 #### OLED Always On
 
 | State | Behavior |
-|---|---|
+| --- | --- |
 | On | Set `oled_sleep_timeout` to `0` |
 | Off | Restore the previously observed positive timeout |
 
@@ -309,7 +309,7 @@ The integration also reads the API's `peripherals` list, when provided, to avoid
 Navigate to **Settings → Devices & Services → Pironman 5 → Configure** for polling and other options. Use **Reconfigure** for host or port changes and device identity migration.
 
 | Setting | Description |
-|---|---|
+| --- | --- |
 | Host / IP | Address of the Raspberry Pi running the API |
 | API port | Default `34001` |
 | Polling interval | Configurable from `5` to `60` seconds |
@@ -493,7 +493,7 @@ credentials and sensitive logs before sharing diagnostics.
 ### Find the right support channel
 
 | Need help with… | Go to |
-|---|---|
+| --- | --- |
 | A reproducible problem | [Report an issue](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) |
 | A feature idea | [Request a feature](https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues/new/choose) |
 | Contributing code | [Contributing guidelines](CONTRIBUTING.md) |
@@ -581,7 +581,7 @@ The v1.9.0-beta.2 implementation was validated with two
 physical Pironman 5 Max devices.
 
 | Validation | Result |
-|---|---|
+| --- | --- |
 | Home Assistant Container | 2026.11.1 |
 | Pironman API | 1.3.21 |
 | Python SDK | 0.4.0 |
@@ -802,7 +802,7 @@ use the Pironman software's existing REST API; no new broker, daemon, cloud
 service, or Home Assistant add-on is required.
 
 | Feature | What it does | Availability |
-|---|---|---|
+| --- | --- | --- |
 | Network interface IP sensors | Creates a diagnostic sensor for each interface reported by `GET /api/v1.0/get-ips` | Only when the optional endpoint supplies an IP address |
 | RGB LED Count | Displays the configured `rgb_led_count` as a **read-only** diagnostic sensor | Only when the API returns the setting and RGB support is reported by the existing compatibility logic |
 | Expanded model diagnostics | Shows the Pironman software version and reported peripheral names as attributes of the existing model sensor | Values depend on `/get-device-info` |
