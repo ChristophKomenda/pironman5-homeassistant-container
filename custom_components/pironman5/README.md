@@ -193,7 +193,7 @@ For detailed compatibility information and community testing instructions, see:
 - Accessible local Pironman REST API
 - Network connectivity between Home Assistant and the Pironman device
 
-The integration uses [python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/).
+The integration uses [python-pironman 0.5.0](https://pypi.org/project/python-pironman/0.5.0/).
 Home Assistant installs the base SDK automatically.
 The optional developer conformance toolkit is not required.
 

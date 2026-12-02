@@ -1,17 +1,5 @@
-"""Validate numeric Pironman telemetry."""
+"""Expose the shared SDK numeric telemetry contract."""
 
-import math
+from pironman import numeric_measurement
 
-
-def numeric_measurement(value: object) -> int | float | None:
-    """Return a finite numeric reading without accepting booleans."""
-    if isinstance(value, bool):
-        return None
-
-    if isinstance(value, int):
-        return value
-
-    if isinstance(value, float) and math.isfinite(value):
-        return value
-
-    return None
+__all__ = ["numeric_measurement"]

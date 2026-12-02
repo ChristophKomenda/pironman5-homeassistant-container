@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.10.0] - 2026-12-02
+
+### Changed
+
+- Adopt python-pironman 0.5.0 and its shared numeric measurement contract.
+- Preserve the existing local measurement import path.
+- Align SDK pins in native Home Assistant validation and regression CI.
+- Expand setup, unload, reload and first-refresh regression checks (#40).
+- Cover arbitrary-size numeric values in downstream regression tests.
+
+### Compatibility
+
+- Existing entity unique IDs, device identifiers, configuration entries and
+  hardware controls remain unchanged by the source update.
+- Home Assistant compatibility floor remains 2026.11.1.
+- No new hardware models or control capabilities are claimed.
+- See the release notes for release-specific validation evidence.
+
 ## [1.9.4] - 2026-12-02
 
 This maintenance release improves internal code quality
