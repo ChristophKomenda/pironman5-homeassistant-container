@@ -70,13 +70,13 @@ async def async_setup_entry(
 class PironmanFanMode(PironmanEntity, SelectEntity):
     _attr_name = "Fan Mode"
     _attr_has_entity_name = True
-    _attr_options = list(FAN_MODES.keys())
 
     def __init__(
         self,
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(FAN_MODES.keys())
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_fan_mode"
@@ -99,7 +99,6 @@ class PironmanFanMode(PironmanEntity, SelectEntity):
 class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
     _attr_name = "GPIO Fan LED"
     _attr_has_entity_name = True
-    _attr_options = list(GPIO_FAN_LED_MODES.keys())
     _attr_icon = "mdi:led-on"
 
     def __init__(
@@ -107,6 +106,7 @@ class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(GPIO_FAN_LED_MODES.keys())
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_gpio_fan_led"
@@ -129,7 +129,6 @@ class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
 class PironmanRGBEffect(PironmanEntity, SelectEntity):
     _attr_name = "RGB Effect"
     _attr_has_entity_name = True
-    _attr_options = list(RGB_EFFECTS.keys())
     _attr_icon = "mdi:palette"
 
     def __init__(
@@ -137,6 +136,7 @@ class PironmanRGBEffect(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(RGB_EFFECTS.keys())
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_rgb_effect"
@@ -159,10 +159,6 @@ class PironmanRGBEffect(PironmanEntity, SelectEntity):
 class PironmanOLEDRotation(PironmanEntity, SelectEntity):
     _attr_name = "OLED Rotation"
     _attr_has_entity_name = True
-    _attr_options = [
-        "0°",
-        "180°",
-    ]
     _attr_icon = "mdi:rotate-3d-variant"
 
     def __init__(
@@ -170,6 +166,10 @@ class PironmanOLEDRotation(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = [
+            "0°",
+            "180°",
+        ]
         super().__init__(coordinator)
 
         self.oled = PironmanOLED(coordinator)
@@ -195,7 +195,6 @@ class PironmanOLEDRotation(PironmanEntity, SelectEntity):
 class PironmanOLEDPage(PironmanEntity, SelectEntity):
     _attr_name = "OLED Page"
     _attr_has_entity_name = True
-    _attr_options = list(OLED_PAGES.keys())
     _attr_icon = "mdi:monitor-dashboard"
 
     def __init__(
@@ -203,6 +202,7 @@ class PironmanOLEDPage(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(OLED_PAGES.keys())
         super().__init__(coordinator)
 
         self.oled = PironmanOLED(coordinator)

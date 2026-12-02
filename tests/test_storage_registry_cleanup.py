@@ -54,7 +54,11 @@ def entity(device, entry="abc", platform="pironman5"):
     )
 
 
-def check(entries, due, present=set(), allowed=set(), enabled=False):
+def check(entries, due, present=None, allowed=None, enabled=False):
+    if allowed is None:
+        allowed = set()
+    if present is None:
+        present = set()
     return eligible(
         entries,
         "abc",

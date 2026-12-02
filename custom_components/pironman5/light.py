@@ -30,7 +30,6 @@ async def async_setup_entry(
 class PironmanRGBLight(PironmanEntity, LightEntity):
     _attr_name = "RGB"
     _attr_has_entity_name = True
-    _attr_supported_color_modes = {ColorMode.RGB}
     _attr_color_mode = ColorMode.RGB
 
     def __init__(
@@ -38,6 +37,7 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_supported_color_modes = {ColorMode.RGB}
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_rgb"
@@ -110,12 +110,11 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
                 {"color": color},
             )
 
-        if "effect" in kwargs:
-            if kwargs["effect"] in RGB_STYLES:
-                await self.coordinator.post(
-                    "set-rgb-style",
-                    {"style": kwargs["effect"]},
-                )
+        if "effect" in kwargs and kwargs["effect"] in RGB_STYLES:
+            await self.coordinator.post(
+                "set-rgb-style",
+                {"style": kwargs["effect"]},
+            )
 
     async def async_turn_off(self, **kwargs):
         await self.coordinator.post(
