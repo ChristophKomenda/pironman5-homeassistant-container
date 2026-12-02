@@ -1,4 +1,5 @@
 """Pironman enclosure model identification (independent of Home Assistant)."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -51,7 +52,9 @@ def detect_model(info: Mapping | None) -> str | None:
     return result if result != "base" else None
 
 
-def resolve_model(info: Mapping | None, selection: str = AUTO) -> tuple[str | None, str]:
+def resolve_model(
+    info: Mapping | None, selection: str = AUTO
+) -> tuple[str | None, str]:
     """Return (model, detection source). A manual selection always wins."""
     if selection != AUTO:
         model = normalize_model(selection)

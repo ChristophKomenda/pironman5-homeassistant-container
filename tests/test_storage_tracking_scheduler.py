@@ -8,11 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-
-SOURCE = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components/pironman5/sensor.py"
-)
+SOURCE = Path(__file__).resolve().parents[1] / "custom_components/pironman5/sensor.py"
 
 
 def make_scheduler(coordinator):
@@ -20,9 +16,9 @@ def make_scheduler(coordinator):
     tree = ast.parse(SOURCE.read_text())
 
     setup = next(
-        node for node in tree.body
-        if isinstance(node, ast.AsyncFunctionDef)
-        and node.name == "async_setup_entry"
+        node
+        for node in tree.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == "async_setup_entry"
     )
 
     names = {
@@ -32,7 +28,8 @@ def make_scheduler(coordinator):
     }
 
     functions = [
-        node for node in setup.body
+        node
+        for node in setup.body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         and node.name in names
     ]
@@ -41,16 +38,10 @@ def make_scheduler(coordinator):
         raise AssertionError("Scheduler functions not found")
 
     async def factory():
-        tracking_task = None
-        tracking_stopped = False
-        tracking_pending = False
-        reported_due_devices = set()
 
         logger = logging.getLogger("pironman5.test")
 
-        hass = SimpleNamespace(
-            async_create_task=asyncio.create_task
-        )
+        hass = SimpleNamespace(async_create_task=asyncio.create_task)
 
         namespace = {
             "asyncio": asyncio,
@@ -74,7 +65,9 @@ def make_scheduler(coordinator):
             body=[
                 ast.Assign(
                     targets=[ast.Name(id=name, ctx=ast.Store())],
-                    value=ast.Constant(value=None if name == "tracking_task" else False),
+                    value=ast.Constant(
+                        value=None if name == "tracking_task" else False
+                    ),
                 )
                 for name in (
                     "tracking_task",
@@ -117,11 +110,10 @@ def make_scheduler(coordinator):
             type_comment=None,
         )
 
-        module = ast.fix_missing_locations(
-            ast.Module(body=[wrapper], type_ignores=[])
-        )
+        module = ast.fix_missing_locations(ast.Module(body=[wrapper], type_ignores=[]))
 
-        exec(compile(module, str(SOURCE), "exec"), namespace)
+        # Execute trusted local project source in an isolated test scope.
+        exec(compile(module, str(SOURCE), "exec"), namespace)  # noqa: S102
         return await namespace["build"]()
 
     return factory()

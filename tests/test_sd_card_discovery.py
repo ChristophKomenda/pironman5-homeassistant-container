@@ -1,8 +1,8 @@
 """Regression tests for Raspberry Pi SD-card storage discovery."""
 
 import ast
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components/pironman5"
 
@@ -10,11 +10,13 @@ ROOT = Path(__file__).resolve().parents[1] / "custom_components/pironman5"
 def load_function(filename, name, namespace):
     tree = ast.parse((ROOT / filename).read_text())
     selected = [
-        node for node in tree.body
+        node
+        for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == name
     ]
     assert len(selected) == 1
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(ast.Module(body=selected, type_ignores=[]), filename, "exec"),
         namespace,
     )

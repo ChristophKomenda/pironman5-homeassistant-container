@@ -2,9 +2,11 @@
 
 import re
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.helpers.entity import EntityCategory
-from homeassistant.helpers import entity_registry as er
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.const import (
     PERCENTAGE,
     UnitOfDataRate,
@@ -12,11 +14,13 @@ from homeassistant.const import (
     UnitOfInformation,
     UnitOfTemperature,
 )
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import EntityCategory
 
 from .coordinator import PironmanCoordinator, available_storage_devices
 from .entity import PironmanEntity
-from .measurement import numeric_measurement
 from .extended_metrics import configure_extended_sensor
+from .measurement import numeric_measurement
 from .system_metrics import (
     CORE_PATTERN,
     discover_system_metrics,
@@ -24,16 +28,51 @@ from .system_metrics import (
     metric_value,
 )
 
-
 SENSORS = [
-    ("cpu_temperature", "CPU Temperature", SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS, "cpu_temperature"),
-    ("gpu_temperature", "GPU Temperature", SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS, "gpu_temperature"),
+    (
+        "cpu_temperature",
+        "CPU Temperature",
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
+        "cpu_temperature",
+    ),
+    (
+        "gpu_temperature",
+        "GPU Temperature",
+        SensorDeviceClass.TEMPERATURE,
+        UnitOfTemperature.CELSIUS,
+        "gpu_temperature",
+    ),
     ("cpu_usage", "CPU Usage", None, PERCENTAGE, "cpu_percent"),
-    ("cpu_frequency", "CPU Frequency", SensorDeviceClass.FREQUENCY, UnitOfFrequency.MEGAHERTZ, "cpu_freq"),
+    (
+        "cpu_frequency",
+        "CPU Frequency",
+        SensorDeviceClass.FREQUENCY,
+        UnitOfFrequency.MEGAHERTZ,
+        "cpu_freq",
+    ),
     ("memory_usage", "Memory Usage", None, PERCENTAGE, "memory_percent"),
-    ("memory_used", "Memory Used", SensorDeviceClass.DATA_SIZE, UnitOfInformation.BYTES, "memory_used"),
-    ("network_download", "Network Download", SensorDeviceClass.DATA_RATE, UnitOfDataRate.BYTES_PER_SECOND, "network_download_speed"),
-    ("network_upload", "Network Upload", SensorDeviceClass.DATA_RATE, UnitOfDataRate.BYTES_PER_SECOND, "network_upload_speed"),
+    (
+        "memory_used",
+        "Memory Used",
+        SensorDeviceClass.DATA_SIZE,
+        UnitOfInformation.BYTES,
+        "memory_used",
+    ),
+    (
+        "network_download",
+        "Network Download",
+        SensorDeviceClass.DATA_RATE,
+        UnitOfDataRate.BYTES_PER_SECOND,
+        "network_download_speed",
+    ),
+    (
+        "network_upload",
+        "Network Upload",
+        SensorDeviceClass.DATA_RATE,
+        UnitOfDataRate.BYTES_PER_SECOND,
+        "network_upload_speed",
+    ),
     ("fan_speed", "Fan Speed", None, "rpm", "pwm_fan_speed"),
 ]
 
@@ -54,7 +93,11 @@ def discover_storage(data):
 
 def discover_nvme(data):
     """Backward-compatible discovery helper for existing tests."""
-    return {dev: key for dev, key in discover_storage(data).items() if dev.startswith("nvme")}
+    return {
+        dev: key
+        for dev, key in discover_storage(data).items()
+        if dev.startswith("nvme")
+    }
 
 
 def storage_unique_suffix(device):
@@ -73,11 +116,11 @@ def storage_key_for_unique_suffix(suffix):
         if suffix == legacy:
             return device
     if suffix.startswith("storage_") and suffix.endswith("_usage"):
-        device = suffix[len("storage_"):-len("_usage")]
+        device = suffix[len("storage_") : -len("_usage")]
         if re.fullmatch(r"(?:nvme\d+n\d+|sd[a-z]+|mmcblk\d+)", device):
             return device
     if suffix.startswith("nvme_nvme") and suffix.endswith("_usage"):
-        device = suffix[len("nvme_"):-len("_usage")]
+        device = suffix[len("nvme_") : -len("_usage")]
         if re.fullmatch(r"nvme\d+n\d+", device):
             return device
     return None
@@ -91,9 +134,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     def registered(key):
         """Preserve existing registry entries even if hardware is absent."""
-        return registry.async_get_entity_id(
-            "sensor", "pironman5", f"{entry.entry_id}_{key}"
-        ) is not None
+        return (
+            registry.async_get_entity_id(
+                "sensor", "pironman5", f"{entry.entry_id}_{key}"
+            )
+            is not None
+        )
 
     def discover():
         data = coordinator.data or {}
@@ -104,24 +150,24 @@ async def async_setup_entry(hass, entry, async_add_entities):
             if key == "fan_speed" and not coordinator.supports("pwm_fan_speed"):
                 continue
             known.add(key)
-            entities.append(PironmanSensor(
-                coordinator, entry.entry_id, key, name, device_class, unit, data_key
-            ))
+            entities.append(
+                PironmanSensor(
+                    coordinator, entry.entry_id, key, name, device_class, unit, data_key
+                )
+            )
 
         # Optional system metrics, including dynamically reported CPU cores.
         metrics = set(discover_system_metrics(data))
 
         # Restore existing entities even when their readings are temporarily absent.
         prefix = f"{entry.entry_id}_system_"
-        for reg_entity in er.async_entries_for_config_entry(
-            registry, entry.entry_id
-        ):
+        for reg_entity in er.async_entries_for_config_entry(registry, entry.entry_id):
             if (
                 reg_entity.domain == "sensor"
                 and reg_entity.platform == "pironman5"
                 and reg_entity.unique_id.startswith(prefix)
             ):
-                metric = reg_entity.unique_id[len(prefix):]
+                metric = reg_entity.unique_id[len(prefix) :]
                 if is_supported_metric(metric):
                     metrics.add(metric)
 
@@ -130,9 +176,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             if key not in known:
                 known.add(key)
                 entities.append(
-                    PironmanSystemMetric(
-                        coordinator, entry.entry_id, metric
-                    )
+                    PironmanSystemMetric(coordinator, entry.entry_id, metric)
                 )
 
         # Network addresses require a successful optional vendor API response.
@@ -140,9 +184,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
             key = f"network_ip_{interface}"
             if key not in known:
                 known.add(key)
-                entities.append(PironmanIPAddress(coordinator, entry.entry_id, interface))
+                entities.append(
+                    PironmanIPAddress(coordinator, entry.entry_id, interface)
+                )
 
-        if coordinator.supports("ws2812") and "rgb_led_count" in data and "rgb_led_count" not in known:
+        if (
+            coordinator.supports("ws2812")
+            and "rgb_led_count" in data
+            and "rgb_led_count" not in known
+        ):
             known.add("rgb_led_count")
             entities.append(PironmanRGBLEDCount(coordinator, entry.entry_id))
 
@@ -150,16 +200,33 @@ async def async_setup_entry(hass, entry, async_add_entities):
         # API omits capabilities, coordinator.supports keeps legacy behavior.
         disks = {dev: f"disk_/dev/{dev}_percent" for dev in coordinator.storage_devices}
         for device, data_key in sorted(disks.items()):
-            key = nvme_unique_suffix(device) if device.startswith("nvme") else storage_unique_suffix(device)
+            key = (
+                nvme_unique_suffix(device)
+                if device.startswith("nvme")
+                else storage_unique_suffix(device)
+            )
             if key in known:
                 continue
             known.add(key)
-            name = ("NVMe 0 Usage" if device == "nvme0n1" else
-                    "NVMe 1 Usage" if device == "nvme1n1" else f"{device} Usage")
-            entities.append(PironmanSensor(
-                coordinator, entry.entry_id, key, name, None, PERCENTAGE, data_key,
-                storage_device=device,
-            ))
+            name = (
+                "NVMe 0 Usage"
+                if device == "nvme0n1"
+                else "NVMe 1 Usage"
+                if device == "nvme1n1"
+                else f"{device} Usage"
+            )
+            entities.append(
+                PironmanSensor(
+                    coordinator,
+                    entry.entry_id,
+                    key,
+                    name,
+                    None,
+                    PERCENTAGE,
+                    data_key,
+                    storage_device=device,
+                )
+            )
 
         # Restore ALL registered storage sensors, even if the drive is absent
         # at startup. This avoids losing previously configured automations.
@@ -169,15 +236,23 @@ async def async_setup_entry(hass, entry, async_add_entities):
             prefix = f"{entry.entry_id}_"
             if not reg_entity.unique_id.startswith(prefix):
                 continue
-            key = reg_entity.unique_id[len(prefix):]
+            key = reg_entity.unique_id[len(prefix) :]
             device = storage_key_for_unique_suffix(key)
             if device is None or key in known:
                 continue
             known.add(key)
-            entities.append(PironmanSensor(
-                coordinator, entry.entry_id, key, f"{device} Usage", None,
-                PERCENTAGE, f"disk_/dev/{device}_percent", storage_device=device,
-            ))
+            entities.append(
+                PironmanSensor(
+                    coordinator,
+                    entry.entry_id,
+                    key,
+                    f"{device} Usage",
+                    None,
+                    PERCENTAGE,
+                    f"disk_/dev/{device}_percent",
+                    storage_device=device,
+                )
+            )
 
         if entities:
             async_add_entities(entities)
@@ -199,38 +274,32 @@ async def async_setup_entry(hass, entry, async_add_entities):
         """Process pending storage updates without overlapping tracker writes."""
         nonlocal tracking_pending
 
-        try:
-            while tracking_pending and not tracking_stopped:
-                tracking_pending = False
+        while tracking_pending and not tracking_stopped:
+            tracking_pending = False
 
-                try:
-                    due_devices = await coordinator.async_track_storage_absence()
+            try:
+                due_devices = await coordinator.async_track_storage_absence()
 
-                    if tracking_stopped:
-                        return
+                if tracking_stopped:
+                    return
 
-                    newly_due = due_devices - reported_due_devices
+                newly_due = due_devices - reported_due_devices
 
-                    for device in sorted(newly_due):
-                        logger.warning(
-                            "Pironman storage cleanup dry-run: "
-                            "device %s has reached the 24-hour absence threshold; "
-                            "registry entities remain untouched",
-                            device,
-                        )
-
-                    reported_due_devices.clear()
-                    reported_due_devices.update(due_devices)
-
-                except asyncio.CancelledError:
-                    raise
-                except Exception:
-                    logger.exception(
-                        "Pironman storage absence tracking failed"
+                for device in sorted(newly_due):
+                    logger.warning(
+                        "Pironman storage cleanup dry-run: "
+                        "device %s has reached the 24-hour absence threshold; "
+                        "registry entities remain untouched",
+                        device,
                     )
 
-        except asyncio.CancelledError:
-            raise
+                reported_due_devices.clear()
+                reported_due_devices.update(due_devices)
+
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("Pironman storage absence tracking failed")
 
     def schedule_storage_tracking():
         nonlocal tracking_task, tracking_pending
@@ -253,20 +322,26 @@ async def async_setup_entry(hass, entry, async_add_entities):
         if tracking_task is not None and not tracking_task.done():
             tracking_task.cancel()
 
-    entry.async_on_unload(
-        coordinator.async_add_listener(schedule_storage_tracking)
-    )
+    entry.async_on_unload(coordinator.async_add_listener(schedule_storage_tracking))
     entry.async_on_unload(stop_storage_tracking)
 
     schedule_storage_tracking()
 
 
-
-
 class PironmanSensor(PironmanEntity, SensorEntity):
     """Expose a sensor backed by the coordinator's current API data."""
 
-    def __init__(self, coordinator, entry_id, key, name, device_class, unit, data_key, storage_device=None):
+    def __init__(
+        self,
+        coordinator,
+        entry_id,
+        key,
+        name,
+        device_class,
+        unit,
+        data_key,
+        storage_device=None,
+    ):
         super().__init__(coordinator)
         self._attr_name = name
         self._attr_unique_id = f"{entry_id}_{key}"
@@ -275,7 +350,9 @@ class PironmanSensor(PironmanEntity, SensorEntity):
         # Keep raw API values and unique IDs stable; suggest a readable UI unit.
         self._attr_state_class = SensorStateClass.MEASUREMENT
         if key in ("network_download", "network_upload"):
-            self._attr_suggested_unit_of_measurement = UnitOfDataRate.KILOBYTES_PER_SECOND
+            self._attr_suggested_unit_of_measurement = (
+                UnitOfDataRate.KILOBYTES_PER_SECOND
+            )
             self._attr_suggested_display_precision = 1
         elif key == "memory_used":
             self._attr_suggested_unit_of_measurement = UnitOfInformation.GIBIBYTES
@@ -306,9 +383,7 @@ class PironmanSensor(PironmanEntity, SensorEntity):
 
     @property
     def native_value(self):
-        return numeric_measurement(
-            (self.coordinator.data or {}).get(self._data_key)
-        )
+        return numeric_measurement((self.coordinator.data or {}).get(self._data_key))
 
 
 class PironmanModelSensor(PironmanEntity, SensorEntity):
@@ -325,6 +400,7 @@ class PironmanModelSensor(PironmanEntity, SensorEntity):
     @property
     def native_value(self):
         from .models import MODEL_NAMES
+
         return MODEL_NAMES.get(self.coordinator.model_key, "Unknown")
 
     @property
@@ -333,12 +409,15 @@ class PironmanModelSensor(PironmanEntity, SensorEntity):
             "model_key": self.coordinator.model_key,
             "detection_source": self.coordinator.model_source,
             "software_version": self.coordinator.device_info_data.get("version"),
-            "reported_peripherals": sorted(self.coordinator.peripherals) if self.coordinator.peripherals is not None else None,
+            "reported_peripherals": sorted(self.coordinator.peripherals)
+            if self.coordinator.peripherals is not None
+            else None,
         }
 
 
 class PironmanIPAddress(PironmanEntity, SensorEntity):
     """IP address for a network interface reported by the vendor."""
+
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_icon = "mdi:ip-network"
@@ -351,7 +430,9 @@ class PironmanIPAddress(PironmanEntity, SensorEntity):
 
     @property
     def available(self):
-        return super().available and self.interface in self.coordinator.network_addresses
+        return (
+            super().available and self.interface in self.coordinator.network_addresses
+        )
 
     @property
     def native_value(self):
@@ -360,6 +441,7 @@ class PironmanIPAddress(PironmanEntity, SensorEntity):
 
 class PironmanRGBLEDCount(PironmanEntity, SensorEntity):
     """Read-only LED count until safe model-specific write limits are known."""
+
     _attr_name = "RGB LED Count"
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -371,7 +453,9 @@ class PironmanRGBLEDCount(PironmanEntity, SensorEntity):
 
     @property
     def available(self):
-        return super().available and self.coordinator.data.get("rgb_led_count") is not None
+        return (
+            super().available and self.coordinator.data.get("rgb_led_count") is not None
+        )
 
     @property
     def native_value(self):

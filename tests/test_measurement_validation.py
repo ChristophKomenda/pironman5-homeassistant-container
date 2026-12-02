@@ -12,9 +12,7 @@ PATH = (
     / "measurement.py"
 )
 
-SPEC = importlib.util.spec_from_file_location(
-    "pironman_measurement", PATH
-)
+SPEC = importlib.util.spec_from_file_location("pironman_measurement", PATH)
 
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)

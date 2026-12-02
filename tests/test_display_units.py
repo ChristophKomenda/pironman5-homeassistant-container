@@ -24,15 +24,21 @@ class _PironmanEntity:
 def _load_sensor_definitions():
     tree = ast.parse(SENSOR.read_text(encoding="utf-8"))
     selection = [
-        node for node in tree.body
-        if (isinstance(node, ast.Assign) and any(
-            isinstance(target, ast.Name) and target.id == "SENSORS"
-            for target in node.targets
-        )) or (isinstance(node, ast.ClassDef) and node.name == "PironmanSensor")
+        node
+        for node in tree.body
+        if (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "SENSORS"
+                for target in node.targets
+            )
+        )
+        or (isinstance(node, ast.ClassDef) and node.name == "PironmanSensor")
     ]
     measurement_scope = {}
     measurement_path = SENSOR.parent / "measurement.py"
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             measurement_path.read_text(),
             str(measurement_path),
@@ -54,7 +60,10 @@ def _load_sensor_definitions():
         "UnitOfInformation": names,
         "PERCENTAGE": "%",
     }
-    exec(compile(ast.Module(body=selection, type_ignores=[]), str(SENSOR), "exec"), scope)
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
+        compile(ast.Module(body=selection, type_ignores=[]), str(SENSOR), "exec"), scope
+    )
     return scope
 
 
@@ -62,9 +71,7 @@ def _new_sensor(key):
     scope = _load_sensor_definitions()
     descriptor = next(row for row in scope["SENSORS"] if row[0] == key)
     coordinator = SimpleNamespace(data={descriptor[4]: 1250000})
-    return scope["PironmanSensor"](
-        coordinator, "existing_entry_id", *descriptor
-    )
+    return scope["PironmanSensor"](coordinator, "existing_entry_id", *descriptor)
 
 
 def test_network_native_bytes_and_suggested_kilobytes():
@@ -101,7 +108,15 @@ def test_pwm_fan_is_rpm_not_percent():
 
 
 def test_measurement_statistics_for_numeric_sensors():
-    for key in ("cpu_temperature", "gpu_temperature", "cpu_usage",
-                "cpu_frequency", "memory_usage", "memory_used",
-                "network_download", "network_upload", "fan_speed"):
+    for key in (
+        "cpu_temperature",
+        "gpu_temperature",
+        "cpu_usage",
+        "cpu_frequency",
+        "memory_usage",
+        "memory_used",
+        "network_download",
+        "network_upload",
+        "fan_speed",
+    ):
         assert _new_sensor(key)._attr_state_class == "MEASUREMENT"

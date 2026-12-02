@@ -7,7 +7,6 @@ from unittest.mock import Mock
 
 import pytest
 
-
 SOURCE = (
     Path(__file__).resolve().parents[1]
     / "custom_components"
@@ -36,8 +35,7 @@ def load_reload_block():
                 continue
 
             if not any(
-                isinstance(target, ast.Name)
-                and target.id == "has_update_listeners"
+                isinstance(target, ast.Name) and target.id == "has_update_listeners"
                 for target in statement.targets
             ):
                 continue
@@ -110,7 +108,8 @@ def test_reconfigure_reload(
         "async_migrate_identity": migrate_identity,
     }
 
-    exec(load_reload_block(), namespace)
+    # Execute trusted local project source in an isolated test scope.
+    exec(load_reload_block(), namespace)  # noqa: S102
 
     if legacy:
         migrate_identity.assert_called_once()
@@ -120,12 +119,8 @@ def test_reconfigure_reload(
         manager.async_update_entry.assert_called_once()
 
     if explicit_reload:
-        manager.async_schedule_reload.assert_called_once_with(
-            "test-entry"
-        )
+        manager.async_schedule_reload.assert_called_once_with("test-entry")
     else:
         manager.async_schedule_reload.assert_not_called()
 
-    flow.async_abort.assert_called_once_with(
-        reason="reconfigure_successful"
-    )
+    flow.async_abort.assert_called_once_with(reason="reconfigure_successful")

@@ -1,27 +1,28 @@
 """Coordinator for the local Pironman REST API."""
 
-from datetime import timedelta
-from time import monotonic
 import logging
 import re
+from datetime import timedelta
+from time import monotonic
 from typing import Any
-
-from pironman import PironmanClient
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from pironman import PironmanClient
 
 from .const import API_PATH, DEFAULT_SCAN_INTERVAL, DOMAIN
-from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 from .identity import CONF_DEVICE_IDENTITY, identity_matches
+from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 from .network import extract_ip_addresses
 from .storage_cleanup import StorageCleanupTracker
 
 _LOGGER = logging.getLogger(__name__)
-_STORAGE_PERCENT_KEY = re.compile(r"^disk_/dev/(nvme\d+n\d+|sd[a-z]+|mmcblk\d+)_percent$")
+_STORAGE_PERCENT_KEY = re.compile(
+    r"^disk_/dev/(nvme\d+n\d+|sd[a-z]+|mmcblk\d+)_percent$"
+)
 
 
 def available_storage_devices(data: dict[str, Any] | None) -> frozenset[str]:
@@ -30,11 +31,17 @@ def available_storage_devices(data: dict[str, Any] | None) -> frozenset[str]:
         return frozenset()
     found = set()
     for key in data:
-        if not isinstance(key, str) or not (match := _STORAGE_PERCENT_KEY.fullmatch(key)):
+        if not isinstance(key, str) or not (
+            match := _STORAGE_PERCENT_KEY.fullmatch(key)
+        ):
             continue
         device = match.group(1)
         total = data.get(f"disk_/dev/{device}_total")
-        if isinstance(total, (int, float)) and not isinstance(total, bool) and total > 0:
+        if (
+            isinstance(total, (int, float))
+            and not isinstance(total, bool)
+            and total > 0
+        ):
             found.add(device)
     return frozenset(found)
 
@@ -42,7 +49,9 @@ def available_storage_devices(data: dict[str, Any] | None) -> frozenset[str]:
 class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator for the Pironman 5 API."""
 
-    def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry, host: str, port: int) -> None:
+    def __init__(
+        self, hass: HomeAssistant, config_entry: ConfigEntry, host: str, port: int
+    ) -> None:
         self.host = host
         self.port = port
         self.base_url = f"http://{host}:{port}{API_PATH}"
@@ -68,7 +77,10 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_MODEL, config_entry.data.get(CONF_MODEL, AUTO)
         )
         super().__init__(
-            hass, _LOGGER, name="Pironman 5", config_entry=config_entry,
+            hass,
+            _LOGGER,
+            name="Pironman 5",
+            config_entry=config_entry,
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
         )
 
@@ -86,9 +98,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         observed = await self.client.async_get_device_identity()
 
         if not identity_matches(expected, observed):
-            raise UpdateFailed(
-                "Pironman device identity could not be verified"
-            )
+            raise UpdateFailed("Pironman device identity could not be verified")
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -98,13 +108,13 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             identifiers={
                 (
                     DOMAIN,
-                    self.config_entry.data.get(
-                        CONF_DEVICE_IDENTITY, self.host
-                    ),
+                    self.config_entry.data.get(CONF_DEVICE_IDENTITY, self.host),
                 )
             },
             name=name,
-            manufacturer="SunFounder", model=name, sw_version=info.get("version"),
+            manufacturer="SunFounder",
+            model=name,
+            sw_version=info.get("version"),
         )
 
     async def async_get_device_info(self) -> dict[str, Any]:
@@ -112,11 +122,15 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raw_data = await self.client.async_get_device_info()
             self.device_info_data = raw_data
             peripherals = raw_data.get("peripherals")
-            if isinstance(peripherals, list) and all(isinstance(item, str) for item in peripherals):
+            if isinstance(peripherals, list) and all(
+                isinstance(item, str) for item in peripherals
+            ):
                 self.peripherals = frozenset(peripherals)
             else:
                 self.peripherals = None
-            self.model_key, self.model_source = resolve_model(raw_data, self._model_selection)
+            self.model_key, self.model_source = resolve_model(
+                raw_data, self._model_selection
+            )
             if self.model_key is None:
                 _LOGGER.warning(
                     "Pironman model could not be determined from API metadata; "
@@ -124,7 +138,9 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 )
             return self.device_info_data
         except Exception as err:
-            raise UpdateFailed(f"Unable to get Pironman device information: {err}") from err
+            raise UpdateFailed(
+                f"Unable to get Pironman device information: {err}"
+            ) from err
 
     def supports(self, peripheral: str) -> bool:
         if self.peripherals is None:
@@ -143,7 +159,8 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data = await self.client.async_get_ips()
             self.network_addresses = extract_ip_addresses(data)
-        except Exception as err:
+        # Optional endpoint failures must not interrupt primary telemetry.
+        except Exception as err:  # noqa: BLE001
             self.network_addresses = {}
             _LOGGER.debug("Optional get-ips endpoint unavailable: %s", err)
 
@@ -158,15 +175,20 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             merged = {**data, **config}
             await self._async_refresh_network()
             self.storage_devices = (
-                available_storage_devices(merged) if self.supports("storage") else frozenset()
+                available_storage_devices(merged)
+                if self.supports("storage")
+                else frozenset()
             )
             return merged
         except Exception as err:
-            raise UpdateFailed(f"Unable to communicate with Pironman API: {err}") from err
+            raise UpdateFailed(
+                f"Unable to communicate with Pironman API: {err}"
+            ) from err
 
     async def async_track_storage_absence(self) -> set[str]:
         """Track missing registered storage sensors after a valid refresh."""
         from homeassistant.helpers import entity_registry as er
+
         from .sensor import storage_key_for_unique_suffix
 
         if not self.last_update_success or not self.supports("storage"):
@@ -178,8 +200,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # Never interpret an incomplete API response as disk removal.
         if not any(
-            isinstance(key, str) and key.startswith("disk_/dev/")
-            for key in data
+            isinstance(key, str) and key.startswith("disk_/dev/") for key in data
         ):
             return set()
 
@@ -195,7 +216,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if not entity.unique_id.startswith(prefix):
                 continue
 
-            suffix = entity.unique_id[len(prefix):]
+            suffix = entity.unique_id[len(prefix) :]
             device = storage_key_for_unique_suffix(suffix)
             if device is not None:
                 registered.add(device)
