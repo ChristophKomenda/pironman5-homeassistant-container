@@ -6,7 +6,6 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-
 from pironman import normalize_mac
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"

@@ -2,7 +2,7 @@
 
 import ast
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -39,6 +39,7 @@ def load_tracker():
         "STORAGE_VERSION": 1,
         "CLEANUP_AFTER": timedelta(hours=24),
         "datetime": datetime,
+        "UTC": UTC,
         "timezone": timezone,
         "is_usb_candidate": lambda device: bool(re.fullmatch(r"sd[a-z]+", device)),
     }
@@ -61,7 +62,7 @@ def tracker_class():
     return load_tracker()
 
 
-START = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
+START = datetime(2026, 10, 28, 12, tzinfo=UTC)
 
 
 @pytest.mark.asyncio

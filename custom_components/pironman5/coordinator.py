@@ -1,22 +1,21 @@
 """Coordinator for the local Pironman REST API."""
 
-from datetime import timedelta
-from time import monotonic
 import logging
 import re
+from datetime import timedelta
+from time import monotonic
 from typing import Any
-
-from pironman import PironmanClient
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from pironman import PironmanClient
 
 from .const import API_PATH, DEFAULT_SCAN_INTERVAL, DOMAIN
-from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 from .identity import CONF_DEVICE_IDENTITY, identity_matches
+from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 from .network import extract_ip_addresses
 from .storage_cleanup import StorageCleanupTracker
 
@@ -188,6 +187,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_track_storage_absence(self) -> set[str]:
         """Track missing registered storage sensors after a valid refresh."""
         from homeassistant.helpers import entity_registry as er
+
         from .sensor import storage_key_for_unique_suffix
 
         if not self.last_update_success or not self.supports("storage"):

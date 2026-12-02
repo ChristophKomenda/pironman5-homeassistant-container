@@ -2,7 +2,6 @@
 
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-
 from pironman import normalize_mac
 
 from .const import DOMAIN

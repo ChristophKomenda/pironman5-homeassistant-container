@@ -1,8 +1,8 @@
 """Storage discovery regression tests; no Home Assistant installation required."""
 
 import ast
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components/pironman5"
 

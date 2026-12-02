@@ -2,11 +2,11 @@
 """Install an independent raw-IR systemd host listener with safe token handling."""
 
 from __future__ import annotations
+
 import argparse
-from pathlib import Path
 import shutil
 import subprocess
-import sys
+from pathlib import Path
 
 SRC = Path(__file__).with_name("pironman_ir_raw_v06.py")
 DEST = Path("/usr/local/libexec/pironman-ir-raw.py")

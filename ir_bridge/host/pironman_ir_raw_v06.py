@@ -11,13 +11,10 @@ This is receiver-only, experimental, and intentionally separate from v0.4.
 from __future__ import annotations
 
 import argparse
-from collections import deque
-from datetime import datetime, timezone
 import glob
 import json
 import logging
 import os
-from pathlib import Path
 import queue
 import select
 import signal
@@ -25,7 +22,8 @@ import socket
 import stat
 import struct
 import threading
-import time
+from datetime import UTC, datetime
+from pathlib import Path
 from urllib import error, request
 from urllib.parse import urlsplit
 
@@ -201,7 +199,7 @@ def listen(
                         "device_id": device_id,
                         "timings": frame["timings"],
                         "modulation": frame["modulation"],
-                        "timestamp": datetime.now(timezone.utc).isoformat(
+                        "timestamp": datetime.now(UTC).isoformat(
                             timespec="milliseconds"
                         ),
                     }

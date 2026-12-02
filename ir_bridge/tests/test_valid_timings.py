@@ -1,11 +1,7 @@
-import importlib.util
-from pathlib import Path
-import sys
-import types
-import unittest
-
 # Test pure validation without installing HA, by parsing only its function.
 import ast
+import unittest
+from pathlib import Path
 
 path = Path(__file__).parents[2] / "custom_components/pironman5/infrared.py"
 module = ast.parse(path.read_text())

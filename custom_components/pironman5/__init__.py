@@ -29,6 +29,7 @@ async def async_setup_entry(
     )
 
     from datetime import timedelta
+
     from .const import DEFAULT_SCAN_INTERVAL
 
     coordinator.update_interval = timedelta(

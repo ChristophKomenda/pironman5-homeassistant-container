@@ -5,7 +5,6 @@ from homeassistant.components.light import (
 
 from .entity import PironmanEntity
 
-
 RGB_STYLES = [
     "solid",
     "breathing",

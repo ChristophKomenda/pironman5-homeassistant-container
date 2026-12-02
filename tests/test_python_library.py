@@ -6,9 +6,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
-
-from pironman import PironmanClient, PironmanAPIError
-
+from pironman import PironmanAPIError, PironmanClient
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 

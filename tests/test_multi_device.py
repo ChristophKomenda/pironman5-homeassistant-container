@@ -1,6 +1,5 @@
 """Static regression checks for multiple Pironman config entries."""
 
-import ast
 import json
 from pathlib import Path
 

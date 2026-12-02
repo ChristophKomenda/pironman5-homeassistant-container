@@ -1,6 +1,7 @@
 """Allowlisted and privacy-conscious Home Assistant diagnostics."""
 
 from homeassistant.core import HomeAssistant
+
 from .const import DOMAIN
 
 

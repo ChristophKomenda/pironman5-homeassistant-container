@@ -3,7 +3,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
 import unittest
-from pironman_ir_raw_v06 import Frames, PULSE, SPACE, TIMEOUT, OVERFLOW
+
+from pironman_ir_raw_v06 import OVERFLOW, PULSE, SPACE, TIMEOUT, Frames
 
 
 class FrameTests(unittest.TestCase):

@@ -3,7 +3,6 @@ from homeassistant.components.select import SelectEntity
 from .entity import PironmanEntity
 from .oled import PironmanOLED
 
-
 FAN_MODES = {
     "Always On": 0,
     "Performance": 1,

@@ -8,7 +8,6 @@ from types import SimpleNamespace
 
 import pytest
 
-
 SOURCE = Path(__file__).resolve().parents[1] / "custom_components/pironman5/sensor.py"
 
 

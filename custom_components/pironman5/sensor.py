@@ -7,8 +7,6 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.helpers.entity import EntityCategory
-from homeassistant.helpers import entity_registry as er
 from homeassistant.const import (
     PERCENTAGE,
     UnitOfDataRate,
@@ -16,18 +14,19 @@ from homeassistant.const import (
     UnitOfInformation,
     UnitOfTemperature,
 )
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.entity import EntityCategory
 
 from .coordinator import PironmanCoordinator, available_storage_devices
 from .entity import PironmanEntity
-from .measurement import numeric_measurement
 from .extended_metrics import configure_extended_sensor
+from .measurement import numeric_measurement
 from .system_metrics import (
     CORE_PATTERN,
     discover_system_metrics,
     is_supported_metric,
     metric_value,
 )
-
 
 SENSORS = [
     (

@@ -1,9 +1,9 @@
 """Isolated tests for persistent storage cleanup tracking."""
 
 import ast
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import re
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -38,6 +38,7 @@ selected = [
 namespace = {
     "Store": FakeStore,
     "datetime": datetime,
+    "UTC": UTC,
     "timedelta": timedelta,
     "timezone": timezone,
     "STORAGE_VERSION": 1,
@@ -50,7 +51,7 @@ exec(
 )
 Tracker = namespace["StorageCleanupTracker"]
 
-START = datetime(2026, 10, 28, 12, 0, tzinfo=timezone.utc)
+START = datetime(2026, 10, 28, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)

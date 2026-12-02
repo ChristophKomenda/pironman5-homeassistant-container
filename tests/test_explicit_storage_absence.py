@@ -1,9 +1,8 @@
 """Tests for explicit storage absence tracking."""
 
 import ast
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -46,6 +45,7 @@ namespace = {
     "CLEANUP_AFTER": timedelta(hours=24),
     "is_usb_candidate": is_usb_candidate,
     "datetime": datetime,
+    "UTC": UTC,
     "timezone": timezone,
 }
 
@@ -59,7 +59,7 @@ exec(
 )
 
 Tracker = namespace["StorageCleanupTracker"]
-NOW = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 28, 12, tzinfo=UTC)
 
 
 @pytest.mark.asyncio
