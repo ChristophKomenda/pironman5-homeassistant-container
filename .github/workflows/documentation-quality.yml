@@ -1,0 +1,45 @@
+name: Documentation and Assets
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Markdown validation
+        run: |
+          npx --yes markdownlint-cli2 \
+            "README.md" \
+            "CONTRIBUTING.md" \
+            "docs/**/*.md"
+
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install asset validator
+        run: python -m pip install Pillow
+
+      - name: Validate brand assets and JSON
+        run: python .github/scripts/validate-assets.py
