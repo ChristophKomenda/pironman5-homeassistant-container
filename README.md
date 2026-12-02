@@ -627,7 +627,7 @@ Please search existing issues first and never publish passwords, access tokens, 
 
 ## Latest release — v1.10.0
 
-**Shared SDK Contract & Lifecycle Reliability**
+### Shared SDK Contract & Lifecycle Reliability
 
 This release focuses on making existing Pironman installations
 more consistent and easier to maintain.
