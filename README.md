@@ -1,7 +1,6 @@
 # Pironman 5 Family — Home Assistant Integration for Raspberry Pi 5
 
-**Know how your Raspberry Pi is doing.
-Control your Pironman. Keep everything local.**
+**Stay informed. Stay in control. Stay local.**
 
 Bring your SunFounder Pironman hardware into Home Assistant
 and use the dashboards, alerts and automations you already know.
