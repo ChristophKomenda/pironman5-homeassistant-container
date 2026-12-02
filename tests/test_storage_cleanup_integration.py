@@ -2,8 +2,9 @@
 
 import ast
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -12,7 +13,7 @@ COMPONENT = ROOT / "custom_components/pironman5"
 
 
 class FakeStore:
-    data = {}
+    data: ClassVar[dict] = {}
 
     def __init__(self, hass, version, key):
         self.key = key
@@ -29,9 +30,9 @@ def load_tracker():
     tree = ast.parse(path.read_text())
 
     classes = [
-        node for node in tree.body
-        if isinstance(node, ast.ClassDef)
-        and node.name == "StorageCleanupTracker"
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "StorageCleanupTracker"
     ]
 
     namespace = {
@@ -39,13 +40,13 @@ def load_tracker():
         "STORAGE_VERSION": 1,
         "CLEANUP_AFTER": timedelta(hours=24),
         "datetime": datetime,
+        "UTC": UTC,
         "timezone": timezone,
-        "is_usb_candidate": lambda device: bool(
-            re.fullmatch(r"sd[a-z]+", device)
-        ),
+        "is_usb_candidate": lambda device: bool(re.fullmatch(r"sd[a-z]+", device)),
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=classes, type_ignores=[]),
             str(path),
@@ -63,7 +64,7 @@ def tracker_class():
     return load_tracker()
 
 
-START = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
+START = datetime(2026, 10, 28, 12, tzinfo=UTC)
 
 
 @pytest.mark.asyncio
@@ -71,13 +72,15 @@ async def test_not_due_before_24_hours(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=23, minutes=59),
         absent_devices={"sda"},
     )
@@ -90,13 +93,15 @@ async def test_due_after_24_hours(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=24),
         absent_devices={"sda"},
     )
@@ -109,13 +114,15 @@ async def test_reconnect_prevents_cleanup(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, {"sda"},
+        {"sda"},
+        {"sda"},
         now=START + timedelta(hours=25),
         absent_devices=set(),
     )
@@ -131,13 +138,15 @@ async def test_unknown_snapshot_does_not_trigger_cleanup(
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
 
     due = await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=25),
         absent_devices=set(),
     )
@@ -151,7 +160,8 @@ async def test_restart_preserves_countdown(tracker_class):
     first = tracker_class(None, "integration")
 
     await first.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )
@@ -160,7 +170,8 @@ async def test_restart_preserves_countdown(tracker_class):
     await restarted.async_load()
 
     due = await restarted.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START + timedelta(hours=25),
         absent_devices={"sda"},
     )
@@ -173,7 +184,8 @@ async def test_forget_only_after_explicit_success(tracker_class):
     tracker = tracker_class(None, "integration")
 
     await tracker.async_observe(
-        {"sda"}, set(),
+        {"sda"},
+        set(),
         now=START,
         absent_devices={"sda"},
     )

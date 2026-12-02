@@ -1,7 +1,7 @@
 """Persistent absence tracking for dynamically discovered USB storage."""
 
-from datetime import datetime, timedelta, timezone
 import re
+from datetime import UTC, datetime, timedelta
 
 from homeassistant.helpers.storage import Store
 
@@ -51,7 +51,7 @@ class StorageCleanupTracker:
             if parsed.tzinfo is None:
                 continue
 
-            self._missing[device] = parsed.astimezone(timezone.utc)
+            self._missing[device] = parsed.astimezone(UTC)
 
     async def async_observe(
         self,
@@ -70,24 +70,21 @@ class StorageCleanupTracker:
         if not snapshot_valid:
             return set()
 
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         if now.tzinfo is None:
             raise ValueError("now must be timezone-aware")
-        now = now.astimezone(timezone.utc)
+        now = now.astimezone(UTC)
 
         registered = {
-            device for device in registered_devices
-            if is_usb_candidate(device)
+            device for device in registered_devices if is_usb_candidate(device)
         }
-        present = {
-            device for device in present_devices
-            if is_usb_candidate(device)
-        }
+        present = {device for device in present_devices if is_usb_candidate(device)}
 
         # Fail closed: an unspecified absence set must never
         # be interpreted as evidence of device removal.
         absent = {
-            device for device in (absent_devices or set())
+            device
+            for device in (absent_devices or set())
             if is_usb_candidate(device)
             and device in registered
             and device not in present
@@ -108,18 +105,19 @@ class StorageCleanupTracker:
                 changed = True
 
         if changed:
-            await self._store.async_save({
-                "missing": {
-                    device: timestamp.isoformat()
-                    for device, timestamp in sorted(self._missing.items())
+            await self._store.async_save(
+                {
+                    "missing": {
+                        device: timestamp.isoformat()
+                        for device, timestamp in sorted(self._missing.items())
+                    }
                 }
-            })
+            )
 
         return {
             device
             for device, timestamp in self._missing.items()
-            if device in absent
-            and now - timestamp >= CLEANUP_AFTER
+            if device in absent and now - timestamp >= CLEANUP_AFTER
         }
 
     async def async_forget(self, devices: set[str]) -> None:
@@ -132,9 +130,11 @@ class StorageCleanupTracker:
                 changed = True
 
         if changed:
-            await self._store.async_save({
-                "missing": {
-                    device: timestamp.isoformat()
-                    for device, timestamp in sorted(self._missing.items())
+            await self._store.async_save(
+                {
+                    "missing": {
+                        device: timestamp.isoformat()
+                        for device, timestamp in sorted(self._missing.items())
+                    }
                 }
-            })
+            )

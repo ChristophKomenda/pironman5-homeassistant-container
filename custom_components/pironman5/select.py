@@ -3,7 +3,6 @@ from homeassistant.components.select import SelectEntity
 from .entity import PironmanEntity
 from .oled import PironmanOLED
 
-
 FAN_MODES = {
     "Always On": 0,
     "Performance": 1,
@@ -58,10 +57,12 @@ async def async_setup_entry(
         entities.append(PironmanRGBEffect(coordinator, entry.entry_id))
 
     if coordinator.supports("oled"):
-        entities.extend([
-            PironmanOLEDRotation(coordinator, entry.entry_id),
-            PironmanOLEDPage(coordinator, entry.entry_id),
-        ])
+        entities.extend(
+            [
+                PironmanOLEDRotation(coordinator, entry.entry_id),
+                PironmanOLEDPage(coordinator, entry.entry_id),
+            ]
+        )
 
     async_add_entities(entities)
 
@@ -69,27 +70,22 @@ async def async_setup_entry(
 class PironmanFanMode(PironmanEntity, SelectEntity):
     _attr_name = "Fan Mode"
     _attr_has_entity_name = True
-    _attr_options = list(FAN_MODES.keys())
 
     def __init__(
         self,
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(FAN_MODES.keys())
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_fan_mode"
 
     @property
     def current_option(self):
-        mode = self.coordinator.data.get(
-            "gpio_fan_mode"
-        )
+        mode = self.coordinator.data.get("gpio_fan_mode")
 
-        reverse = {
-            value: key
-            for key, value in FAN_MODES.items()
-        }
+        reverse = {value: key for key, value in FAN_MODES.items()}
 
         return reverse.get(mode)
 
@@ -103,7 +99,6 @@ class PironmanFanMode(PironmanEntity, SelectEntity):
 class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
     _attr_name = "GPIO Fan LED"
     _attr_has_entity_name = True
-    _attr_options = list(GPIO_FAN_LED_MODES.keys())
     _attr_icon = "mdi:led-on"
 
     def __init__(
@@ -111,20 +106,16 @@ class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(GPIO_FAN_LED_MODES.keys())
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_gpio_fan_led"
 
     @property
     def current_option(self):
-        led = self.coordinator.data.get(
-            "gpio_fan_led"
-        )
+        led = self.coordinator.data.get("gpio_fan_led")
 
-        reverse = {
-            value: key
-            for key, value in GPIO_FAN_LED_MODES.items()
-        }
+        reverse = {value: key for key, value in GPIO_FAN_LED_MODES.items()}
 
         return reverse.get(led)
 
@@ -138,7 +129,6 @@ class PironmanGPIOFanLED(PironmanEntity, SelectEntity):
 class PironmanRGBEffect(PironmanEntity, SelectEntity):
     _attr_name = "RGB Effect"
     _attr_has_entity_name = True
-    _attr_options = list(RGB_EFFECTS.keys())
     _attr_icon = "mdi:palette"
 
     def __init__(
@@ -146,20 +136,16 @@ class PironmanRGBEffect(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(RGB_EFFECTS.keys())
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_rgb_effect"
 
     @property
     def current_option(self):
-        style = self.coordinator.data.get(
-            "rgb_style"
-        )
+        style = self.coordinator.data.get("rgb_style")
 
-        reverse = {
-            value: key
-            for key, value in RGB_EFFECTS.items()
-        }
+        reverse = {value: key for key, value in RGB_EFFECTS.items()}
 
         return reverse.get(style)
 
@@ -173,10 +159,6 @@ class PironmanRGBEffect(PironmanEntity, SelectEntity):
 class PironmanOLEDRotation(PironmanEntity, SelectEntity):
     _attr_name = "OLED Rotation"
     _attr_has_entity_name = True
-    _attr_options = [
-        "0°",
-        "180°",
-    ]
     _attr_icon = "mdi:rotate-3d-variant"
 
     def __init__(
@@ -184,6 +166,10 @@ class PironmanOLEDRotation(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = [
+            "0°",
+            "180°",
+        ]
         super().__init__(coordinator)
 
         self.oled = PironmanOLED(coordinator)
@@ -200,9 +186,7 @@ class PironmanOLEDRotation(PironmanEntity, SelectEntity):
         return f"{rotation}°"
 
     async def async_select_option(self, option):
-        rotation = int(
-            option.rstrip("°")
-        )
+        rotation = int(option.rstrip("°"))
 
         await self.oled.set_rotation(rotation)
         await self.coordinator.async_request_refresh()
@@ -211,7 +195,6 @@ class PironmanOLEDRotation(PironmanEntity, SelectEntity):
 class PironmanOLEDPage(PironmanEntity, SelectEntity):
     _attr_name = "OLED Page"
     _attr_has_entity_name = True
-    _attr_options = list(OLED_PAGES.keys())
     _attr_icon = "mdi:monitor-dashboard"
 
     def __init__(
@@ -219,6 +202,7 @@ class PironmanOLEDPage(PironmanEntity, SelectEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_options = list(OLED_PAGES.keys())
         super().__init__(coordinator)
 
         self.oled = PironmanOLED(coordinator)
@@ -240,10 +224,7 @@ class PironmanOLEDPage(PironmanEntity, SelectEntity):
         if not pages:
             return None
 
-        reverse = {
-            value: key
-            for key, value in OLED_PAGES.items()
-        }
+        reverse = {value: key for key, value in OLED_PAGES.items()}
 
         return reverse.get(pages[0])
 

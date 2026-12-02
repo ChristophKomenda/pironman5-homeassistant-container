@@ -13,10 +13,7 @@ def identity_matches(
     expected_mac = normalize_mac(expected)
     observed_mac = normalize_mac(observed)
 
-    return (
-        expected_mac is not None
-        and observed_mac == expected_mac
-    )
+    return expected_mac is not None and observed_mac == expected_mac
 
 
 def endpoint_matches(

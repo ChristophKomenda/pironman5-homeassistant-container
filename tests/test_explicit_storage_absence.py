@@ -1,9 +1,8 @@
 """Tests for explicit storage absence tracking."""
 
 import ast
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -29,14 +28,15 @@ class FakeStore:
 
 def is_usb_candidate(device):
     import re
+
     return bool(re.fullmatch(r"sd[a-z]+", device))
 
 
 tree = ast.parse(SOURCE.read_text())
 selected = [
-    node for node in tree.body
-    if isinstance(node, ast.ClassDef)
-    and node.name == "StorageCleanupTracker"
+    node
+    for node in tree.body
+    if isinstance(node, ast.ClassDef) and node.name == "StorageCleanupTracker"
 ]
 
 namespace = {
@@ -45,10 +45,12 @@ namespace = {
     "CLEANUP_AFTER": timedelta(hours=24),
     "is_usb_candidate": is_usb_candidate,
     "datetime": datetime,
+    "UTC": UTC,
     "timezone": timezone,
 }
 
-exec(
+# Execute trusted local project source in an isolated test scope.
+exec(  # noqa: S102
     compile(
         ast.Module(body=selected, type_ignores=[]),
         str(SOURCE),
@@ -58,7 +60,7 @@ exec(
 )
 
 Tracker = namespace["StorageCleanupTracker"]
-NOW = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 28, 12, tzinfo=UTC)
 
 
 @pytest.mark.asyncio

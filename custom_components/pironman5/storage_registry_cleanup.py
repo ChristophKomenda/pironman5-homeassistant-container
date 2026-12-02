@@ -22,11 +22,7 @@ def eligible_storage_entities(
     if not enabled:
         return {}
 
-    candidates = (
-        set(due_devices)
-        & set(allowed_devices)
-        - set(present_devices)
-    )
+    candidates = set(due_devices) & set(allowed_devices) - set(present_devices)
 
     prefix = f"{entry_id}_"
     result = {}
@@ -44,7 +40,7 @@ def eligible_storage_entities(
         if not entity.unique_id.startswith(prefix):
             continue
 
-        suffix = entity.unique_id[len(prefix):]
+        suffix = entity.unique_id[len(prefix) :]
         device = storage_key_for_unique_suffix(suffix)
 
         if device not in candidates:
@@ -74,9 +70,7 @@ async def async_cleanup_storage_registry(
         return set()
 
     registry = er.async_get(hass)
-    entries = er.async_entries_for_config_entry(
-        registry, entry_id
-    )
+    entries = er.async_entries_for_config_entry(registry, entry_id)
 
     candidates = eligible_storage_entities(
         entries,
@@ -114,8 +108,9 @@ async def async_cleanup_storage_registry(
                     or entity.domain != "sensor"
                     or not entity.unique_id.startswith(f"{entry_id}_")
                     or storage_key_for_unique_suffix(
-                        entity.unique_id[len(entry_id) + 1:]
-                    ) != device
+                        entity.unique_id[len(entry_id) + 1 :]
+                    )
+                    != device
                 ):
                     all_removed = False
                     continue

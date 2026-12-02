@@ -39,9 +39,7 @@ def storage_snapshot_status(data, registered_devices):
             totals[device] = value
 
     present = {
-        device
-        for device, total in totals.items()
-        if total is not None and total > 0
+        device for device, total in totals.items() if total is not None and total > 0
     }
 
     # None and zero are ambiguous API values, not proof

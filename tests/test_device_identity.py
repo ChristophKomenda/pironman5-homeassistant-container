@@ -12,9 +12,7 @@ PATH = (
     / "identity.py"
 )
 
-spec = importlib.util.spec_from_file_location(
-    "pironman_identity_policy", PATH
-)
+spec = importlib.util.spec_from_file_location("pironman_identity_policy", PATH)
 
 identity = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(identity)
@@ -37,9 +35,7 @@ MAC_B = "88:a2:9e:00:00:20"
     ],
 )
 def test_identity_match(expected, observed, matches):
-    assert identity.identity_matches(
-        expected, observed
-    ) is matches
+    assert identity.identity_matches(expected, observed) is matches
 
 
 @pytest.mark.parametrize(
@@ -52,9 +48,5 @@ def test_identity_match(expected, observed, matches):
         ("192.0.2.10", 34001, "192.0.2.10", 8080, False),
     ],
 )
-def test_endpoint_match(
-    host_a, port_a, host_b, port_b, matches
-):
-    assert identity.endpoint_matches(
-        host_a, port_a, host_b, port_b
-    ) is matches
+def test_endpoint_match(host_a, port_a, host_b, port_b, matches):
+    assert identity.endpoint_matches(host_a, port_a, host_b, port_b) is matches

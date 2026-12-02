@@ -8,17 +8,12 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (
-    ROOT
-    / "custom_components"
-    / "pironman5"
-    / "storage_registry_cleanup.py"
-)
+SOURCE = ROOT / "custom_components" / "pironman5" / "storage_registry_cleanup.py"
 
 
 def storage_key_for_unique_suffix(suffix):
     if suffix.startswith("storage_") and suffix.endswith("_usage"):
-        return suffix[len("storage_"):-len("_usage")]
+        return suffix[len("storage_") : -len("_usage")]
     if suffix == "nvme_usage":
         return "nvme0n1"
     return None
@@ -27,23 +22,23 @@ def storage_key_for_unique_suffix(suffix):
 def load_functions():
     tree = ast.parse(SOURCE.read_text())
     selected = [
-        node for node in tree.body
-        if isinstance(
-            node, (ast.FunctionDef, ast.AsyncFunctionDef)
-        )
-        and node.name in {
+        node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name
+        in {
             "eligible_storage_entities",
             "async_cleanup_storage_registry",
         }
     ]
 
     namespace = {
-        "storage_key_for_unique_suffix":
-            storage_key_for_unique_suffix,
+        "storage_key_for_unique_suffix": storage_key_for_unique_suffix,
         "_LOGGER": logging.getLogger(__name__),
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(
             ast.Module(body=selected, type_ignores=[]),
             str(SOURCE),
@@ -57,10 +52,7 @@ def load_functions():
 
 class FakeRegistry:
     def __init__(self, entities):
-        self.entities = {
-            entity.entity_id: entity
-            for entity in entities
-        }
+        self.entities = {entity.entity_id: entity for entity in entities}
         self.removed = []
         self.fail_for = set()
 
@@ -82,9 +74,7 @@ class FakeEntityRegistryModule:
     def async_get(self, hass):
         return self.registry
 
-    def async_entries_for_config_entry(
-        self, registry, entry_id
-    ):
+    def async_entries_for_config_entry(self, registry, entry_id):
         return [
             entity
             for entity in registry.entities.values()
@@ -123,7 +113,11 @@ async def test_removes_approved_missing_sensor(cleanup_env):
     cleanup, registry = cleanup_env([entity("sda")])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -138,7 +132,11 @@ async def test_reconnected_device_is_not_removed(cleanup_env):
     cleanup, registry = cleanup_env([entity("sda")])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, {"sda"}, {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        {"sda"},
+        {"sda"},
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -154,7 +152,11 @@ async def test_registry_error_does_not_report_success(cleanup_env):
     registry.fail_for.add("sensor.test_sda")
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -169,7 +171,11 @@ async def test_disabled_cleanup_does_nothing(cleanup_env):
     cleanup, registry = cleanup_env([entity("sda")])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
     )
 
     assert removed == set()
@@ -181,7 +187,11 @@ async def test_no_due_devices_does_nothing(cleanup_env):
     cleanup, registry = cleanup_env([entity("sda")])
 
     removed = await cleanup(
-        None, "abc", set(), set(), {"sda"},
+        None,
+        "abc",
+        set(),
+        set(),
+        {"sda"},
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -192,12 +202,14 @@ async def test_no_due_devices_does_nothing(cleanup_env):
 
 @pytest.mark.asyncio
 async def test_foreign_config_entry_is_protected(cleanup_env):
-    cleanup, registry = cleanup_env([
-        entity("sda", entry_id="other")
-    ])
+    cleanup, registry = cleanup_env([entity("sda", entry_id="other")])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -211,7 +223,11 @@ async def test_unapproved_sensor_is_protected(cleanup_env):
     cleanup, registry = cleanup_env([entity("sda")])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), set(),
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        set(),
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -225,7 +241,11 @@ async def test_missing_live_checker_prevents_deletion(cleanup_env):
     cleanup, registry = cleanup_env([entity("sda")])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
         enabled=True,
     )
 
@@ -248,7 +268,11 @@ async def test_multiple_entities_removed_for_one_device(cleanup_env):
     cleanup, registry = cleanup_env([first, second])
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
         enabled=True,
         is_device_present=lambda device: False,
     )
@@ -282,7 +306,11 @@ async def test_reconnect_during_cleanup_stops_remaining_removals(
         return checks >= 2
 
     removed = await cleanup(
-        None, "abc", {"sda"}, set(), {"sda"},
+        None,
+        "abc",
+        {"sda"},
+        set(),
+        {"sda"},
         enabled=True,
         is_device_present=presence,
     )
