@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from pironman import numeric_measurement as sdk_numeric_measurement
 
 PATH = (
     Path(__file__).resolve().parents[1]
@@ -30,6 +31,8 @@ numeric_measurement = MODULE.numeric_measurement
         100.0,
         0.0,
         2**64,
+        10**400,
+        -(10**400),
     ],
 )
 def test_valid_measurements(value):
@@ -59,3 +62,8 @@ def test_valid_measurements(value):
 def test_invalid_measurements(value):
     """Reject malformed readings instead of publishing them."""
     assert numeric_measurement(value) is None
+
+
+def test_shared_sdk_contract():
+    """Use exactly the SDK validator rather than a divergent copy."""
+    assert numeric_measurement is sdk_numeric_measurement

@@ -39,7 +39,7 @@ no cloud account or MQTT broker required.
 | Network | Home Assistant can reach the Raspberry Pi over a trusted local network |
 
 Already using Pironman 5?
-[See what changed in v1.9.4](#latest-release--v194)
+[See what changed in v1.10.0](#latest-release--v1100)
 or [update safely](#updating).
 
 ## Quick start — choose your Home Assistant installation
@@ -169,12 +169,14 @@ without introducing new hardware controls.
 
 [View CI results](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions)
 · [Quality assurance](docs/quality-assurance.md)
-· [Latest release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.4)
+· [Latest release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 
 Physical validation refers to the tested Home Assistant Container
 configuration for [v1.9.3](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.3).
 
-A physical production upgrade to v1.9.4 has not yet been validated.
+The historical production-upgrade evidence above applies to v1.9.3.
+See the latest release notes for candidate validation. A copied-registry
+test is not a production upgrade.
 
 Coverage reports describe their measured test scope,
 not total native runtime coverage or official
@@ -193,8 +195,8 @@ An independent community member also validated the optional
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.9.4` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
-| **Python SDK** | [python-pironman v0.4.0](https://pypi.org/project/python-pironman/0.4.0/) |
+| **Integration version** | `1.10.0` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Python SDK** | [python-pironman v0.5.0](https://pypi.org/project/python-pironman/0.5.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
 
@@ -399,7 +401,7 @@ For either route, enable **Enable experimental native infrared receiver** in the
 ## Updating
 
 Before updating, create a Home Assistant configuration backup
-and review the [latest release notes](#latest-release--v194).
+and review the [latest release notes](#latest-release--v1100).
 
 **HACS:** Open HACS, install the offered update, restart Home Assistant if prompted, and confirm that entities remain available.
 
@@ -556,34 +558,22 @@ credentials and sensitive logs before sharing diagnostics.
 
 Please search existing issues first and never publish passwords, access tokens, private information, or unredacted logs. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
-## Latest release — v1.9.4
+## Latest release — v1.10.0
 
-Engineering Quality & Maintainability
+Shared SDK Contract & Lifecycle Reliability
 
-This maintenance release improves internal Python code
-and expands automated quality assurance.
-
-- More consistent and maintainable Python code.
-- Automated statement and branch coverage reports.
-- Dependency security audits and engineering evidence.
-- Documentation and bundled brand asset validation.
-- No new hardware controls or sensors.
+- Use python-pironman 0.5.0 for shared numeric telemetry validation.
+- Preserve valid zero values and existing numeric types.
+- Reject malformed numeric values using the common SDK contract.
+- Extend native Home Assistant lifecycle regression checks.
+- No new sensors, control operations or hardware models are claimed.
 
 Existing users can update through HACS, restart when prompted
-and verify their live sensors and automations.
+and verify their sensors and automations. Back up your configuration first.
+You do not need to remove and recreate your integration solely for this update.
 
-You do not need to remove and recreate your integration
-solely for this update.
-
-The runtime dependency remains
-[python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/).
-
-The standalone
-[SDK v0.4.1](https://github.com/ChristophKomenda/python-pironman/releases/tag/v0.4.1)
-is separately available. It is not the version pinned
-by this integration.
-
-[Read the release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.4)
+[SDK release](https://github.com/ChristophKomenda/python-pironman/releases/tag/v0.5.0)
+· [Release notes and validation scope](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 · [Update instructions](#updating)
 
 ## What's new in v1.9.0 — Advanced System Health & Safe Device Identity
@@ -604,9 +594,9 @@ and explicit device identity migration.
 - Identity verification during polling and before control requests.
 - Improved reload and recovery handling.
 
-Home Assistant automatically installs the pinned
-[python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/)
-dependency.
+Home Assistant automatically installs the SDK dependency pinned by the
+integration manifest. The current pin is
+[python-pironman 0.5.0](https://pypi.org/project/python-pironman/0.5.0/).
 
 No additional vendor API changes are required for the
 validated identity scenario. Advanced diagnostic fields
@@ -691,7 +681,7 @@ hardware identity remain open.
 New installations use the Ethernet MAC returned by the
 existing Pironman REST API whenever available.
 
-The integration uses python-pironman 0.4.0 to normalize
+The integration uses python-pironman 0.5.0 to normalize
 and validate the identity.
 
 Existing configurations retain their legacy registry

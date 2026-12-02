@@ -28,7 +28,7 @@ This document tracks **verified hardware configurations** and provides a reprodu
 
 - Pironman software installed and running on the target Raspberry Pi.
 - Local REST API reachable from Home Assistant (default TCP port `34001`).
-- Home Assistant 2024.1.0 or newer, as specified by `hacs.json`.
+- Home Assistant 2026.11.1 or newer, as specified by `hacs.json`.
 - A trusted local network; **do not expose the Pironman API to the internet**.
 
 The Home Assistant integration does not directly access GPIO or I²C; the Pironman software handles hardware communication.
