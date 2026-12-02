@@ -6,21 +6,13 @@ from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
+from pironman import PironmanAPIError, PironmanClient
 
-from pironman import PironmanClient, PironmanAPIError
-
-
-ROOT = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "pironman5"
-)
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 
 
 def test_manifest_dependency():
-    manifest = json.loads(
-        (ROOT / "manifest.json").read_text()
-    )
+    manifest = json.loads((ROOT / "manifest.json").read_text())
     assert "python-pironman==0.4.0" in manifest["requirements"]
 
 
@@ -60,20 +52,18 @@ class UpdateFailed(Exception):
 
 
 def load_method(name, namespace):
-    tree = ast.parse(
-        (ROOT / "coordinator.py").read_text()
-    )
+    tree = ast.parse((ROOT / "coordinator.py").read_text())
 
     cls = next(
-        node for node in tree.body
-        if isinstance(node, ast.ClassDef)
-        and node.name == "PironmanCoordinator"
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "PironmanCoordinator"
     )
 
     method = next(
-        node for node in cls.body
-        if isinstance(node, ast.AsyncFunctionDef)
-        and node.name == name
+        node
+        for node in cls.body
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == name
     )
 
     module = ast.Module(
@@ -87,7 +77,8 @@ def load_method(name, namespace):
         **namespace,
     }
 
-    exec(
+    # Execute trusted local project source in an isolated test scope.
+    exec(  # noqa: S102
         compile(module, "coordinator.py", "exec"),
         namespace,
     )
@@ -98,9 +89,7 @@ def load_method(name, namespace):
 async def test_write_delegation_and_refresh():
     coordinator = AsyncMock()
 
-    coordinator.client.async_post.return_value = {
-        "status": True
-    }
+    coordinator.client.async_post.return_value = {"status": True}
 
     post = load_method("post", {})
 
@@ -123,9 +112,7 @@ async def test_write_delegation_and_refresh():
 async def test_failed_write_does_not_refresh():
     coordinator = AsyncMock()
 
-    coordinator.client.async_post.side_effect = (
-        PironmanAPIError("Write rejected")
-    )
+    coordinator.client.async_post.side_effect = PironmanAPIError("Write rejected")
 
     post = load_method("post", {})
 

@@ -1,11 +1,14 @@
 """Configuration and options flow for Pironman 5."""
+
 import logging
+
 import aiohttp
-from pironman import PironmanClient, PironmanError
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from pironman import PironmanClient, PironmanError
+
 from .const import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .identity import (
     CONF_DEVICE_IDENTITY,
@@ -23,10 +26,11 @@ CONF_SCAN_INTERVAL = "scan_interval"
 CONF_IR_ENABLED = "ir_enabled"
 CONF_IR_DEVICE_ID = "ir_device_id"
 
+
 async def validate_connection(hass, host, port):
     """Validate endpoint before saving settings."""
     host = host.strip()
-    if not host or '/' in host or ':' in host or ' ' in host:
+    if not host or "/" in host or ":" in host or " " in host:
         raise ValueError("Invalid hostname or IPv4 address")
     session = async_get_clientsession(hass)
     client = PironmanClient(
@@ -53,7 +57,6 @@ async def read_device_identity(hass, host, port):
         return None
 
 
-
 class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -61,36 +64,26 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             try:
-                info = await validate_connection(self.hass, user_input[CONF_HOST], user_input[CONF_PORT])
+                info = await validate_connection(
+                    self.hass, user_input[CONF_HOST], user_input[CONF_PORT]
+                )
                 host = user_input[CONF_HOST].strip()
                 port = user_input[CONF_PORT]
 
-                identity = await read_device_identity(
-                    self.hass, host, port
-                )
+                identity = await read_device_identity(self.hass, host, port)
 
                 if identity is not None:
                     await self.async_set_unique_id(identity)
                     self._abort_if_unique_id_configured()
 
                 for entry in self._async_current_entries():
-                    existing_host = entry.options.get(
-                        CONF_HOST, entry.data[CONF_HOST]
-                    )
-                    existing_port = entry.options.get(
-                        CONF_PORT, entry.data[CONF_PORT]
-                    )
+                    existing_host = entry.options.get(CONF_HOST, entry.data[CONF_HOST])
+                    existing_port = entry.options.get(CONF_PORT, entry.data[CONF_PORT])
 
-                    if endpoint_matches(
-                        host, port, existing_host, existing_port
-                    ):
-                        return self.async_abort(
-                            reason="already_configured"
-                        )
+                    if endpoint_matches(host, port, existing_host, existing_port):
+                        return self.async_abort(reason="already_configured")
 
-                    existing_identity = entry.data.get(
-                        CONF_DEVICE_IDENTITY
-                    )
+                    existing_identity = entry.data.get(CONF_DEVICE_IDENTITY)
 
                     if existing_identity is None and identity is not None:
                         existing_identity = await read_device_identity(
@@ -98,9 +91,7 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         )
 
                     if identity_matches(identity, existing_identity):
-                        return self.async_abort(
-                            reason="already_configured"
-                        )
+                        return self.async_abort(reason="already_configured")
 
                 user_input = {
                     **user_input,
@@ -111,19 +102,32 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     user_input[CONF_DEVICE_IDENTITY] = identity
                 model, _ = resolve_model(info, user_input.get(CONF_MODEL, AUTO))
                 return self.async_create_entry(
-                    title=MODEL_NAMES[model] if model else info.get("name", "Pironman 5"),
+                    title=MODEL_NAMES[model]
+                    if model
+                    else info.get("name", "Pironman 5"),
                     data=user_input,
                 )
-            except (PironmanError, aiohttp.ClientError, TimeoutError, ValueError) as err:
+            except (
+                PironmanError,
+                aiohttp.ClientError,
+                TimeoutError,
+                ValueError,
+            ) as err:
                 _LOGGER.debug("Pironman connection error: %s", err)
                 errors["base"] = "cannot_connect"
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({
-                vol.Required(CONF_HOST, default=DEFAULT_HOST): str,
-                vol.Required(CONF_PORT, default=DEFAULT_PORT): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
-                vol.Required(CONF_MODEL, default=AUTO): vol.In([AUTO, *MODEL_NAMES]),
-            }),
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_HOST, default=DEFAULT_HOST): str,
+                    vol.Required(CONF_PORT, default=DEFAULT_PORT): vol.All(
+                        vol.Coerce(int), vol.Range(min=1, max=65535)
+                    ),
+                    vol.Required(CONF_MODEL, default=AUTO): vol.In(
+                        [AUTO, *MODEL_NAMES]
+                    ),
+                }
+            ),
             errors=errors,
         )
 
@@ -132,12 +136,8 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         entry = self._get_reconfigure_entry()
 
-        current_host = entry.options.get(
-            CONF_HOST, entry.data[CONF_HOST]
-        )
-        current_port = entry.options.get(
-            CONF_PORT, entry.data[CONF_PORT]
-        )
+        current_host = entry.options.get(CONF_HOST, entry.data[CONF_HOST])
+        current_port = entry.options.get(CONF_PORT, entry.data[CONF_PORT])
         expected = entry.data.get(CONF_DEVICE_IDENTITY)
 
         errors = {}
@@ -149,9 +149,7 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             try:
                 await validate_connection(self.hass, host, port)
 
-                observed = await read_device_identity(
-                    self.hass, host, port
-                )
+                observed = await read_device_identity(self.hass, host, port)
 
                 if expected is not None:
                     if not identity_matches(expected, observed):
@@ -160,14 +158,10 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 elif observed is None:
                     errors["base"] = "identity_unavailable"
 
-                elif not endpoint_matches(
-                    current_host, current_port, host, port
-                ):
+                elif not endpoint_matches(current_host, current_port, host, port):
                     errors["base"] = "confirm_current_endpoint"
 
-                elif not identity_matches(
-                    user_input.get("confirm_identity"), observed
-                ):
+                elif not identity_matches(user_input.get("confirm_identity"), observed):
                     errors["base"] = "identity_confirmation_required"
 
                 if not errors:
@@ -175,29 +169,18 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         if other.entry_id == entry.entry_id:
                             continue
 
-                        other_host = other.options.get(
-                            CONF_HOST, other.data[CONF_HOST]
-                        )
-                        other_port = other.options.get(
-                            CONF_PORT, other.data[CONF_PORT]
-                        )
-                        other_identity = other.data.get(
-                            CONF_DEVICE_IDENTITY
-                        )
+                        other_host = other.options.get(CONF_HOST, other.data[CONF_HOST])
+                        other_port = other.options.get(CONF_PORT, other.data[CONF_PORT])
+                        other_identity = other.data.get(CONF_DEVICE_IDENTITY)
 
                         if other_identity is None:
                             other_identity = await read_device_identity(
                                 self.hass, other_host, other_port
                             )
 
-                        if (
-                            endpoint_matches(
-                                host, port, other_host, other_port
-                            )
-                            or identity_matches(
-                                observed, other_identity
-                            )
-                        ):
+                        if endpoint_matches(
+                            host, port, other_host, other_port
+                        ) or identity_matches(observed, other_identity):
                             errors["base"] = "identity_conflict"
                             break
 
@@ -211,9 +194,7 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_PORT: port,
                     }
 
-                    has_update_listeners = bool(
-                        entry.update_listeners
-                    )
+                    has_update_listeners = bool(entry.update_listeners)
 
                     if expected is None:
                         async_migrate_identity(
@@ -235,13 +216,9 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     # trigger a reload. Unloaded entries and unchanged
                     # reconfigurations need an explicit reload.
                     if not has_update_listeners or not changed:
-                        self.hass.config_entries.async_schedule_reload(
-                            entry.entry_id
-                        )
+                        self.hass.config_entries.async_schedule_reload(entry.entry_id)
 
-                    return self.async_abort(
-                        reason="reconfigure_successful"
-                    )
+                    return self.async_abort(reason="reconfigure_successful")
 
             except IdentityMigrationError:
                 errors["base"] = "identity_conflict"
@@ -255,12 +232,8 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cannot_connect"
 
         fields = {
-            vol.Required(
-                CONF_HOST, default=current_host
-            ): str,
-            vol.Required(
-                CONF_PORT, default=current_port
-            ): vol.All(
+            vol.Required(CONF_HOST, default=current_host): str,
+            vol.Required(CONF_PORT, default=current_port): vol.All(
                 vol.Coerce(int),
                 vol.Range(min=1, max=65535),
             ),
@@ -279,8 +252,8 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry):
         return Pironman5OptionsFlow()
 
-class Pironman5OptionsFlow(config_entries.OptionsFlow):
 
+class Pironman5OptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         errors = {}
         if user_input is not None:
@@ -304,17 +277,13 @@ class Pironman5OptionsFlow(config_entries.OptionsFlow):
 
                 expected = data.get(CONF_DEVICE_IDENTITY)
 
-                changed = not endpoint_matches(
-                    old_host, old_port, new_host, new_port
-                )
+                changed = not endpoint_matches(old_host, old_port, new_host, new_port)
 
                 if changed:
                     errors["base"] = "use_reconfigure"
 
                 elif expected is not None:
-                    observed = await read_device_identity(
-                        self.hass, new_host, new_port
-                    )
+                    observed = await read_device_identity(self.hass, new_host, new_port)
 
                     if expected is None:
                         expected = await read_device_identity(
@@ -326,13 +295,22 @@ class Pironman5OptionsFlow(config_entries.OptionsFlow):
 
                 if not errors and user_input.get(CONF_IR_ENABLED):
                     ident = str(user_input.get(CONF_IR_DEVICE_ID, "")).strip()
-                    if not ident or len(ident) > 64 or any(ch.isspace() for ch in ident):
+                    if (
+                        not ident
+                        or len(ident) > 64
+                        or any(ch.isspace() for ch in ident)
+                    ):
                         errors["base"] = "invalid_ir_device_id"
                     else:
                         user_input[CONF_IR_DEVICE_ID] = ident
                 if not errors:
                     return self.async_create_entry(title="", data=user_input)
-            except (PironmanError, aiohttp.ClientError, TimeoutError, ValueError) as err:
+            except (
+                PironmanError,
+                aiohttp.ClientError,
+                TimeoutError,
+                ValueError,
+            ) as err:
                 _LOGGER.debug("Pironman options connection error: %s", err)
                 errors["base"] = "cannot_connect"
             except Exception:
@@ -342,13 +320,34 @@ class Pironman5OptionsFlow(config_entries.OptionsFlow):
         data = self.config_entry.data
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema({
-                vol.Required(CONF_HOST, default=opts.get(CONF_HOST, data.get(CONF_HOST, DEFAULT_HOST))): str,
-                vol.Required(CONF_PORT, default=opts.get(CONF_PORT, data.get(CONF_PORT, DEFAULT_PORT))): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
-                vol.Required(CONF_SCAN_INTERVAL, default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)): vol.All(vol.Coerce(int), vol.Range(min=5, max=60)),
-                vol.Required(CONF_MODEL, default=opts.get(CONF_MODEL, data.get(CONF_MODEL, AUTO))): vol.In([AUTO, *MODEL_NAMES]),
-                vol.Required(CONF_IR_ENABLED, default=opts.get(CONF_IR_ENABLED, False)): bool,
-                vol.Required(CONF_IR_DEVICE_ID, default=opts.get(CONF_IR_DEVICE_ID, data.get(CONF_HOST, "raspberrypi"))): str,
-            }),
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_HOST,
+                        default=opts.get(CONF_HOST, data.get(CONF_HOST, DEFAULT_HOST)),
+                    ): str,
+                    vol.Required(
+                        CONF_PORT,
+                        default=opts.get(CONF_PORT, data.get(CONF_PORT, DEFAULT_PORT)),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
+                    vol.Required(
+                        CONF_SCAN_INTERVAL,
+                        default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=5, max=60)),
+                    vol.Required(
+                        CONF_MODEL,
+                        default=opts.get(CONF_MODEL, data.get(CONF_MODEL, AUTO)),
+                    ): vol.In([AUTO, *MODEL_NAMES]),
+                    vol.Required(
+                        CONF_IR_ENABLED, default=opts.get(CONF_IR_ENABLED, False)
+                    ): bool,
+                    vol.Required(
+                        CONF_IR_DEVICE_ID,
+                        default=opts.get(
+                            CONF_IR_DEVICE_ID, data.get(CONF_HOST, "raspberrypi")
+                        ),
+                    ): str,
+                }
+            ),
             errors=errors,
         )

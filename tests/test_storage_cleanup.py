@@ -1,9 +1,10 @@
 """Isolated tests for persistent storage cleanup tracking."""
 
 import ast
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import re
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -14,7 +15,7 @@ SOURCE = (
 
 
 class FakeStore:
-    data = {}
+    data: ClassVar[dict] = {}
 
     def __init__(self, hass, version, key):
         self.key = key
@@ -28,7 +29,8 @@ class FakeStore:
 
 source_tree = ast.parse(SOURCE.read_text())
 selected = [
-    node for node in source_tree.body
+    node
+    for node in source_tree.body
     if (
         isinstance(node, (ast.ClassDef, ast.FunctionDef))
         and node.name in {"StorageCleanupTracker", "is_usb_candidate"}
@@ -37,19 +39,21 @@ selected = [
 namespace = {
     "Store": FakeStore,
     "datetime": datetime,
+    "UTC": UTC,
     "timedelta": timedelta,
     "timezone": timezone,
     "STORAGE_VERSION": 1,
     "CLEANUP_AFTER": timedelta(hours=24),
     "USB_DEVICE_PATTERN": re.compile(r"sd[a-z]+", re.ASCII),
 }
-exec(
+# Execute trusted local project source in an isolated test scope.
+exec(  # noqa: S102
     compile(ast.Module(body=selected, type_ignores=[]), str(SOURCE), "exec"),
     namespace,
 )
 Tracker = namespace["StorageCleanupTracker"]
 
-START = datetime(2026, 10, 28, 12, 0, tzinfo=timezone.utc)
+START = datetime(2026, 10, 28, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
@@ -85,8 +89,8 @@ async def test_due_after_24_hours():
     await tracker.async_observe({"sda"}, set(), now=START, absent_devices={"sda"})
 
     due = await tracker.async_observe(
-        {"sda"}, set(), now=START + timedelta(hours=24)
-    , absent_devices={"sda"})
+        {"sda"}, set(), now=START + timedelta(hours=24), absent_devices={"sda"}
+    )
     assert due == {"sda"}
 
 
@@ -95,9 +99,7 @@ async def test_reconnect_cancels_cleanup():
     tracker = Tracker(None, "test")
     await tracker.async_observe({"sda"}, set(), now=START)
 
-    due = await tracker.async_observe(
-        {"sda"}, {"sda"}, now=START + timedelta(hours=25)
-    )
+    due = await tracker.async_observe({"sda"}, {"sda"}, now=START + timedelta(hours=25))
     assert due == set()
     assert "sda" not in tracker._missing
 
@@ -111,8 +113,8 @@ async def test_restart_preserves_timestamp():
     await restarted.async_load()
 
     due = await restarted.async_observe(
-        {"sda"}, set(), now=START + timedelta(hours=25)
-    , absent_devices={"sda"})
+        {"sda"}, set(), now=START + timedelta(hours=25), absent_devices={"sda"}
+    )
     assert due == {"sda"}
 
 
@@ -135,9 +137,7 @@ async def test_invalid_snapshot_does_not_start_or_complete_cleanup():
 async def test_nvme_is_never_tracked():
     tracker = Tracker(None, "test")
 
-    due = await tracker.async_observe(
-        {"nvme0n1"}, set(), now=START
-    )
+    due = await tracker.async_observe({"nvme0n1"}, set(), now=START)
     assert due == set()
     assert tracker._missing == {}
 

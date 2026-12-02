@@ -21,10 +21,7 @@ EXTENDED_PERCENT_METRICS = (
     *(
         f"psi_{resource}_{scope}_{average}"
         for resource in ("cpu", "memory", "io")
-        for scope in (
-            ("some",) if resource == "cpu"
-            else ("some", "full")
-        )
+        for scope in (("some",) if resource == "cpu" else ("some", "full"))
         for average in ("avg10", "avg60", "avg300")
     ),
 )
@@ -64,8 +61,7 @@ STATIC_METRICS = (
 def is_supported_metric(key):
     """Return whether a metric is supported."""
     return isinstance(key, str) and (
-        key in STATIC_METRICS
-        or CORE_PATTERN.fullmatch(key) is not None
+        key in STATIC_METRICS or CORE_PATTERN.fullmatch(key) is not None
     )
 
 

@@ -1,0 +1,96 @@
+name: Python Quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-analysis:
+    name: Python static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install quality tools
+        run: python -m pip install ruff
+
+      - name: Ruff lint baseline
+        run: |
+          set -o pipefail
+          python -m ruff check \
+            custom_components tests ir_bridge \
+            --output-format=concise \
+            | tee ruff-report.txt
+
+      - name: Ruff formatting baseline
+        if: always()
+        run: |
+          set -o pipefail
+          python -m ruff format --check \
+            custom_components tests ir_bridge \
+            | tee formatting-report.txt
+
+      - name: Upload static analysis evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: python-static-analysis
+          path: |
+            ruff-report.txt
+            formatting-report.txt
+          if-no-files-found: warn
+
+  coverage:
+    name: Statement and branch coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install \
+            python-pironman==0.4.0 \
+            pytest pytest-asyncio pytest-cov
+
+      - name: Measure coverage baseline
+        run: |
+          python -m pytest tests ir_bridge/tests \
+            --cov=custom_components/pironman5 \
+            --cov=ir_bridge \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --cov-report=json:coverage.json \
+            --junitxml=pytest-results.xml \
+            -q
+
+      - name: Upload coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: python-coverage
+          path: |
+            coverage.xml
+            coverage.json
+            pytest-results.xml
+          if-no-files-found: warn

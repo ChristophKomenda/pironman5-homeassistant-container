@@ -5,7 +5,6 @@ from homeassistant.components.light import (
 
 from .entity import PironmanEntity
 
-
 RGB_STYLES = [
     "solid",
     "breathing",
@@ -25,17 +24,12 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
 
     if coordinator.supports("ws2812"):
-        async_add_entities([
-            PironmanRGBLight(coordinator, entry.entry_id)
-        ])
+        async_add_entities([PironmanRGBLight(coordinator, entry.entry_id)])
 
 
 class PironmanRGBLight(PironmanEntity, LightEntity):
     _attr_name = "RGB"
     _attr_has_entity_name = True
-    _attr_supported_color_modes = {
-        ColorMode.RGB
-    }
     _attr_color_mode = ColorMode.RGB
 
     def __init__(
@@ -43,6 +37,7 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
         coordinator,
         entry_id,
     ):
+        self._attr_supported_color_modes = {ColorMode.RGB}
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_rgb"
@@ -63,9 +58,7 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
             100,
         )
 
-        return round(
-            brightness * 255 / 100
-        )
+        return round(brightness * 255 / 100)
 
     @property
     def rgb_color(self):
@@ -91,9 +84,7 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
 
     @property
     def effect(self):
-        return self.coordinator.data.get(
-            "rgb_style"
-        )
+        return self.coordinator.data.get("rgb_style")
 
     async def async_turn_on(self, **kwargs):
         await self.coordinator.post(
@@ -102,9 +93,7 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
         )
 
         if "brightness" in kwargs:
-            brightness = round(
-                kwargs["brightness"] * 100 / 255
-            )
+            brightness = round(kwargs["brightness"] * 100 / 255)
 
             await self.coordinator.post(
                 "set-rgb-brightness",
@@ -121,12 +110,11 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
                 {"color": color},
             )
 
-        if "effect" in kwargs:
-            if kwargs["effect"] in RGB_STYLES:
-                await self.coordinator.post(
-                    "set-rgb-style",
-                    {"style": kwargs["effect"]},
-                )
+        if "effect" in kwargs and kwargs["effect"] in RGB_STYLES:
+            await self.coordinator.post(
+                "set-rgb-style",
+                {"style": kwargs["effect"]},
+            )
 
     async def async_turn_off(self, **kwargs):
         await self.coordinator.post(
