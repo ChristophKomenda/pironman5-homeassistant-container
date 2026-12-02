@@ -4,10 +4,7 @@
     "MD013": false,
     "MD033": {
       "allowed_elements": [
-        "p", "img", "em", "a", "br",
-        "details", "summary", "div",
-        "picture", "source", "strong",
-        "sub", "sup", "span"
+        "p", "img", "em", "details", "summary"
       ]
     }
   }

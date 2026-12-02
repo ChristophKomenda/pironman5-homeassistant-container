@@ -20,6 +20,7 @@ Pironman REST API — no cloud account or MQTT broker required.
 [![License: MIT](https://img.shields.io/github/license/ChristophKomenda/pironman5-homeassistant-container)](LICENSE)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://github.com/hacs/default/pull/12242)
 
+<!-- markdownlint-disable-next-line MD036 -->
 **Home Assistant OS + Container · Local REST API · No MQTT or cloud · Native entities · Optional IR / HAIR (Pironman 5 Max)**
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
