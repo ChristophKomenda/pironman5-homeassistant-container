@@ -1,20 +1,18 @@
 # Pironman 5 Family — Home Assistant Integration for Raspberry Pi 5
 
-**Stay informed. Stay in control. Stay local.**
+**Stay aware. Stay prepared. Stay ahead.**
 
-Bring your SunFounder Pironman hardware into Home Assistant
-and use the dashboards, alerts and automations you already know.
+Bring your SunFounder Pironman hardware into Home Assistant and use the dashboards, alerts and automations you already know.
 
-- **Stay informed:** monitor temperatures, CPU, memory, storage and network activity.
-- **Stay in control:** manage supported fans, RGB lighting and OLED displays.
-- **Stay local:** no cloud account or MQTT broker required for standard operation.
+- **Stay aware:** monitor temperatures, CPU, memory, storage and network activity.
+- **Stay prepared:** identify potential issues early with dashboards and alerts.
+- **Stay ahead:** respond proactively with automations for supported fans, RGB lighting and OLED displays.
 
-Works with **Home Assistant OS (HAOS)** and
-**Home Assistant Container (Docker)** through the local Pironman REST API.
+**Local by design.** No cloud account or MQTT broker required for standard operation.
 
-Whether you monitor one Raspberry Pi or several devices,
-you can manage them from a single Home Assistant instance.
+Works with Home Assistant OS (HAOS) and Home Assistant Container (Docker) through the local Pironman REST API.
 
+Whether you monitor one Raspberry Pi or several devices, you can manage them from a single Home Assistant instance.
 [![Latest release](https://img.shields.io/github/v/release/ChristophKomenda/pironman5-homeassistant-container?label=release)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 [![Validate](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml/badge.svg)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/github/license/ChristophKomenda/pironman5-homeassistant-container)](LICENSE)
