@@ -31,13 +31,17 @@ Open the integration in HACS using the button above.
 · [Update an existing installation](#updating)
 · [Get help](#troubleshooting)
 
-**Release v1.10.0:**
-Two physical Pironman 5 Max devices tested,
-26 successful read-only API conformance checks,
-and 138 existing entities preserved in isolated validation.
+**Release v1.12.1 — Coverage & Reliability:**
 
-[See the validation evidence](#tested-on-real-hardware)
-· [Release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.10.0)
+99.01% combined production-code coverage,
+99.08% Home Assistant integration coverage,
+and permanent automated coverage quality gates.
+
+Build confidence in future updates through
+reproducible regression testing and transparent quality evidence.
+
+[View the verified coverage baseline](docs/coverage-baseline.md)
+· [Release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.12.1)
 
 > [!NOTE]
 > Pironman 5 is listed in the [HACS default catalog](https://github.com/hacs/default/pull/12242).
