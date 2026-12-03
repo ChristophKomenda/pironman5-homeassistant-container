@@ -1,5 +1,17 @@
 """Metadata for proposed optional system diagnostics."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from homeassistant.components.sensor import (
+        SensorDeviceClass,
+        SensorEntity,
+        SensorStateClass,
+    )
+    from homeassistant.const import UnitOfInformation
+
 from .system_metrics import (
     EXTENDED_DATA_SIZE_METRICS,
     EXTENDED_PERCENT_METRICS,
@@ -24,7 +36,7 @@ NAMES = {
 }
 
 
-def metric_name(metric):
+def metric_name(metric: str) -> str:
     """Return a readable name for an extended diagnostic."""
     if metric.startswith("psi_"):
         _, resource, scope, average = metric.split("_")
@@ -41,12 +53,12 @@ def metric_name(metric):
 
 
 def configure_extended_sensor(
-    entity,
-    metric,
-    device_class,
-    state_class,
-    information_unit,
-):
+    entity: SensorEntity,
+    metric: str,
+    device_class: type[SensorDeviceClass],
+    state_class: type[SensorStateClass],
+    information_unit: type[UnitOfInformation],
+) -> None:
     """Apply sensor metadata without changing native API values."""
     entity._attr_name = metric_name(metric)
 

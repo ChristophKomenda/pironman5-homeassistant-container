@@ -7,6 +7,8 @@ The optional host bridge sends pironman5_ir_raw_received events to HA's REST API
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
+from typing import TypeGuard
 
 from homeassistant.components.infrared import (
     InfraredReceivedSignal,
@@ -47,7 +49,7 @@ class PironmanIRReceiver(InfraredReceiverEntity):
         self._device_id = device_id
         self._attr_unique_id = f"{entry.entry_id}_ir_receiver"
         self._attr_device_info = coordinator.device_info
-        self._unsub = None
+        self._unsub: Callable[[], None] | None = None
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -78,7 +80,7 @@ class PironmanIRReceiver(InfraredReceiverEntity):
         await super().async_will_remove_from_hass()
 
 
-def valid_timings(values: object) -> bool:
+def valid_timings(values: object) -> TypeGuard[list[int]]:
     """Validate complete alternating signed pulse/space LIRC frames."""
     if not isinstance(values, list) or not 8 <= len(values) <= 512:
         return False

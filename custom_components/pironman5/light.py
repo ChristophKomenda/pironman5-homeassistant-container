@@ -1,8 +1,13 @@
+from typing import Any
+
 from homeassistant.components.light import (
     ColorMode,
     LightEntity,
 )
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .coordinator import PironmanConfigEntry, PironmanCoordinator
 from .entity import PironmanEntity
 
 RGB_STYLES = [
@@ -17,10 +22,10 @@ RGB_STYLES = [
 
 
 async def async_setup_entry(
-    hass,
-    entry,
-    async_add_entities,
-):
+    hass: HomeAssistant,
+    entry: PironmanConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
     coordinator = entry.runtime_data
 
     if coordinator.supports("ws2812"):
@@ -34,16 +39,16 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
 
     def __init__(
         self,
-        coordinator,
-        entry_id,
-    ):
+        coordinator: PironmanCoordinator,
+        entry_id: str,
+    ) -> None:
         self._attr_supported_color_modes = {ColorMode.RGB}
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_rgb"
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool:
         return bool(
             self.coordinator.data.get(
                 "rgb_enable",
@@ -52,16 +57,18 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
         )
 
     @property
-    def brightness(self):
-        brightness = self.coordinator.data.get(
+    def brightness(self) -> int:
+        brightness: object = self.coordinator.data.get(
             "rgb_brightness",
             100,
         )
 
+        if not isinstance(brightness, (int, float)):
+            brightness = 100
         return round(brightness * 255 / 100)
 
     @property
-    def rgb_color(self):
+    def rgb_color(self) -> tuple[int, int, int]:
         color = self.coordinator.data.get(
             "rgb_color",
             "#ffffff",
@@ -79,14 +86,15 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
         )
 
     @property
-    def effect_list(self):
+    def effect_list(self) -> list[str]:
         return RGB_STYLES
 
     @property
-    def effect(self):
-        return self.coordinator.data.get("rgb_style")
+    def effect(self) -> str | None:
+        value = self.coordinator.data.get("rgb_style")
+        return value if isinstance(value, str) else None
 
-    async def async_turn_on(self, **kwargs):
+    async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.post(
             "set-rgb-enable",
             {"enable": True},
@@ -116,7 +124,7 @@ class PironmanRGBLight(PironmanEntity, LightEntity):
                 {"style": kwargs["effect"]},
             )
 
-    async def async_turn_off(self, **kwargs):
+    async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.post(
             "set-rgb-enable",
             {"enable": False},

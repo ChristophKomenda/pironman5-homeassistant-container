@@ -1,7 +1,9 @@
 """Safely remove explicitly approved stale storage sensors."""
 
 import logging
+from collections.abc import Callable, Iterable
 
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
 from .sensor import storage_key_for_unique_suffix
@@ -10,7 +12,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def eligible_storage_entities(
-    entries,
+    entries: Iterable[er.RegistryEntry],
     entry_id: str,
     due_devices: set[str],
     present_devices: set[str],
@@ -25,7 +27,7 @@ def eligible_storage_entities(
     candidates = set(due_devices) & set(allowed_devices) - set(present_devices)
 
     prefix = f"{entry_id}_"
-    result = {}
+    result: dict[str, list[str]] = {}
 
     for entity in entries:
         if entity.domain != "sensor":
@@ -43,7 +45,7 @@ def eligible_storage_entities(
         suffix = entity.unique_id[len(prefix) :]
         device = storage_key_for_unique_suffix(suffix)
 
-        if device not in candidates:
+        if device is None or device not in candidates:
             continue
 
         # Never remove native PCIe NVMe sensor entities.
@@ -56,14 +58,14 @@ def eligible_storage_entities(
 
 
 async def async_cleanup_storage_registry(
-    hass,
+    hass: HomeAssistant,
     entry_id: str,
     due_devices: set[str],
     present_devices: set[str],
     allowed_devices: set[str],
     *,
     enabled: bool = False,
-    is_device_present=None,
+    is_device_present: Callable[[str], bool] | None = None,
 ) -> set[str]:
     """Remove approved registry entries; return successful devices."""
     if not enabled or not due_devices:

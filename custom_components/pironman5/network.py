@@ -5,7 +5,7 @@ import re
 _INTERFACE = re.compile(r"^[A-Za-z0-9_.:-]{1,32}$")
 
 
-def extract_ip_addresses(payload):
+def extract_ip_addresses(payload: object) -> dict[str, str]:
     """Return interface -> IP string without MAC addresses or other metadata."""
     if not isinstance(payload, dict):
         return {}
@@ -16,7 +16,7 @@ def extract_ip_addresses(payload):
             for key, value in payload.items()
             if isinstance(key, str) and key.startswith("ip_")
         }
-    result = {}
+    result: dict[str, str] = {}
     for interface, address in ips.items():
         if not isinstance(interface, str) or not _INTERFACE.fullmatch(interface):
             continue

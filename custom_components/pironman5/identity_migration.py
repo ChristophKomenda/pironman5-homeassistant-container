@@ -1,5 +1,9 @@
 """Explicit migration of legacy Pironman device identities."""
 
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pironman import normalize_mac
@@ -12,7 +16,14 @@ class IdentityMigrationError(Exception):
     """An identity migration cannot be performed safely."""
 
 
-def async_migrate_identity(hass, entry, identity, *, data_updates=None, options=None):
+def async_migrate_identity(
+    hass: HomeAssistant,
+    entry: ConfigEntry[Any],
+    identity: object,
+    *,
+    data_updates: dict[str, Any] | None = None,
+    options: dict[str, Any] | None = None,
+) -> None:
     """Bind a confirmed identity without replacing existing entities."""
 
     identity = normalize_mac(identity)
@@ -40,7 +51,7 @@ def async_migrate_identity(hass, entry, identity, *, data_updates=None, options=
         ):
             raise IdentityMigrationError("Identity already configured")
 
-    updates = {
+    updates: dict[str, Any] = {
         "unique_id": identity,
         "data": {
             **entry.data,
