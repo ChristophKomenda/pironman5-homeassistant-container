@@ -79,7 +79,7 @@ def markdown_report(results):
         f"Coverage quality gate: **{'PASS' if passed else 'FAIL'}**",
         "",
         "| Scope | Metric | Measured | Minimum | Result |",
-        "|---|---|---:|---:|---|",
+        "| --- | --- | ---: | ---: | --- |",
     ]
 
     for row in results:

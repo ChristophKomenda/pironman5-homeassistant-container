@@ -44,8 +44,7 @@ and 138 existing entities preserved in isolated validation.
 > Search for **Pironman 5** in HACS.
 > No custom repository URL is needed.
 
-
-## Engineering quality
+## Verified coverage and quality gates
 
 Confidence through reproducible testing.
 
@@ -60,7 +59,6 @@ Confidence through reproducible testing.
 
 Coverage evidence complements physical hardware validation
 and does not imply official Home Assistant Core certification.
-
 
 ## Before you install
 

@@ -3,7 +3,7 @@
 Coverage quality gate: **PASS**
 
 | Scope | Metric | Measured | Minimum | Result |
-|---|---|---:|---:|---|
+| --- | --- | ---: | ---: | --- |
 | Entire project | Statement | 99.43% | 99.4% | PASS |
 | Entire project | Branch | 97.75% | 97.7% | PASS |
 | Entire project | Combined | 99.01% | 99.0% | PASS |
