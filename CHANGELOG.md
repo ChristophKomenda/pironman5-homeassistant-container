@@ -1,5 +1,61 @@
 # Changelog
 
+## [1.12.1] - 2026-12-03
+
+### Engineering quality
+
+- Combine unit and native Home Assistant coverage measurements.
+- Expand regression testing across all entity platforms.
+- Strengthen configuration flow and coordinator validation.
+- Verify dynamic sensor discovery and identity migration rollback.
+- Expand infrared transport and receiver lifecycle tests.
+- Validate storage persistence and registry cleanup safeguards.
+
+### Permanent quality gates
+
+- Enforce separate statement, branch and combined coverage thresholds.
+- Protect integration and IR host bridge coverage independently.
+- Reject missing or invalid coverage evidence.
+- Generate machine-readable and human-readable quality reports.
+- Publish a verified coverage baseline and dynamic CI status badge.
+
+### Verified coverage baseline
+
+| Scope | Statements | Branches | Combined |
+| --- | ---: | ---: | ---: |
+| Entire measured project | 99.43% | 97.75% | 99.01% |
+| Home Assistant integration | 99.42% | 98.04% | 99.08% |
+| IR host bridge | 99.49% | 95.95% | 98.52% |
+
+- 19 production modules achieve 100% measured coverage.
+- Eight native Home Assistant validation groups.
+- Nine permanent coverage thresholds.
+- Coverage quality gate regression tests.
+
+### Compatibility
+
+- Home Assistant compatibility floor remains 2026.11.1.
+- Python SDK remains at version 0.5.0.
+- No new runtime dependencies.
+- No new hardware models or control capabilities.
+- No intentional changes to existing runtime behavior.
+- No configuration migration introduced by this release.
+
+Coverage evidence is project-managed and does not constitute
+official Home Assistant Core quality-scale certification.
+
+Production upgrade validation remains pending.
+
+### Pull requests
+
+- #47 — Unified coverage measurement.
+- #48 — Native entity platform tests.
+- #49 — Configuration flow and coordinator tests.
+- #50 — Sensor and identity migration tests.
+- #51 — IR bridge transport and lifecycle tests.
+- #52 — Final native coverage hardening.
+- #53 — Permanent coverage quality gates.
+
 ## [1.12.0] - 2026-12-03
 
 ### Engineering quality
