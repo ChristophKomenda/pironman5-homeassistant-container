@@ -13,6 +13,7 @@ Bring your SunFounder Pironman hardware into Home Assistant and use the dashboar
 Works with Home Assistant OS (HAOS) and Home Assistant Container (Docker) through the local Pironman REST API.
 
 Whether you monitor one Raspberry Pi or several devices, you can manage them from a single Home Assistant instance.
+
 [![Latest release](https://img.shields.io/github/v/release/ChristophKomenda/pironman5-homeassistant-container?label=release)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 [![Validate](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml/badge.svg)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/github/license/ChristophKomenda/pironman5-homeassistant-container)](LICENSE)
