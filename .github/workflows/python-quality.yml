@@ -55,9 +55,9 @@ jobs:
           if-no-files-found: warn
 
   coverage:
-    name: Statement and branch coverage
+    name: Unified unit and native coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v6
@@ -72,19 +72,171 @@ jobs:
             python-pironman==0.5.0 \
             pytest pytest-asyncio pytest-cov
 
-      - name: Measure coverage baseline
+      - name: Measure unit coverage
+        env:
+          COVERAGE_FILE: .coverage.unit
         run: |
           python -m pytest tests ir_bridge/tests \
-            --cov=custom_components/pironman5 \
-            --cov=ir_bridge \
+            --cov \
+            --cov-config=.coveragerc \
             --cov-branch \
             --cov-report=term-missing \
-            --cov-report=xml:coverage.xml \
-            --cov-report=json:coverage.json \
+            --cov-report=json:coverage-unit.json \
             --junitxml=pytest-results.xml \
             -q
 
-      - name: Upload coverage evidence
+      - name: Prepare native Home Assistant runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1
+
+          COVERAGE_VERSION="$(python -c           'from importlib.metadata import version; print(version("coverage"))')"
+
+          mkdir -p "$RUNNER_TEMP/pironman-coverage-deps"
+          mkdir -p "$RUNNER_TEMP/pironman-native-coverage"
+
+          docker pull "$IMAGE"
+
+          docker run --rm \
+            --entrypoint python \
+            -v "$RUNNER_TEMP/pironman-coverage-deps:/dependencies" \
+            "$IMAGE" \
+            -m pip install --no-deps --target /dependencies \
+            "python-pironman==0.5.0" \
+            "coverage==$COVERAGE_VERSION"
+
+      - name: Measure native Home Assistant coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1
+          OUTPUT="$RUNNER_TEMP/pironman-native-coverage"
+
+          for TEST in registry measurements runtime config_flow
+          do
+            echo "=== NATIVE COVERAGE: $TEST ==="
+
+            docker run --rm \
+              --network none \
+              --entrypoint python \
+              --workdir /workspace \
+              -e PYTHONPATH="/dependencies:/workspace" \
+              -e PYTHONDONTWRITEBYTECODE=1 \
+              -e COVERAGE_FILE="/coverage/.coverage.native" \
+              -v "$GITHUB_WORKSPACE:/workspace:ro" \
+              -v "$RUNNER_TEMP/pironman-coverage-deps:/dependencies:ro" \
+              -v "$OUTPUT:/coverage" \
+              "$IMAGE" \
+              -m coverage run \
+              --rcfile=/workspace/.coveragerc \
+              --parallel-mode \
+              "native_tests/test_${TEST}.py" \
+              2>&1 | tee "native-${TEST}.log"
+
+            case "$TEST" in
+              registry) MARKER="REGISTRY" ;;
+              measurements) MARKER="MEASUREMENT" ;;
+              runtime) MARKER="RUNTIME" ;;
+              config_flow) MARKER="CONFIG FLOW" ;;
+            esac
+
+            grep -q "ALL NATIVE $MARKER CHECKS PASSED" \
+              "native-${TEST}.log"
+          done
+
+          test -f .coverage.unit
+          compgen -G "$OUTPUT/.coverage.native.*" > /dev/null
+
+          cp "$OUTPUT"/.coverage.native.* .
+
+      - name: Combine coverage evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m coverage combine --keep
+          python -m coverage report -m
+          python -m coverage xml -o coverage.xml
+          python -m coverage json -o coverage.json
+          python -m coverage html -d coverage-html
+
+          python -m coverage json \
+            --include="custom_components/pironman5/*" \
+            -o coverage-integration.json
+
+          python -m coverage json \
+            --include="ir_bridge/*" \
+            -o coverage-ir-bridge.json
+
+      - name: Publish coverage summary
+        run: |
+          python - <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+
+          reports = {
+              "Unit tests": "coverage-unit.json",
+              "Combined coverage": "coverage.json",
+              "HA integration": "coverage-integration.json",
+              "IR bridge": "coverage-ir-bridge.json",
+          }
+
+          rows = [
+              "## Unified coverage evidence",
+              "",
+              "| Scope | Statements | Branches | Combined |",
+              "|---|---:|---:|---:|",
+          ]
+
+          for scope, filename in reports.items():
+              totals = json.loads(
+                  Path(filename).read_text()
+              )["totals"]
+
+              statements = totals["num_statements"]
+              branches = totals.get("num_branches", 0)
+
+              line_pct = (
+                  100 * totals["covered_lines"] / statements
+                  if statements else 100
+              )
+
+              branch_pct = (
+                  100 * totals.get("covered_branches", 0) / branches
+                  if branches else None
+              )
+
+              branch_display = (
+                  f"{branch_pct:.2f}%"
+                  if branch_pct is not None else "N/A"
+              )
+
+              combined = totals["percent_covered"]
+
+              rows.append(
+                  f"| {scope} | {line_pct:.2f}% | "
+                  f"{branch_display} | {combined:.2f}% |"
+              )
+
+          rows += [
+              "",
+              "Native tests run in an isolated Home Assistant runtime.",
+              "Test files are excluded from production-code coverage.",
+              "Coverage does not constitute official Core certification.",
+          ]
+
+          summary = "\n".join(rows) + "\n"
+          print(summary)
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as file:
+              file.write(summary)
+          PYTHON
+
+      - name: Upload unified coverage evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:
@@ -92,7 +244,12 @@ jobs:
           path: |
             coverage.xml
             coverage.json
+            coverage-unit.json
+            coverage-integration.json
+            coverage-ir-bridge.json
+            coverage-html/
             pytest-results.xml
+            native-*.log
           if-no-files-found: warn
 
   strict-typing:
