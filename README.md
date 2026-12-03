@@ -492,6 +492,26 @@ before removing or recreating a device.
 
 ## Troubleshooting
 
+### Guided API setup
+
+If the local Pironman REST API is not reachable during setup,
+the integration provides actionable connection guidance.
+
+1. Install or enable the Pironman software on the monitored Pi.
+2. Select your model in the [official SunFounder guide](https://docs.sunfounder.com/projects/pironman5/en/latest/index.html).
+   For Home Assistant OS, use the
+   [official SunFounder app repository](https://github.com/sunfounder/home-assistant-addon).
+3. Confirm that the API is reachable on the configured port
+   (normally `34001`).
+4. Return to the configuration dialog and retry.
+   Your host, port and model selection remain available.
+
+A connection failure does not necessarily mean that the API
+is missing. Check the network and service before reinstalling.
+
+The integration never installs remote software automatically.
+Keep the REST API on a trusted local network.
+
 ### Integration cannot connect
 
 From the Home Assistant host (or an environment with equivalent network access), test:
