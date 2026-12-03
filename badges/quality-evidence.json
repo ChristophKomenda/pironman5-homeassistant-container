@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "commit": "37ee640398b6507468b8891ab2ea48b81c61177d",
+  "workflow_run": "47189745202",
+  "baseline": {
+    "pull_request": 52,
+    "workflow_run": 47185741252,
+    "commit": "e3cbe278ea867bb5b073cb3a27d6efb96d903616"
+  },
+  "results": [
+    {
+      "scope": "combined",
+      "metric": "statement",
+      "measured": 99.431459,
+      "minimum": 99.4,
+      "passed": true
+    },
+    {
+      "scope": "combined",
+      "metric": "branch",
+      "measured": 97.752809,
+      "minimum": 97.7,
+      "passed": true
+    },
+    {
+      "scope": "combined",
+      "metric": "combined",
+      "measured": 99.00803,
+      "minimum": 99.0,
+      "passed": true
+    },
+    {
+      "scope": "integration",
+      "metric": "statement",
+      "measured": 99.423216,
+      "minimum": 99.4,
+      "passed": true
+    },
+    {
+      "scope": "integration",
+      "metric": "branch",
+      "measured": 98.043478,
+      "minimum": 98.0,
+      "passed": true
+    },
+    {
+      "scope": "integration",
+      "metric": "combined",
+      "measured": 99.079589,
+      "minimum": 99.0,
+      "passed": true
+    },
+    {
+      "scope": "ir_bridge",
+      "metric": "statement",
+      "measured": 99.489796,
+      "minimum": 99.4,
+      "passed": true
+    },
+    {
+      "scope": "ir_bridge",
+      "metric": "branch",
+      "measured": 95.945946,
+      "minimum": 95.9,
+      "passed": true
+    },
+    {
+      "scope": "ir_bridge",
+      "metric": "combined",
+      "measured": 98.518519,
+      "minimum": 98.5,
+      "passed": true
+    }
+  ]
+}
