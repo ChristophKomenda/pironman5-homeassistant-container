@@ -5,3 +5,13 @@ __pycache__/
 .idea/
 .vscode/
 *.bak-*
+
+# Local coverage evidence
+.coverage
+.coverage.*
+coverage*.json
+coverage.xml
+coverage-html/
+htmlcov/
+pytest-results.xml
+native-*.log
