@@ -459,15 +459,15 @@ def test_listener_disconnect():
             "select",
             return_value=([42], [], []),
         ),
+        pytest.raises(OSError, match="disconnected"),
     ):
-        with pytest.raises(OSError, match="disconnected"):
-            bridge.listen(
-                "/dev/test-lirc",
-                "test-device",
-                bridge.Frames(),
-                None,
-                False,
-            )
+        bridge.listen(
+            "/dev/test-lirc",
+            "test-device",
+            bridge.Frames(),
+            None,
+            False,
+        )
 
     close.assert_called_once_with(42)
 
