@@ -115,7 +115,7 @@ jobs:
           IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1
           OUTPUT="$RUNNER_TEMP/pironman-native-coverage"
 
-          for TEST in registry measurements runtime config_flow entity_platforms flow_coordinator
+          for TEST in registry measurements runtime config_flow entity_platforms flow_coordinator sensor_identity
           do
             echo "=== NATIVE COVERAGE: $TEST ==="
 
@@ -143,6 +143,7 @@ jobs:
               config_flow) MARKER="CONFIG FLOW" ;;
               entity_platforms) MARKER="ENTITY PLATFORM" ;;
               flow_coordinator) MARKER="FLOW COORDINATOR" ;;
+              sensor_identity) MARKER="SENSOR IDENTITY" ;;
             esac
 
             grep -q "ALL NATIVE $MARKER CHECKS PASSED" \
