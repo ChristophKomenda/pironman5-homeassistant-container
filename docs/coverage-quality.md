@@ -39,3 +39,26 @@ not a continuously updated percentage.
 Coverage measures executed statements and branches.
 It does not replace physical hardware tests, code review,
 security analysis or Home Assistant Core review.
+
+## Automatic quality badges
+
+The README uses Shields endpoint badges generated from the
+verified coverage quality report.
+
+The publication job runs only after successful static analysis,
+strict typing and combined coverage validation on main.
+
+Badge data is stored in the dedicated `coverage-badges` branch.
+It includes the original machine-readable quality report
+with its source commit and workflow run.
+
+Pull request workflows cannot publish badges.
+
+Failed quality checks do not replace the last successful badge
+measurement. Consult the live Python Quality workflow status
+to identify failures or pending validation.
+
+The generated badges show the latest successfully published main
+measurement, which may differ from the latest tagged release.
+
+Shields and GitHub image caching can delay visible badge updates.
