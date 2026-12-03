@@ -114,6 +114,24 @@ jobs:
           grep -q "ALL NATIVE CONFIG FLOW CHECKS PASSED" \
             "$RUNNER_TEMP/native-config-flow.log"
 
+      - name: Run isolated native entity platform checks
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker run --rm \
+            --network none \
+            --entrypoint python \
+            -e PYTHONPATH="/dependencies:/workspace" \
+            -v "$GITHUB_WORKSPACE:/workspace:ro" \
+            -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
+            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            -u /workspace/native_tests/test_entity_platforms.py \
+            2>&1 | tee "$RUNNER_TEMP/native-entity-platforms.log"
+
+          grep -q "ALL NATIVE ENTITY PLATFORM CHECKS PASSED" \
+            "$RUNNER_TEMP/native-entity-platforms.log"
+
       - name: Upload native validation evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -124,4 +142,5 @@ jobs:
             ${{ runner.temp }}/native-measurements.log
             ${{ runner.temp }}/native-runtime.log
             ${{ runner.temp }}/native-config-flow.log
+            ${{ runner.temp }}/native-entity-platforms.log
           if-no-files-found: warn
