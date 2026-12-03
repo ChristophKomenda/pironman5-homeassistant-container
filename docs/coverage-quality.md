@@ -1,0 +1,41 @@
+# Coverage quality policy
+
+Production-code coverage is measured through combined unit
+and native Home Assistant tests.
+
+## Quality gates
+
+Statement, branch and combined coverage are enforced for:
+
+- The entire measured project.
+- The Home Assistant integration.
+- The experimental IR host bridge.
+
+Thresholds are defined in `.coverage-policy.json` and derived
+from a successful, reproducible CI baseline.
+
+Any proposed threshold reduction requires explicit review.
+Missing, malformed or empty coverage reports fail validation.
+
+## Evidence
+
+The Python Quality workflow publishes:
+
+- Combined coverage JSON and XML.
+- Separate integration and IR bridge JSON.
+- HTML coverage reports.
+- Native validation logs.
+- JUnit regression test results.
+- Engineering quality reports in Markdown and JSON.
+
+The README status badge tracks the Python Quality workflow
+on the main branch.
+
+The baseline report records a verified historical measurement,
+not a continuously updated percentage.
+
+## Scope
+
+Coverage measures executed statements and branches.
+It does not replace physical hardware tests, code review,
+security analysis or Home Assistant Core review.

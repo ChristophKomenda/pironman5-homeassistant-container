@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "baseline": {
+    "pull_request": 52,
+    "workflow_run": 47185741252,
+    "commit": "e3cbe278ea867bb5b073cb3a27d6efb96d903616"
+  },
+  "thresholds": {
+    "combined": {
+      "statement": 99.4,
+      "branch": 97.7,
+      "combined": 99.0
+    },
+    "integration": {
+      "statement": 99.4,
+      "branch": 98.0,
+      "combined": 99.0
+    },
+    "ir_bridge": {
+      "statement": 99.4,
+      "branch": 95.9,
+      "combined": 98.5
+    }
+  }
+}
