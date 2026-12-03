@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Pironman 5",
-        "description": "Connect Home Assistant to your Pironman. The Pironman software must already be running on your Raspberry Pi. Enter its local IP address or hostname and API port (usually 34001). Automatic model detection is recommended.",
+        "description": "Connect Home Assistant to your Pironman. The Pironman software must already be running on your Raspberry Pi. Enter its local IP address or hostname and API port (usually 34001). Automatic model detection is recommended.\n\n**API not set up yet?**\n\nInstall or enable the Pironman software on the Raspberry Pi you want to monitor.\n\n- [Official Linux setup guide](https://docs.sunfounder.com/projects/pironman5/en/latest/index.html)\n- [SunFounder app for Home Assistant OS](https://github.com/sunfounder/home-assistant-addon)\n\nReturn here after setup and retry the connection. Your previous entries are preserved.",
         "data": {
           "host": "Raspberry Pi hostname or IP address",
           "port": "Pironman API port",
@@ -21,13 +21,18 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not connect to your Pironman. Check its hostname or IP address, API port (usually 34001), and whether the Pironman software is running.",
+      "cannot_connect": "Could not connect to your Pironman. Check its IP address, hostname, port (usually 34001), and whether the local API is running. Follow the setup links above and try again.",
       "unknown": "Something unexpected happened. Try again. If the problem persists, check the Home Assistant logs.",
       "identity_mismatch": "The connected device does not match your configured Pironman. Check its address and Ethernet MAC. Do not remove the existing entry just to bypass this check.",
       "identity_unavailable": "The device identity could not be verified. Check the Pironman software and API connection, then try again.",
       "identity_confirmation_required": "Enter the original device's verified Ethernet MAC. You can check it on the Raspberry Pi using cat /sys/class/net/eth0/address.",
       "confirm_current_endpoint": "First confirm your original device at its existing address. Then use Reconfigure again to change the address.",
-      "identity_conflict": "This identity is already assigned, or its device association could not be verified. Check existing Pironman entries before trying again."
+      "identity_conflict": "This identity is already assigned, or its device association could not be verified. Check existing Pironman entries before trying again.",
+      "connection_timeout": "The API did not respond in time. Check network access, firewall settings and the Pironman service, then try again.",
+      "connection_refused": "The connection was refused. Check the API port and whether the Pironman software and REST API are running. Follow the installation guidance above if needed, then try again.",
+      "dns_error": "The hostname could not be resolved. Check its spelling or enter the Raspberry Pi's local IP address.",
+      "invalid_api_response": "The endpoint returned an unexpected API response. Check the port and Pironman software compatibility.",
+      "invalid_connection_details": "Check the connection details. Enter a hostname or IPv4 address without a URL scheme or path, and a valid port."
     },
     "abort": {
       "already_configured": "This Pironman is already connected to Home Assistant. Open its existing integration entry to manage its settings.",

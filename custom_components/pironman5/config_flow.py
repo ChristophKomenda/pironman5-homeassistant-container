@@ -1,13 +1,21 @@
 """Configuration and options flow for Pironman 5."""
 
+import errno
 import logging
+import socket
 
 import aiohttp
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pironman import PironmanClient, PironmanError
+from pironman import (
+    PironmanAPIError,
+    PironmanClient,
+    PironmanError,
+    PironmanResponseError,
+    PironmanTimeoutError,
+)
 
 from .const import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .identity import (
@@ -25,6 +33,30 @@ _LOGGER = logging.getLogger(__name__)
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_IR_ENABLED = "ir_enabled"
 CONF_IR_DEVICE_ID = "ir_device_id"
+
+
+def connection_error_key(err):
+    """Return actionable guidance without guessing API installation state."""
+    cause = err.__cause__ or err
+
+    if isinstance(err, (PironmanTimeoutError, TimeoutError)):
+        return "connection_timeout"
+
+    if isinstance(err, (PironmanResponseError, PironmanAPIError)):
+        return "invalid_api_response"
+
+    if isinstance(err, ValueError):
+        return "invalid_connection_details"
+
+    underlying = getattr(cause, "os_error", cause)
+
+    if isinstance(underlying, socket.gaierror):
+        return "dns_error"
+
+    if getattr(underlying, "errno", None) == errno.ECONNREFUSED:
+        return "connection_refused"
+
+    return "cannot_connect"
 
 
 async def validate_connection(hass, host, port):
@@ -114,18 +146,24 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ValueError,
             ) as err:
                 _LOGGER.debug("Pironman connection error: %s", err)
-                errors["base"] = "cannot_connect"
+                errors["base"] = connection_error_key(err)
+        previous = user_input or {}
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_HOST, default=DEFAULT_HOST): str,
-                    vol.Required(CONF_PORT, default=DEFAULT_PORT): vol.All(
-                        vol.Coerce(int), vol.Range(min=1, max=65535)
-                    ),
-                    vol.Required(CONF_MODEL, default=AUTO): vol.In(
-                        [AUTO, *MODEL_NAMES]
-                    ),
+                    vol.Required(
+                        CONF_HOST,
+                        default=previous.get(CONF_HOST, DEFAULT_HOST),
+                    ): str,
+                    vol.Required(
+                        CONF_PORT,
+                        default=previous.get(CONF_PORT, DEFAULT_PORT),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=1, max=65535)),
+                    vol.Required(
+                        CONF_MODEL,
+                        default=previous.get(CONF_MODEL, AUTO),
+                    ): vol.In([AUTO, *MODEL_NAMES]),
                 }
             ),
             errors=errors,
