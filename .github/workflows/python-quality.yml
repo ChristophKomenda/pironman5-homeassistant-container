@@ -296,3 +296,92 @@ jobs:
           name: python-strict-typing
           path: mypy-report.txt
           if-no-files-found: warn
+
+  publish-quality-badges:
+    name: Publish verified quality badges
+    needs:
+      - static-analysis
+      - coverage
+      - strict-typing
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: python-coverage
+          path: ${{ runner.temp }}/verified-coverage
+
+      - name: Generate badges from verified evidence
+        run: |
+          set -euo pipefail
+
+          python scripts/generate_quality_badges.py \
+            --report "$RUNNER_TEMP/verified-coverage/coverage-quality-report.json" \
+            --manifest custom_components/pironman5/manifest.json \
+            --output "$RUNNER_TEMP/quality-badges" \
+            --commit "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID"
+
+      - name: Publish badges to dedicated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          current_main() {
+            git ls-remote origin refs/heads/main | cut -f1
+          }
+
+          if [ "$(current_main)" != "$GITHUB_SHA" ]; then
+            echo "Newer main commit exists; skipping stale badge publication."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BADGE_BRANCH="coverage-badges"
+
+          existing="$(git ls-remote origin "refs/heads/$BADGE_BRANCH")"
+
+          if [ -n "$existing" ]; then
+            git fetch --depth=1 origin "refs/heads/$BADGE_BRANCH"
+            git switch -C "$BADGE_BRANCH" FETCH_HEAD
+          else
+            git switch --orphan "$BADGE_BRANCH"
+          fi
+
+          mkdir -p badges
+
+          cp "$RUNNER_TEMP"/quality-badges/*.json badges/
+
+          git add badges/
+
+          if git diff --cached --quiet; then
+            echo "Badge evidence unchanged."
+            exit 0
+          fi
+
+          git commit -m "chore: publish verified quality badges"
+
+          if [ "$(current_main)" != "$GITHUB_SHA" ]; then
+            echo "Newer main commit exists; skipping stale badge publication."
+            exit 0
+          fi
+
+          git push origin "HEAD:refs/heads/$BADGE_BRANCH"

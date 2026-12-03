@@ -17,6 +17,7 @@ Whether you monitor one Raspberry Pi or several devices, you can manage them fro
 [![Latest release](https://img.shields.io/github/v/release/ChristophKomenda/pironman5-homeassistant-container?label=release)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 [![Validate](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml/badge.svg)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml)
 [![Python Quality](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml/badge.svg?branch=main)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+[![Combined coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fcoverage.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
 [![License: MIT](https://img.shields.io/github/license/ChristophKomenda/pironman5-homeassistant-container)](LICENSE)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://github.com/hacs/default/pull/12242)
 
@@ -31,38 +32,18 @@ Open the integration in HACS using the button above.
 · [Update an existing installation](#updating)
 · [Get help](#troubleshooting)
 
-**Release v1.12.1 — Coverage & Reliability:**
+**Built for confidence in every update.**
 
-99.01% combined production-code coverage,
-99.08% Home Assistant integration coverage,
-and permanent automated coverage quality gates.
+Verified regression tests, native Home Assistant validation
+and automated coverage quality gates support maintainability.
 
-Build confidence in future updates through
-reproducible regression testing and transparent quality evidence.
-
-[View the verified coverage baseline](docs/coverage-baseline.md)
-· [Release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.12.1)
+[See the latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
+· [Explore engineering quality](#engineering-quality)
 
 > [!NOTE]
 > Pironman 5 is listed in the [HACS default catalog](https://github.com/hacs/default/pull/12242).
 > Search for **Pironman 5** in HACS.
 > No custom repository URL is needed.
-
-## Verified coverage and quality gates
-
-Confidence through reproducible testing.
-
-- Unit and native Home Assistant regression tests.
-- Automated statement and branch coverage gates.
-- Separate coverage measurement for the integration and IR host bridge.
-- Automated security, typing and compatibility validation.
-
-[View the verified coverage baseline](docs/coverage-baseline.md)
-· [Read the quality policy](docs/coverage-quality.md)
-· [Inspect live CI results](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
-
-Coverage evidence complements physical hardware validation
-and does not imply official Home Assistant Core certification.
 
 ## Before you install
 
@@ -82,7 +63,7 @@ Not sure whether your model is supported?
 [Check the hardware compatibility matrix](#hardware-compatibility-and-testing).
 
 Already using Pironman 5?
-[See what changed in v1.10.0](#latest-release--v1100)
+[See what changed](#latest-release)
 or [update safely](#updating).
 
 ## Integration Preview
@@ -213,7 +194,7 @@ For a model-by-model matrix, reproducible test checklist, and instructions for s
 
 **Designed for everyday use, validated with reproducible tests.**
 
-### Release v1.10.0 validation
+### Historical release v1.10.0 validation
 
 | Evidence | Result | Scope |
 | --- | ---: | --- |
@@ -242,16 +223,37 @@ This is not a guarantee for every installation.
 
 ### Engineering quality
 
+Confidence through reproducible testing.
+
+[![HA integration coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fha-coverage.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+[![IR host bridge coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fir-coverage.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+[![Branch coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fbranch-coverage.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+[![Strict typing](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Ftyping.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+[![Coverage quality gates](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fquality-gates.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+[![Python SDK version](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fsdk.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+
+Coverage badges show the latest successfully published
+Python Quality measurement from the main branch.
+
+- Unit and native Home Assistant coverage measured together.
+- Independent coverage thresholds for the integration and IR host bridge.
+- Statement and branch coverage protected by automated quality gates.
+- Missing or invalid coverage evidence fails validation.
+
+[Verified release baseline](docs/coverage-baseline.md)
+· [Coverage policy](docs/coverage-quality.md)
+· [Live CI evidence](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+
 | Quality area | Automated validation |
 | --- | --- |
-| Python quality | Ruff linting and formatting |
+| Python quality | Strict mypy, Ruff linting and formatting |
 | SDK reliability | Shared numeric measurement contract and boundary validation |
 | Home Assistant lifecycle | Native setup, unload, reload and first-refresh checks |
 | Registry compatibility | Identity, measurement and runtime validation |
 | Integration compatibility | HACS and Hassfest |
 | Security | CodeQL and dependency vulnerability auditing |
 | Documentation | Markdown and bundled brand asset validation |
-| Engineering evidence | Machine-readable CI reports |
+| Engineering evidence | Coverage gates and JSON, XML, HTML and Markdown reports |
 
 [View CI results](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions)
 · [Quality assurance](docs/quality-assurance.md)
@@ -263,7 +265,7 @@ This is not a guarantee for every installation.
 - A production upgrade to v1.10.0 has not been validated.
 - Physical hardware control operations were not revalidated for this release.
 - Additional Pironman hardware models still require real-device verification.
-- Coverage reports describe their measured scope, not total native runtime coverage or official Home Assistant Core certification.
+- Coverage reports describe measured production-code execution, not complete hardware validation or official Home Assistant Core certification.
 
 Historical production-upgrade evidence remains available
 for [v1.9.3](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.9.3).
@@ -281,7 +283,7 @@ An independent community member also validated the optional
 | **Installation** | HACS (recommended) or manual |
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
-| **Integration version** | `1.10.0` ([Latest release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)) |
+| **Integration version** | [Latest stable release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest) |
 | **Python SDK** | [python-pironman v0.5.0](https://pypi.org/project/python-pironman/0.5.0/) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
@@ -487,7 +489,7 @@ For either route, enable **Enable experimental native infrared receiver** in the
 ## Updating
 
 Before updating, create a Home Assistant configuration backup
-and review the [latest release notes](#latest-release--v1100).
+and review the [latest release notes](#latest-release).
 
 **HACS:** Open HACS, install the offered update, restart Home Assistant if prompted, and confirm that entities remain available.
 
@@ -664,41 +666,41 @@ credentials and sensitive logs before sharing diagnostics.
 
 Please search existing issues first and never publish passwords, access tokens, private information, or unredacted logs. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
-## Latest release — v1.10.0
+## Latest release
 
-### Shared SDK Contract & Lifecycle Reliability
-
-This release focuses on making existing Pironman installations
-more consistent and easier to maintain.
+Check the [latest stable release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
+for current improvements, compatibility information and upgrade notes.
 
 ### What improves for you?
 
-- A shared numeric telemetry validator rejects malformed readings.
-- Valid zero values and supported numeric types remain accepted.
-- Native Home Assistant setup, reload and recovery behavior
-  receives additional regression testing.
-- Existing entity identities and hardware controls are intentionally unchanged.
-
-The integration now uses
-[python-pironman 0.5.0](https://pypi.org/project/python-pironman/0.5.0/)
-for shared numeric measurement validation.
+- Reproducible regression testing supports safer maintenance.
+- Native Home Assistant tests cover important integration lifecycle behavior.
+- Automated quality gates detect coverage regressions.
+- Existing device identities and hardware capabilities remain
+  subject to the compatibility information in each release.
 
 ### Already using Pironman 5?
 
 1. Back up your Home Assistant configuration.
-2. Update Pironman 5 through HACS.
-3. Restart Home Assistant when prompted.
-4. Check your existing devices, live sensors and automations.
+2. Review the latest release notes.
+3. Update Pironman 5 through HACS.
+4. Restart Home Assistant when prompted.
+5. Check your existing devices, live sensors and automations.
 
-You do not need to remove and recreate your integration
-solely for this update.
+Do not remove and recreate your integration solely to install an update,
+unless the release notes explicitly require it.
 
-No new hardware models, sensors or control capabilities
-are claimed by this release.
-
-[Read the release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.10.0)
-· [Validation evidence](#tested-on-real-hardware)
+[Latest release notes](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
+· [Full changelog](CHANGELOG.md)
+· [Hardware validation](#tested-on-real-hardware)
 · [Update instructions](#updating)
+
+### Historical SDK and lifecycle milestone
+
+Version 1.10.0 introduced the shared numeric measurement contract
+from python-pironman 0.5.0 and expanded lifecycle regression testing.
+
+[Release v1.10.0](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.10.0)
 · [SDK release](https://github.com/ChristophKomenda/python-pironman/releases/tag/v0.5.0)
 
 ## What's new in v1.9.0 — Advanced System Health & Safe Device Identity
