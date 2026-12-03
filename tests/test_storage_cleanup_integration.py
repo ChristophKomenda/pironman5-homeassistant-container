@@ -1,5 +1,7 @@
 """Integration tests for the storage absence lifecycle."""
 
+import __future__
+
 import ast
 import re
 from datetime import UTC, datetime, timedelta, timezone
@@ -51,6 +53,7 @@ def load_tracker():
             ast.Module(body=classes, type_ignores=[]),
             str(path),
             "exec",
+            flags=__future__.annotations.compiler_flag,
         ),
         namespace,
     )

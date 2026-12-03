@@ -1,5 +1,7 @@
 """Regression tests for Pironman sensor display metadata without Home Assistant installed."""
 
+import __future__
+
 import ast
 from pathlib import Path
 from types import SimpleNamespace
@@ -62,7 +64,13 @@ def _load_sensor_definitions():
     }
     # Execute trusted local project source in an isolated test scope.
     exec(  # noqa: S102
-        compile(ast.Module(body=selection, type_ignores=[]), str(SENSOR), "exec"), scope
+        compile(
+            ast.Module(body=selection, type_ignores=[]),
+            str(SENSOR),
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+        ),
+        scope,
     )
     return scope
 

@@ -1,5 +1,7 @@
 """Regression tests for proposed extended firmware diagnostics."""
 
+import __future__
+
 import ast
 import importlib.util
 import sys
@@ -234,6 +236,7 @@ def load_entity(file, name):
             ast.Module(body=[node], type_ignores=[]),
             file,
             "exec",
+            flags=__future__.annotations.compiler_flag,
         ),
         scope,
     )
@@ -391,6 +394,7 @@ async def test_binary_dynamic_discovery_and_registry_restore():
             ast.Module(body=[setup], type_ignores=[]),
             "binary_sensor.py",
             "exec",
+            flags=__future__.annotations.compiler_flag,
         ),
         scope,
     )

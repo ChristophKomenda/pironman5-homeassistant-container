@@ -1,5 +1,7 @@
 """Behavior tests for guarded storage registry cleanup."""
 
+import __future__
+
 import ast
 import logging
 from pathlib import Path
@@ -43,6 +45,7 @@ def load_functions():
             ast.Module(body=selected, type_ignores=[]),
             str(SOURCE),
             "exec",
+            flags=__future__.annotations.compiler_flag,
         ),
         namespace,
     )

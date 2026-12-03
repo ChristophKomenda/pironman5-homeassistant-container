@@ -1,5 +1,7 @@
 """Tests for explicit storage absence tracking."""
 
+import __future__
+
 import ast
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
@@ -55,6 +57,7 @@ exec(  # noqa: S102
         ast.Module(body=selected, type_ignores=[]),
         str(SOURCE),
         "exec",
+        flags=__future__.annotations.compiler_flag,
     ),
     namespace,
 )
