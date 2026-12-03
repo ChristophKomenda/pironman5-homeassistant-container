@@ -1,5 +1,7 @@
 """Storage discovery regression tests; no Home Assistant installation required."""
 
+import __future__
+
 import ast
 import re
 from pathlib import Path
@@ -16,7 +18,15 @@ def extract(path, names, globals_):
         if isinstance(node, ast.FunctionDef) and node.name in names
     ]
     # Execute trusted local project source in an isolated test scope.
-    exec(compile(ast.Module(body=selected, type_ignores=[]), path, "exec"), globals_)  # noqa: S102
+    exec(  # noqa: S102
+        compile(
+            ast.Module(body=selected, type_ignores=[]),
+            path,
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+        ),
+        globals_,
+    )
     return globals_
 
 

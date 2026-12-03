@@ -3,6 +3,7 @@
 import re
 from datetime import UTC, datetime, timedelta
 
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 STORAGE_VERSION = 1
@@ -21,8 +22,8 @@ def is_usb_candidate(device: str) -> bool:
 class StorageCleanupTracker:
     """Track missing storage paths across Home Assistant restarts."""
 
-    def __init__(self, hass, entry_id: str):
-        self._store = Store(
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
+        self._store: Store[dict[str, dict[str, str]]] = Store(
             hass,
             STORAGE_VERSION,
             f"pironman5.storage_cleanup.{entry_id}",

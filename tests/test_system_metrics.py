@@ -1,5 +1,7 @@
 """Regression tests for optional CPU and memory diagnostics."""
 
+import __future__
+
 import ast
 import importlib.util
 from pathlib import Path
@@ -154,6 +156,7 @@ def load_sensor():
             ast.Module(body=[cls], type_ignores=[]),
             str(path),
             "exec",
+            flags=__future__.annotations.compiler_flag,
         ),
         scope,
     )

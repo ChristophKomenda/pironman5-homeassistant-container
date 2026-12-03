@@ -1,4 +1,6 @@
 # Test pure validation without installing HA, by parsing only its function.
+import __future__
+
 import ast
 import unittest
 from pathlib import Path
@@ -12,7 +14,15 @@ func = next(
 )
 namespace = {}
 # Execute trusted local project source in an isolated test scope.
-exec(compile(ast.Module(body=[func], type_ignores=[]), str(path), "exec"), namespace)  # noqa: S102
+exec(  # noqa: S102
+    compile(
+        ast.Module(body=[func], type_ignores=[]),
+        str(path),
+        "exec",
+        flags=__future__.annotations.compiler_flag,
+    ),
+    namespace,
+)
 valid = namespace["valid_timings"]
 
 

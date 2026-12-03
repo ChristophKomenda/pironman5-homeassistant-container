@@ -20,6 +20,6 @@ def test_tracking_handles_errors():
 
 def test_tracking_stops_on_unload():
     source = (COMPONENT / "sensor.py").read_text()
-    assert "def stop_storage_tracking():" in source
+    assert "def stop_storage_tracking()" in source
     assert "tracking_task.cancel()" in source
     assert "entry.async_on_unload(stop_storage_tracking)" in source

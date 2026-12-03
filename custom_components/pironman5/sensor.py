@@ -1,6 +1,8 @@
 """Pironman system sensors with dynamic storage discovery."""
 
 import re
+from asyncio import Task
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -9,15 +11,21 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import (
     PERCENTAGE,
+    EntityCategory,
     UnitOfDataRate,
     UnitOfFrequency,
     UnitOfInformation,
     UnitOfTemperature,
 )
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import PironmanCoordinator, available_storage_devices
+from .coordinator import (
+    PironmanConfigEntry,
+    PironmanCoordinator,
+    available_storage_devices,
+)
 from .entity import PironmanEntity
 from .extended_metrics import configure_extended_sensor
 from .measurement import numeric_measurement
@@ -81,7 +89,7 @@ _STORAGE_KEY = re.compile(r"^disk_/dev/(nvme\d+n\d+|sd[a-z]+|mmcblk\d+)_percent$
 _LEGACY = {"nvme0n1": "nvme_usage", "nvme1n1": "nvme1_usage"}
 
 
-def discover_storage(data):
+def discover_storage(data: object) -> dict[str, str]:
     """Return present block devices; null placeholders do not count."""
     if not isinstance(data, dict):
         return {}
@@ -91,7 +99,7 @@ def discover_storage(data):
     }
 
 
-def discover_nvme(data):
+def discover_nvme(data: object) -> dict[str, str]:
     """Backward-compatible discovery helper for existing tests."""
     return {
         dev: key
@@ -100,17 +108,17 @@ def discover_nvme(data):
     }
 
 
-def storage_unique_suffix(device):
+def storage_unique_suffix(device: str) -> str:
     """Preserve the original NVMe unique IDs from v1.2.0."""
     return _LEGACY.get(device, f"storage_{device}_usage")
 
 
-def nvme_unique_suffix(device):
+def nvme_unique_suffix(device: str) -> str:
     """Keep the prototype's additional-NVMe naming convention."""
     return _LEGACY.get(device, f"nvme_{device}_usage")
 
 
-def storage_key_for_unique_suffix(suffix):
+def storage_key_for_unique_suffix(suffix: str) -> str | None:
     """Recover a device path from a registered entity's unique ID suffix."""
     for device, legacy in _LEGACY.items():
         if suffix == legacy:
@@ -126,13 +134,17 @@ def storage_key_for_unique_suffix(suffix):
     return None
 
 
-async def async_setup_entry(hass, entry, async_add_entities):
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: PironmanConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
     """Register available sensors and discover newly reported NVMe drives."""
     coordinator: PironmanCoordinator = entry.runtime_data
     registry = er.async_get(hass)
-    known = set()
+    known: set[str] = set()
 
-    def registered(key):
+    def registered(key: str) -> bool:
         """Preserve existing registry entries even if hardware is absent."""
         return (
             registry.async_get_entity_id(
@@ -141,9 +153,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
             is not None
         )
 
-    def discover():
+    def discover() -> None:
         data = coordinator.data or {}
-        entities = []
+        entities: list[SensorEntity] = []
         for key, name, device_class, unit, data_key in SENSORS:
             if key in known:
                 continue
@@ -237,8 +249,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
             if not reg_entity.unique_id.startswith(prefix):
                 continue
             key = reg_entity.unique_id[len(prefix) :]
-            device = storage_key_for_unique_suffix(key)
-            if device is None or key in known:
+            registered_device = storage_key_for_unique_suffix(key)
+            if registered_device is None or key in known:
                 continue
             known.add(key)
             entities.append(
@@ -246,11 +258,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
                     coordinator,
                     entry.entry_id,
                     key,
-                    f"{device} Usage",
+                    f"{registered_device} Usage",
                     None,
                     PERCENTAGE,
-                    f"disk_/dev/{device}_percent",
-                    storage_device=device,
+                    f"disk_/dev/{registered_device}_percent",
+                    storage_device=registered_device,
                 )
             )
 
@@ -265,12 +277,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
     import logging
 
     logger = logging.getLogger(__name__)
-    tracking_task = None
+    tracking_task: Task[None] | None = None
     tracking_stopped = False
     tracking_pending = False
-    reported_due_devices = set()
+    reported_due_devices: set[str] = set()
 
-    async def track_storage():
+    async def track_storage() -> None:
         """Process pending storage updates without overlapping tracker writes."""
         nonlocal tracking_pending
 
@@ -301,7 +313,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             except Exception:
                 logger.exception("Pironman storage absence tracking failed")
 
-    def schedule_storage_tracking():
+    def schedule_storage_tracking() -> None:
         nonlocal tracking_task, tracking_pending
 
         if tracking_stopped or not coordinator.last_update_success:
@@ -314,7 +326,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
         tracking_task = hass.async_create_task(track_storage())
 
-    def stop_storage_tracking():
+    def stop_storage_tracking() -> None:
         nonlocal tracking_stopped, tracking_pending
         tracking_stopped = True
         tracking_pending = False
@@ -333,15 +345,15 @@ class PironmanSensor(PironmanEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator,
-        entry_id,
-        key,
-        name,
-        device_class,
-        unit,
-        data_key,
-        storage_device=None,
-    ):
+        coordinator: PironmanCoordinator,
+        entry_id: str,
+        key: str,
+        name: str,
+        device_class: SensorDeviceClass | None,
+        unit: str | None,
+        data_key: str,
+        storage_device: str | None = None,
+    ) -> None:
         super().__init__(coordinator)
         self._attr_name = name
         self._attr_unique_id = f"{entry_id}_{key}"
@@ -369,7 +381,7 @@ class PironmanSensor(PironmanEntity, SensorEntity):
         self._attr_has_entity_name = True
 
     @property
-    def available(self):
+    def available(self) -> bool:
         """Treat missing readings as unavailable without deleting entities."""
         if not super().available:
             return False
@@ -382,7 +394,7 @@ class PironmanSensor(PironmanEntity, SensorEntity):
         return self.native_value is not None
 
     @property
-    def native_value(self):
+    def native_value(self) -> int | float | None:
         return numeric_measurement((self.coordinator.data or {}).get(self._data_key))
 
 
@@ -393,18 +405,18 @@ class PironmanModelSensor(PironmanEntity, SensorEntity):
     _attr_icon = "mdi:raspberry-pi"
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator, entry_id):
+    def __init__(self, coordinator: PironmanCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry_id}_model"
 
     @property
-    def native_value(self):
+    def native_value(self) -> str:
         from .models import MODEL_NAMES
 
-        return MODEL_NAMES.get(self.coordinator.model_key, "Unknown")
+        return MODEL_NAMES.get(self.coordinator.model_key or "", "Unknown")
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict[str, Any]:
         return {
             "model_key": self.coordinator.model_key,
             "detection_source": self.coordinator.model_source,
@@ -422,20 +434,22 @@ class PironmanIPAddress(PironmanEntity, SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_icon = "mdi:ip-network"
 
-    def __init__(self, coordinator, entry_id, interface):
+    def __init__(
+        self, coordinator: PironmanCoordinator, entry_id: str, interface: str
+    ) -> None:
         super().__init__(coordinator)
         self.interface = interface
         self._attr_name = f"{interface} IP Address"
         self._attr_unique_id = f"{entry_id}_network_ip_{interface}"
 
     @property
-    def available(self):
+    def available(self) -> bool:
         return (
             super().available and self.interface in self.coordinator.network_addresses
         )
 
     @property
-    def native_value(self):
+    def native_value(self) -> str | None:
         return self.coordinator.network_addresses.get(self.interface)
 
 
@@ -447,18 +461,18 @@ class PironmanRGBLEDCount(PironmanEntity, SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_icon = "mdi:led-strip-variant"
 
-    def __init__(self, coordinator, entry_id):
+    def __init__(self, coordinator: PironmanCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry_id}_rgb_led_count"
 
     @property
-    def available(self):
+    def available(self) -> bool:
         return (
             super().available and self.coordinator.data.get("rgb_led_count") is not None
         )
 
     @property
-    def native_value(self):
+    def native_value(self) -> Any:
         return self.coordinator.data.get("rgb_led_count")
 
 
@@ -469,7 +483,9 @@ class PironmanSystemMetric(PironmanEntity, SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_state_class = SensorStateClass.MEASUREMENT
 
-    def __init__(self, coordinator, entry_id, metric):
+    def __init__(
+        self, coordinator: PironmanCoordinator, entry_id: str, metric: str
+    ) -> None:
         super().__init__(coordinator)
 
         self._metric = metric
@@ -520,7 +536,7 @@ class PironmanSystemMetric(PironmanEntity, SensorEntity):
             )
 
     @property
-    def available(self):
+    def available(self) -> bool:
         """Keep registered entities when readings become unavailable."""
         return (
             super().available
@@ -528,6 +544,6 @@ class PironmanSystemMetric(PironmanEntity, SensorEntity):
         )
 
     @property
-    def native_value(self):
+    def native_value(self) -> int | float | None:
         """Return the validated native API reading."""
         return metric_value(self.coordinator.data, self._metric)

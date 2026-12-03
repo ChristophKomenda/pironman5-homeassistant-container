@@ -35,7 +35,7 @@ def normalize_model(value: object) -> str | None:
     return names.get(key)
 
 
-def detect_model(info: Mapping | None) -> str | None:
+def detect_model(info: Mapping[str, object] | None) -> str | None:
     """Detect from explicit API metadata, returning None when ambiguous.
 
     A vendor-supplied generic `name=Pironman 5` is NOT sufficient evidence
@@ -53,7 +53,7 @@ def detect_model(info: Mapping | None) -> str | None:
 
 
 def resolve_model(
-    info: Mapping | None, selection: str = AUTO
+    info: Mapping[str, object] | None, selection: str = AUTO
 ) -> tuple[str | None, str]:
     """Return (model, detection source). A manual selection always wins."""
     if selection != AUTO:

@@ -46,12 +46,22 @@ def available_storage_devices(data: dict[str, Any] | None) -> frozenset[str]:
     return frozenset(found)
 
 
+type PironmanConfigEntry = ConfigEntry[PironmanCoordinator]
+
+
 class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator for the Pironman 5 API."""
 
+    config_entry: PironmanConfigEntry
+
     def __init__(
-        self, hass: HomeAssistant, config_entry: ConfigEntry, host: str, port: int
+        self,
+        hass: HomeAssistant,
+        config_entry: PironmanConfigEntry,
+        host: str,
+        port: int,
     ) -> None:
+        self.ir_platform_loaded: bool = False
         self.host = host
         self.port = port
         self.base_url = f"http://{host}:{port}{API_PATH}"
@@ -103,7 +113,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @property
     def device_info(self) -> DeviceInfo:
         info = self.device_info_data
-        name = MODEL_NAMES.get(self.model_key) or info.get("name", "Pironman 5")
+        name = MODEL_NAMES.get(self.model_key or "") or info.get("name", "Pironman 5")
         return DeviceInfo(
             identifiers={
                 (

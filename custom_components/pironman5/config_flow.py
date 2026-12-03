@@ -3,11 +3,12 @@
 import errno
 import logging
 import socket
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
-import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from pironman import (
     PironmanAPIError,
@@ -29,6 +30,12 @@ from .identity_migration import (
 )
 from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 
+if TYPE_CHECKING:
+    import probatio as vol
+else:
+    import voluptuous as vol
+
+
 _LOGGER = logging.getLogger(__name__)
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_IR_ENABLED = "ir_enabled"
@@ -42,7 +49,7 @@ API_SETUP_LINKS = {
 }
 
 
-def connection_error_key(err):
+def connection_error_key(err: Exception) -> str:
     """Return actionable guidance without guessing API installation state."""
     cause = err.__cause__ or err
 
@@ -66,7 +73,9 @@ def connection_error_key(err):
     return "cannot_connect"
 
 
-async def validate_connection(hass, host, port):
+async def validate_connection(
+    hass: HomeAssistant, host: str, port: int
+) -> dict[str, Any]:
     """Validate endpoint before saving settings."""
     host = host.strip()
     if not host or "/" in host or ":" in host or " " in host:
@@ -82,7 +91,7 @@ async def validate_connection(hass, host, port):
     return info
 
 
-async def read_device_identity(hass, host, port):
+async def read_device_identity(hass: HomeAssistant, host: str, port: int) -> str | None:
     """Retrieve optional API identity without guessing."""
     client = PironmanClient(
         host.strip(),
@@ -99,8 +108,10 @@ async def read_device_identity(hass, host, port):
 class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, user_input=None):
-        errors = {}
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
             try:
                 info = await validate_connection(
@@ -177,7 +188,9 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_reconfigure(self, user_input=None):
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
         """Reconfigure an endpoint or confirm a legacy identity."""
 
         entry = self._get_reconfigure_entry()
@@ -186,7 +199,7 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         current_port = entry.options.get(CONF_PORT, entry.data[CONF_PORT])
         expected = entry.data.get(CONF_DEVICE_IDENTITY)
 
-        errors = {}
+        errors: dict[str, str] = {}
 
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
@@ -295,13 +308,17 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
     @staticmethod
-    def async_get_options_flow(config_entry):
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry[Any],
+    ) -> config_entries.OptionsFlow:
         return Pironman5OptionsFlow()
 
 
 class Pironman5OptionsFlow(config_entries.OptionsFlow):
-    async def async_step_init(self, user_input=None):
-        errors = {}
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
             try:
                 await validate_connection(

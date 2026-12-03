@@ -1,12 +1,21 @@
 """Switch controls for Pironman 5."""
 
-from homeassistant.components.switch import SwitchEntity
+from typing import Any
 
+from homeassistant.components.switch import SwitchEntity
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .coordinator import PironmanConfigEntry, PironmanCoordinator
 from .entity import PironmanEntity
 from .oled import PironmanOLED
 
 
-async def async_setup_entry(hass, entry, async_add_entities):
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: PironmanConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
     coordinator = entry.runtime_data
     if coordinator.supports("oled"):
         async_add_entities(
@@ -22,7 +31,7 @@ class PironmanOLEDEnabledSwitch(PironmanEntity, SwitchEntity):
     _attr_name = "OLED"
     _attr_icon = "mdi:monitor"
 
-    def __init__(self, coordinator, entry_id) -> None:
+    def __init__(self, coordinator: PironmanCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)
         self.oled = PironmanOLED(coordinator)
         self._attr_unique_id = f"{entry_id}_oled_enabled"
@@ -31,10 +40,10 @@ class PironmanOLEDEnabledSwitch(PironmanEntity, SwitchEntity):
     def is_on(self) -> bool:
         return bool(self.coordinator.data.get("oled_enable", False))
 
-    async def async_turn_on(self, **kwargs) -> None:
+    async def async_turn_on(self, **kwargs: Any) -> None:
         await self.oled.set_enabled(True)
 
-    async def async_turn_off(self, **kwargs) -> None:
+    async def async_turn_off(self, **kwargs: Any) -> None:
         await self.oled.set_enabled(False)
 
 
@@ -50,7 +59,7 @@ class PironmanOLEDAlwaysOnSwitch(PironmanEntity, SwitchEntity):
     _attr_name = "OLED Always On"
     _attr_icon = "mdi:monitor-eye"
 
-    def __init__(self, coordinator, entry_id) -> None:
+    def __init__(self, coordinator: PironmanCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)
         self.oled = PironmanOLED(coordinator)
         self._attr_unique_id = f"{entry_id}_oled_always_on"
@@ -76,7 +85,7 @@ class PironmanOLEDAlwaysOnSwitch(PironmanEntity, SwitchEntity):
             self._previous_timeout = int(timeout)
         super()._handle_coordinator_update()
 
-    async def async_turn_on(self, **kwargs) -> None:
+    async def async_turn_on(self, **kwargs: Any) -> None:
         timeout = (self.coordinator.data or {}).get("oled_sleep_timeout")
         if (
             isinstance(timeout, (int, float))
@@ -86,5 +95,5 @@ class PironmanOLEDAlwaysOnSwitch(PironmanEntity, SwitchEntity):
             self._previous_timeout = int(timeout)
         await self.oled.set_sleep_timeout(0)
 
-    async def async_turn_off(self, **kwargs) -> None:
+    async def async_turn_off(self, **kwargs: Any) -> None:
         await self.oled.set_sleep_timeout(self._previous_timeout)

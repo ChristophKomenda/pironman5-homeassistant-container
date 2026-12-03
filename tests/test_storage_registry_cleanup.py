@@ -1,5 +1,7 @@
 """Safety tests for storage registry cleanup eligibility."""
 
+import __future__
+
 import ast
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +23,7 @@ def load_function(path, name, namespace):
             ast.Module(body=selected, type_ignores=[]),
             str(path),
             "exec",
+            flags=__future__.annotations.compiler_flag,
         ),
         namespace,
     )

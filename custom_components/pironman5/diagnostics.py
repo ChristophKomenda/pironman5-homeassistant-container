@@ -3,9 +3,12 @@
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .coordinator import PironmanConfigEntry
 
 
-async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry) -> dict:
+async def async_get_config_entry_diagnostics(
+    hass: HomeAssistant, entry: PironmanConfigEntry
+) -> dict[str, object]:
     """Export non-sensitive metadata only; no IP, MAC, host, config or logs."""
     coordinator = entry.runtime_data
     info = coordinator.device_info_data

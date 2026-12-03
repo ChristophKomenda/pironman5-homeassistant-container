@@ -1,5 +1,7 @@
 """Isolated tests for persistent storage cleanup tracking."""
 
+import __future__
+
 import ast
 import re
 from datetime import UTC, datetime, timedelta, timezone
@@ -48,7 +50,12 @@ namespace = {
 }
 # Execute trusted local project source in an isolated test scope.
 exec(  # noqa: S102
-    compile(ast.Module(body=selected, type_ignores=[]), str(SOURCE), "exec"),
+    compile(
+        ast.Module(body=selected, type_ignores=[]),
+        str(SOURCE),
+        "exec",
+        flags=__future__.annotations.compiler_flag,
+    ),
     namespace,
 )
 Tracker = namespace["StorageCleanupTracker"]

@@ -1,5 +1,7 @@
 """Exercise the migration implementation with registry test doubles."""
 
+import __future__
+
 import ast
 from pathlib import Path
 from types import SimpleNamespace
@@ -70,7 +72,12 @@ def environment():
 
     # Execute trusted local project source in an isolated test scope.
     exec(  # noqa: S102
-        compile(tree, "identity_migration.py", "exec"),
+        compile(
+            tree,
+            "identity_migration.py",
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+        ),
         namespace,
     )
 

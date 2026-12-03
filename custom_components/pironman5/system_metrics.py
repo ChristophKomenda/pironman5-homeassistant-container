@@ -2,6 +2,7 @@
 
 import math
 import re
+from typing import TypeGuard
 
 CORE_PATTERN = re.compile(r"cpu_(0|[1-9][0-9]*)_percent")
 
@@ -58,14 +59,14 @@ STATIC_METRICS = (
 )
 
 
-def is_supported_metric(key):
+def is_supported_metric(key: object) -> TypeGuard[str]:
     """Return whether a metric is supported."""
     return isinstance(key, str) and (
         key in STATIC_METRICS or CORE_PATTERN.fullmatch(key) is not None
     )
 
 
-def metric_value(data, key):
+def metric_value(data: object, key: object) -> int | float | None:
     """Return a valid numeric reading or None."""
     if not isinstance(data, dict) or not is_supported_metric(key):
         return None
@@ -113,19 +114,21 @@ def metric_value(data, key):
     return value
 
 
-def discover_system_metrics(data):
+def discover_system_metrics(data: object) -> dict[str, int | float]:
     """Discover metrics with valid readings."""
     if not isinstance(data, dict):
         return {}
 
-    return {
-        key: metric_value(data, key)
-        for key in data
-        if metric_value(data, key) is not None
-    }
+    result: dict[str, int | float] = {}
+    for key in data:
+        if isinstance(key, str):
+            value = metric_value(data, key)
+            if value is not None:
+                result[key] = value
+    return result
 
 
-def health_flag_value(data, key):
+def health_flag_value(data: object, key: object) -> bool | None:
     """Return a valid health flag without inventing a healthy state."""
     if not isinstance(data, dict) or key not in HEALTH_FLAGS:
         return None
@@ -141,10 +144,11 @@ def health_flag_value(data, key):
     return bool(value)
 
 
-def discover_health_flags(data):
+def discover_health_flags(data: object) -> dict[str, bool]:
     """Return explicitly reported firmware health flags."""
-    return {
-        key: health_flag_value(data, key)
-        for key in HEALTH_FLAGS
-        if health_flag_value(data, key) is not None
-    }
+    result: dict[str, bool] = {}
+    for key in HEALTH_FLAGS:
+        value = health_flag_value(data, key)
+        if value is not None:
+            result[key] = value
+    return result

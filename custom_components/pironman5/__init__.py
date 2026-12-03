@@ -1,10 +1,6 @@
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .coordinator import PironmanCoordinator
-
-type PironmanConfigEntry = ConfigEntry[PironmanCoordinator]
-
+from .coordinator import PironmanConfigEntry, PironmanCoordinator
 
 PLATFORMS = [
     "sensor",

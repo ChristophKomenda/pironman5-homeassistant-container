@@ -2,9 +2,12 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
 )
+from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .coordinator import PironmanConfigEntry, PironmanCoordinator
 from .entity import PironmanEntity
 from .system_metrics import (
     HEALTH_FLAGS,
@@ -14,20 +17,20 @@ from .system_metrics import (
 
 
 async def async_setup_entry(
-    hass,
-    entry,
-    async_add_entities,
-):
+    hass: HomeAssistant,
+    entry: PironmanConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
     coordinator = entry.runtime_data
 
     if coordinator.supports("gpio_fan_state"):
         async_add_entities([PironmanFanState(coordinator, entry.entry_id)])
 
     registry = er.async_get(hass)
-    known = set()
+    known: set[str] = set()
     prefix = f"{entry.entry_id}_health_"
 
-    def discover():
+    def discover() -> None:
         metrics = set(discover_health_flags(coordinator.data))
 
         for registered in er.async_entries_for_config_entry(registry, entry.entry_id):
@@ -68,15 +71,15 @@ class PironmanFanState(PironmanEntity, BinarySensorEntity):
 
     def __init__(
         self,
-        coordinator,
-        entry_id,
-    ):
+        coordinator: PironmanCoordinator,
+        entry_id: str,
+    ) -> None:
         super().__init__(coordinator)
 
         self._attr_unique_id = f"{entry_id}_fan_running"
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool | None:
         return bool(
             self.coordinator.data.get(
                 "gpio_fan_state",
@@ -92,7 +95,9 @@ class PironmanHardwareHealth(PironmanEntity, BinarySensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
-    def __init__(self, coordinator, entry_id, metric):
+    def __init__(
+        self, coordinator: PironmanCoordinator, entry_id: str, metric: str
+    ) -> None:
         super().__init__(coordinator)
 
         self._metric = metric
@@ -112,7 +117,7 @@ class PironmanHardwareHealth(PironmanEntity, BinarySensorEntity):
         self._attr_name = names[metric]
 
     @property
-    def available(self):
+    def available(self) -> bool:
         """Missing readings are unavailable, not healthy."""
         return (
             super().available
@@ -124,7 +129,7 @@ class PironmanHardwareHealth(PironmanEntity, BinarySensorEntity):
         )
 
     @property
-    def is_on(self):
+    def is_on(self) -> bool | None:
         """Return the reported firmware flag."""
         return health_flag_value(
             self.coordinator.data,

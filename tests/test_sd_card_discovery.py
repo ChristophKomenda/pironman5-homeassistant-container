@@ -1,5 +1,7 @@
 """Regression tests for Raspberry Pi SD-card storage discovery."""
 
+import __future__
+
 import ast
 import re
 from pathlib import Path
@@ -17,7 +19,12 @@ def load_function(filename, name, namespace):
     assert len(selected) == 1
     # Execute trusted local project source in an isolated test scope.
     exec(  # noqa: S102
-        compile(ast.Module(body=selected, type_ignores=[]), filename, "exec"),
+        compile(
+            ast.Module(body=selected, type_ignores=[]),
+            filename,
+            "exec",
+            flags=__future__.annotations.compiler_flag,
+        ),
         namespace,
     )
     return namespace[name]
