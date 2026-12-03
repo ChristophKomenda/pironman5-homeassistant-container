@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.11.0] - 2026-12-03
+
+### Added
+
+- Guided Pironman REST API setup during onboarding.
+- Official SunFounder installation resources for Linux and HAOS.
+- Actionable timeout, DNS, connection-refused and API response errors.
+- Preserve host, port and model after failed setup attempts.
+- English and German onboarding guidance.
+- Regression tests for connection errors and setup links.
+
+### Improved
+
+- Home Assistant-compatible description placeholders.
+- Exact HTTPS host and path validation for installation links.
+- Clear separation between device software and HA integration.
+
+### Compatibility
+
+- Python SDK remains at version 0.5.0.
+- Existing device identity behavior is unchanged by design.
+- No new runtime dependencies.
+- No automatic remote software installation.
+
 ## [1.10.0] - 2026-12-02
 
 ### Changed
