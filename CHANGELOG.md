@@ -1,5 +1,46 @@
 # Changelog
 
+## [1.12.0] - 2026-12-03
+
+### Engineering quality
+
+- Enable strict mypy validation across all 24 integration source files.
+- Resolve 188 initial static typing findings.
+- Introduce typed coordinators, configuration entries and entity platforms.
+- Improve type safety across monitoring and hardware control features.
+- Preserve asynchronous SDK communication and shared HTTP sessions.
+- Improve handling of unexpected hardware API values.
+
+### Automated validation
+
+- Add permanent strict typing checks to GitHub Actions.
+- Add native configuration flow schema validation.
+- Preserve deferred annotations in isolated AST-based tests.
+- Validate regression tests under Python 3.13 and 3.14.
+- Preserve existing registry, measurement and runtime validation.
+
+### Validation evidence
+
+- Strict mypy: zero errors across 24 source files.
+- 307 regression tests and 111 subtests passed.
+- All four native Home Assistant validation groups passed.
+- All 23 CI checks passed on implementation PR #45.
+- Standalone statement and branch coverage remains approximately 31%.
+
+### Compatibility
+
+- Home Assistant compatibility floor remains 2026.11.1.
+- Python SDK remains at version 0.5.0.
+- No new runtime dependencies.
+- Existing device identities and entity identifiers are preserved
+  by design and covered by native regression checks.
+- No new hardware models or control capabilities are claimed.
+
+These improvements follow Platinum-inspired technical principles.
+They do not represent official Home Assistant quality-scale certification.
+
+Production upgrade validation remains pending.
+
 ## [1.11.0] - 2026-12-03
 
 ### Added
