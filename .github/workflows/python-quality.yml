@@ -240,6 +240,9 @@ jobs:
               file.write(summary)
           PYTHON
 
+      - name: Enforce coverage quality gates
+        run: python scripts/check_coverage.py
+
       - name: Upload unified coverage evidence
         if: always()
         uses: actions/upload-artifact@v6
@@ -251,6 +254,8 @@ jobs:
             coverage-unit.json
             coverage-integration.json
             coverage-ir-bridge.json
+            coverage-quality-report.json
+            coverage-quality-report.md
             coverage-html/
             pytest-results.xml
             native-*.log

@@ -16,6 +16,7 @@ Whether you monitor one Raspberry Pi or several devices, you can manage them fro
 
 [![Latest release](https://img.shields.io/github/v/release/ChristophKomenda/pironman5-homeassistant-container?label=release)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest)
 [![Validate](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml/badge.svg)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/validate.yml)
+[![Python Quality](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml/badge.svg?branch=main)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
 [![License: MIT](https://img.shields.io/github/license/ChristophKomenda/pironman5-homeassistant-container)](LICENSE)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://github.com/hacs/default/pull/12242)
 
@@ -42,6 +43,22 @@ and 138 existing entities preserved in isolated validation.
 > Pironman 5 is listed in the [HACS default catalog](https://github.com/hacs/default/pull/12242).
 > Search for **Pironman 5** in HACS.
 > No custom repository URL is needed.
+
+## Verified coverage and quality gates
+
+Confidence through reproducible testing.
+
+- Unit and native Home Assistant regression tests.
+- Automated statement and branch coverage gates.
+- Separate coverage measurement for the integration and IR host bridge.
+- Automated security, typing and compatibility validation.
+
+[View the verified coverage baseline](docs/coverage-baseline.md)
+· [Read the quality policy](docs/coverage-quality.md)
+· [Inspect live CI results](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
+
+Coverage evidence complements physical hardware validation
+and does not imply official Home Assistant Core certification.
 
 ## Before you install
 
