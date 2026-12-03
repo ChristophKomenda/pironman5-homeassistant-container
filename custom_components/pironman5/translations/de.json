@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Pironman 5",
-        "description": "Verbinde Home Assistant mit deinem Pironman. Die Pironman-Software muss bereits auf deinem Raspberry Pi laufen. Gib dessen lokale IP-Adresse oder Hostnamen und den API-Port (normalerweise 34001) ein. Die automatische Modellerkennung wird empfohlen.\n\n**API noch nicht eingerichtet?**\n\nInstalliere oder aktiviere die Pironman-Software auf dem Raspberry Pi, den du überwachen möchtest.\n\n- [Offizielle Anleitung für Linux](https://docs.sunfounder.com/projects/pironman5/en/latest/index.html)\n- [SunFounder-App für Home Assistant OS](https://github.com/sunfounder/home-assistant-addon)\n\nKehre anschließend hierher zurück und versuche die Verbindung erneut. Deine Eingaben bleiben erhalten.",
+        "description": "Verbinde Home Assistant mit deinem Pironman. Die Pironman-Software muss bereits auf deinem Raspberry Pi laufen. Gib dessen lokale IP-Adresse oder Hostnamen und den API-Port (normalerweise 34001) ein. Die automatische Modellerkennung wird empfohlen.\n\n**API noch nicht eingerichtet?**\n\nInstalliere oder aktiviere die Pironman-Software auf dem Raspberry Pi, den du überwachen möchtest.\n\n- [Offizielle Anleitung für Linux]({linux_setup_url})\n- [SunFounder-App für Home Assistant OS]({haos_setup_url})\n\nKehre anschließend hierher zurück und versuche die Verbindung erneut. Deine Eingaben bleiben erhalten.",
         "data": {
           "host": "Hostname oder IP-Adresse des Raspberry Pi",
           "port": "Pironman-API-Port",

@@ -5,6 +5,7 @@ import errno
 import json
 import socket
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from pironman import (
@@ -77,8 +78,9 @@ def test_wrapped_dns_failure():
 def test_guidance_translations(filename):
     data = json.loads((ROOT / filename).read_text())
     description = data["config"]["step"]["user"]["description"]
-    assert "docs.sunfounder.com" in description
-    assert "sunfounder/home-assistant-addon" in description
+    assert "({linux_setup_url})" in description
+    assert "({haos_setup_url})" in description
+    assert "https://" not in description
     for key in (
         "connection_timeout",
         "connection_refused",
@@ -87,3 +89,45 @@ def test_guidance_translations(filename):
         "invalid_connection_details",
     ):
         assert data["config"]["error"][key]
+
+
+def test_setup_links():
+    """Verify exact HTTPS hosts and installation paths."""
+    tree = ast.parse((ROOT / "config_flow.py").read_text())
+
+    assignment = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "API_SETUP_LINKS"
+            for target in node.targets
+        )
+    )
+
+    links = ast.literal_eval(assignment.value)
+
+    expected = {
+        "linux_setup_url": (
+            "docs.sunfounder.com",
+            "/projects/pironman5/en/latest/index.html",
+        ),
+        "haos_setup_url": (
+            "github.com",
+            "/sunfounder/home-assistant-addon",
+        ),
+    }
+
+    assert set(links) == set(expected)
+
+    for key, (host, path) in expected.items():
+        parsed = urlsplit(links[key])
+
+        assert parsed.scheme == "https"
+        assert parsed.hostname == host
+        assert parsed.path == path
+        assert parsed.username is None
+        assert parsed.password is None
+        assert parsed.port is None
+        assert not parsed.query
+        assert not parsed.fragment

@@ -34,6 +34,13 @@ CONF_SCAN_INTERVAL = "scan_interval"
 CONF_IR_ENABLED = "ir_enabled"
 CONF_IR_DEVICE_ID = "ir_device_id"
 
+API_SETUP_LINKS = {
+    "linux_setup_url": (
+        "https://docs.sunfounder.com/projects/pironman5/en/latest/index.html"
+    ),
+    "haos_setup_url": ("https://github.com/sunfounder/home-assistant-addon"),
+}
+
 
 def connection_error_key(err):
     """Return actionable guidance without guessing API installation state."""
@@ -150,6 +157,7 @@ class Pironman5ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         previous = user_input or {}
         return self.async_show_form(
             step_id="user",
+            description_placeholders=API_SETUP_LINKS,
             data_schema=vol.Schema(
                 {
                     vol.Required(
