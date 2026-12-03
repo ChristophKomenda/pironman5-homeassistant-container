@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased]
+
+### Documentation
+
+- Document the standalone Python SDK and API
+  Conformance Toolkit v0.7.0.
+- Explain endpoint inventory and API contract validation.
+- Link release-specific standalone SDK quality evidence.
+- Distinguish standalone toolkit releases from the
+  integration's installed SDK dependency.
+- Preserve dynamic integration coverage and quality badges.
+
+### Compatibility
+
+- Integration version remains 1.12.1.
+- Runtime SDK dependency remains 0.5.0.
+- No integration runtime or hardware behavior changes.
+- No production deployment required for this documentation update.
+
 ## [1.12.1] - 2026-12-03
 
 ### Engineering quality
