@@ -259,6 +259,48 @@ Python Quality measurement from the main branch.
 · [Quality assurance](docs/quality-assurance.md)
 · [Python SDK](https://github.com/ChristophKomenda/python-pironman)
 
+### Independent API conformance toolkit
+
+**Validate the hardware API behind your integration.**
+
+The Pironman integration uses a separately maintained
+Python SDK for local REST API communication.
+
+Hardware vendors, developers and advanced users
+can independently validate their Pironman API using
+the optional Python Conformance Toolkit.
+
+[![Conformance Toolkit](https://img.shields.io/pypi/v/python-pironman?label=conformance%20toolkit&logo=pypi)](https://pypi.org/project/python-pironman/)
+
+| Toolkit v0.7.0 capability | Benefit |
+| --- | --- |
+| SDK endpoint inventory | Understand the implemented REST API scope |
+| API contract validation | Detect malformed metadata and numeric payloads |
+| Version comparisons | Identify regressions between software releases |
+| Strict read-only validation | Test hardware without changing settings |
+| Compatibility matrices | Document reproducible hardware evidence |
+
+The standalone v0.7.0 release achieved:
+
+- 100% SDK statement and branch coverage.
+- 100% combined inventory and contract coverage.
+- 31 additional automated tests passed.
+- 26/26 published-package physical conformance checks.
+
+These measurements belong to the standalone SDK and
+toolkit, not to the Home Assistant integration.
+
+**Current integration dependency:** python-pironman 0.5.0.
+The standalone v0.7.0 release does not change the
+dependency installed by this integration.
+
+Home Assistant users do not need to install
+the conformance toolkit for normal operation.
+
+[Explore the SDK](https://github.com/ChristophKomenda/python-pironman)
+· [Validate your hardware API](https://github.com/ChristophKomenda/python-pironman#validate-your-api)
+· [Inspect endpoint coverage](https://github.com/ChristophKomenda/python-pironman/blob/main/conformance/ENDPOINTS.md)
+
 ### Validation boundaries
 
 - v1.10.0 validation used isolated Home Assistant instances and read-only hardware access.
