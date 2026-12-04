@@ -13,7 +13,7 @@ for name, dimensions in {
 }.items():
     path = root / "brand" / name
 
-    with Image.open(path) as image:
+    with Image.open(path, formats=("PNG",)) as image:
         assert image.format == "PNG", path
         assert image.size == dimensions, path
         image.verify()
