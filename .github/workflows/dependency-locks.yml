@@ -1,0 +1,109 @@
+name: Dependency Lock Generation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "requirements/ci/**"
+      - ".github/workflows/dependency-locks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Generate ${{ matrix.group }} Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: runtime
+            python: "3.13"
+          - group: regression
+            python: "3.13"
+          - group: coverage
+            python: "3.13"
+          - group: quality
+            python: "3.13"
+          - group: provenance
+            python: "3.13"
+          - group: sbom
+            python: "3.13"
+          - group: typing
+            python: "3.14"
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Prepare isolated resolver
+        run: |
+          python -m venv "$RUNNER_TEMP/resolver"
+          "$RUNNER_TEMP/resolver/bin/python" -m pip install uv
+
+      - name: Generate hash-locked dependencies
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p generated-locks
+
+          LOCK="generated-locks/$GROUP-py$PYTHON_VERSION.txt"
+
+          "$RUNNER_TEMP/resolver/bin/uv" pip compile \
+            "requirements/ci/$GROUP.in" \
+            --python "$(command -v python)" \
+            --generate-hashes \
+            --only-binary :all: \
+            --output-file "$LOCK"
+
+          test -s "$LOCK"
+
+          grep -q -- '--hash=sha256:' "$LOCK"
+
+      - name: Independently validate locked installation
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          set -euo pipefail
+
+          python -m venv "$RUNNER_TEMP/locked-validation"
+
+          PY="$RUNNER_TEMP/locked-validation/bin/python"
+
+          "$PY" -m pip install \
+            --require-hashes \
+            --only-binary=:all: \
+            -r "generated-locks/$GROUP-py$PYTHON_VERSION.txt"
+
+          "$PY" -m pip check
+
+          "$PY" -m pip freeze \
+            > "generated-locks/$GROUP-installed.txt"
+
+          "$RUNNER_TEMP/resolver/bin/uv" --version \
+            > "generated-locks/$GROUP-resolver.txt"
+
+          (
+            cd generated-locks
+            sha256sum -- *.txt > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: dependency-lock-${{ matrix.group }}
+          path: generated-locks/
+          if-no-files-found: error

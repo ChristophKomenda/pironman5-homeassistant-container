@@ -25,6 +25,12 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Enforce immutable action references
+        run: python scripts/check-action-pins.py
+
+      - name: Run packaging security regression tests
+        run: python -m unittest discover -s security_tests -v
+
       - name: Build integration distribution twice
         run: |
           python scripts/build-secure-release.py dist

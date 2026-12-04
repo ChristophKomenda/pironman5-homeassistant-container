@@ -56,7 +56,10 @@ jobs:
             --no-deps \
             --only-binary=:all: \
             --dest sdk-evidence \
-            "python-pironman==$VERSION"
+            --require-hashes \
+            -r requirements/ci/sdk-wheel.txt
+
+          test "$VERSION" = "0.8.0"
 
           pypi-attestations verify pypi \
             --repository https://github.com/ChristophKomenda/python-pironman \

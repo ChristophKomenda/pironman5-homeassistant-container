@@ -17,9 +17,11 @@ manifest = json.loads(
 )
 
 files = subprocess.check_output(
-    ["git", "ls-files", str(ROOT)],
+    ["git", "ls-files", "-z", "--", str(ROOT)],
     text=True,
-).splitlines()
+).split(chr(0))
+
+files = [name for name in files if name]
 
 assert files
 
@@ -46,11 +48,70 @@ with zipfile.ZipFile(
         relative = path.relative_to(ROOT).as_posix()
         parts = PurePosixPath(relative).parts
 
+        # Known repository metadata is not runtime code.
+        if (
+            len(parts) == 1
+            and parts[0] in {
+                ".gitignore",
+                ".gitattributes",
+                ".editorconfig",
+            }
+            and path.is_file()
+            and not path.is_symlink()
+        ):
+            print(f"Excluded repository metadata: {relative}")
+            continue
+
+        # Repository automation is not integration runtime code.
+        if (
+            len(parts) == 3
+            and parts[:2] == (".github", "workflows")
+            and path.suffix.lower() in {".yml", ".yaml"}
+            and path.is_file()
+            and not path.is_symlink()
+        ):
+            print(f"Excluded nested CI metadata: {relative}")
+            continue
+
+
         assert not forbidden.intersection(parts), name
         assert ".." not in parts, name
         assert not path.is_symlink(), name
         assert path.is_file(), name
-        assert path.suffix not in {".pyc", ".pyo"}, name
+        assert not any(part.startswith(".") for part in parts), name
+        assert "\\\\" not in relative, name
+        assert not any(ord(char) < 32 for char in relative), name
+
+        allowed_suffixes = {
+            ".py", ".json", ".yaml", ".yml",
+            ".png", ".jpg", ".jpeg", ".svg", ".webp",
+            ".md", ".txt",
+        }
+
+        allowed_license_names = {
+            "LICENSE",
+            "COPYING",
+            "NOTICE",
+        }
+
+        assert (
+            path.suffix.lower() in allowed_suffixes
+            or (
+                len(parts) == 1
+                and path.name in allowed_license_names
+            )
+        ), name
+
+        assert path.name.lower() not in {
+            "credentials.json",
+            "secrets.json",
+            "secrets.yaml",
+            "secrets.yml",
+            "token.json",
+            "private_key.json",
+        }, name
+
+        assert path.stat().st_size <= 10 * 1024 * 1024, name
 
         info = zipfile.ZipInfo(
             relative,

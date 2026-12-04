@@ -50,3 +50,38 @@ The vendor REST API must remain on a trusted network.
 
 The integration does not automatically verify GitHub
 artifact attestations during normal HACS installation.
+
+## Dependency integrity and packaging gates
+
+The native registry CI verifies the exact published SDK
+wheel hash before installation.
+
+The Home Assistant validation image is pinned to a
+previously observed image digest.
+
+Dependency lock candidates are resolved independently
+for the Python environments used by CI. Each generated
+lock is validated in a fresh virtual environment with
+pip hash checking enabled before adoption.
+
+The secure integration build enforces immutable remote
+workflow action references and packaging regression tests.
+
+Archive safeguards reject hidden paths, symbolic links,
+unsupported file types, selected credential filenames
+and oversized files.
+
+These filename and content-type checks are defense in
+depth, not a general-purpose secret scanner.
+
+The resolver bootstrap, native coverage dependencies,
+remaining CI dependency installations and complete SBOM
+generation require additional validation before release.
+
+Recognized top-level license and notice files
+(LICENSE, COPYING and NOTICE) are explicitly
+permitted in the integration distribution.
+
+License content is preserved without modification.
+Unknown extensionless files and symbolic links
+remain prohibited.
