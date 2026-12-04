@@ -114,7 +114,7 @@ for index, bundle in enumerate(bundles, start=1):
     target = output / f"{subject}.{index}.sigstore.json"
 
     target.write_text(
-        json.dumps(bundle, indent=2) + "\\n"
+        json.dumps(bundle, indent=2) + "\n"
     )
 BUNDLE_PY
 
