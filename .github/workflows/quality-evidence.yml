@@ -64,8 +64,16 @@ jobs:
           print(json.dumps(evidence, indent=2))
           PY
 
+      - name: Verify dependency lockfile integrity
+        run: |
+          cd requirements/ci
+          sha256sum -c SHA256SUMS
+
       - name: Install security audit tool
-        run: python -m pip install pip-audit
+        run: |
+          python -m pip install --require-hashes \
+            --only-binary=:all: \
+            -r requirements/ci/locks/audit-py3.13.txt
 
       - name: Audit integration requirements
         run: |

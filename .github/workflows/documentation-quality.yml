@@ -20,9 +20,19 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Verify dependency lockfile integrity
+        run: |
+          cd requirements/ci
+          sha256sum -c SHA256SUMS
+
+      - name: Install locked Markdown tooling
+        run: |
+          npm ci --prefix requirements/ci/markdown \
+            --ignore-scripts --no-audit --no-fund
+
       - name: Markdown validation
         run: |
-          npx --yes markdownlint-cli2@0.24.2 \
+          requirements/ci/markdown/node_modules/.bin/markdownlint-cli2 \
             "README.md" \
             "CONTRIBUTING.md" \
             "docs/**/*.md"
@@ -38,8 +48,16 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Verify dependency lockfile integrity
+        run: |
+          cd requirements/ci
+          sha256sum -c SHA256SUMS
+
       - name: Install asset validator
-        run: python -m pip install Pillow
+        run: |
+          python -m pip install --require-hashes \
+            --only-binary=:all: \
+            -r requirements/ci/locks/assets-py3.13.txt
 
       - name: Validate brand assets and JSON
         run: python .github/scripts/validate-assets.py
