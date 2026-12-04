@@ -12,5 +12,5 @@
   "requirements": [
     "python-pironman==0.8.0"
   ],
-  "version": "1.13.1"
+  "version": "1.13.2"
 }
