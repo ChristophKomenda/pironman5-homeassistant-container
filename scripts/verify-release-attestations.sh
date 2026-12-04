@@ -68,6 +68,92 @@ if not isinstance(data, list) or not data:
 print("PASS: Cryptographic attestation verified.")
 PY
 
+  # Export the original GitHub-issued attestation bundles.
+  # Each JSONL entry is a complete Sigstore bundle.
+  BUNDLE_DIR="$(mktemp -d "$OUT/bundle-download.XXXXXX")"
+  SUBJECT="$(realpath "$DIST/$FILE")"
+
+  (
+    cd "$BUNDLE_DIR"
+
+    gh attestation download "$SUBJECT" \
+      --repo "$REPO" \
+      --predicate-type https://slsa.dev/provenance/v1
+  )
+
+  python - "$BUNDLE_DIR" "$OUT" "$FILE" <<'BUNDLE_PY'
+import json
+import sys
+from pathlib import Path
+
+directory = Path(sys.argv[1])
+output = Path(sys.argv[2])
+subject = sys.argv[3]
+
+files = list(directory.glob("*.jsonl"))
+
+if len(files) != 1:
+    raise SystemExit("Expected one attestation download")
+
+bundles = [
+    json.loads(line)
+    for line in files[0].read_text().splitlines()
+    if line.strip()
+]
+
+if not bundles:
+    raise SystemExit("Empty attestation bundle")
+
+for index, bundle in enumerate(bundles, start=1):
+    if not isinstance(bundle, dict):
+        raise SystemExit("Invalid bundle")
+
+    if "mediaType" not in bundle:
+        raise SystemExit("Missing Sigstore media type")
+
+    target = output / f"{subject}.{index}.sigstore.json"
+
+    target.write_text(
+        json.dumps(bundle, indent=2) + "\\n"
+    )
+BUNDLE_PY
+
+  VERIFIED_BUNDLES=0
+
+  for BUNDLE in "$OUT/$FILE".*.sigstore.json
+  do
+
+    if gh attestation verify "$DIST/$FILE" \
+      --bundle "$BUNDLE" \
+      --repo "$REPO" \
+      --signer-workflow "$WORKFLOW" \
+      --source-ref refs/heads/main \
+      --source-digest "$COMMIT" \
+      --signer-digest "$COMMIT" \
+      --deny-self-hosted-runners \
+      --predicate-type https://slsa.dev/provenance/v1 \
+      --format json > "$BUNDLE.verification.json.tmp"
+    then
+
+      mv "$BUNDLE.verification.json.tmp" \
+        "$BUNDLE.verification.json"
+
+      VERIFIED_BUNDLES=$((VERIFIED_BUNDLES + 1))
+
+    else
+
+      rm -f "$BUNDLE" "$BUNDLE.verification.json.tmp"
+
+    fi
+
+  done
+
+  test "$VERIFIED_BUNDLES" -gt 0
+
+  rm -rf "$BUNDLE_DIR"
+
+  echo "PASS: Portable Sigstore bundle independently verified."
+
 done
 
 python scripts/verify-release-evidence.py \
