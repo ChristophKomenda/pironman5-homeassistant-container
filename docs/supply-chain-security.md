@@ -85,3 +85,21 @@ permitted in the integration distribution.
 License content is preserved without modification.
 Unknown extensionless files and symbolic links
 remain prohibited.
+
+## Home Assistant typing dependency exception
+
+The full Home Assistant typing environment requires
+dependencies for which compatible binary wheels may
+not be available.
+
+Source distributions are therefore permitted during
+typing lock generation and validation.
+
+Hash checking remains mandatory.
+
+All other dependency groups retain their wheel-only
+installation policy.
+
+Source distribution build dependencies constitute
+an additional trust boundary and require separate
+hardening before claiming fully locked builds.

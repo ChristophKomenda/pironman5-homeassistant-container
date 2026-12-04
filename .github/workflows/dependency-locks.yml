@@ -61,11 +61,18 @@ jobs:
 
           LOCK="generated-locks/$GROUP-py$PYTHON_VERSION.txt"
 
+          BINARY_ARGS=(--only-binary :all:)
+
+          if [ "$GROUP" = "typing" ]; then
+            BINARY_ARGS=()
+            echo "Typing environment requires source distributions."
+          fi
+
           "$RUNNER_TEMP/resolver/bin/uv" pip compile \
             "requirements/ci/$GROUP.in" \
             --python "$(command -v python)" \
             --generate-hashes \
-            --only-binary :all: \
+            "${BINARY_ARGS[@]}" \
             --output-file "$LOCK"
 
           test -s "$LOCK"
@@ -83,9 +90,15 @@ jobs:
 
           PY="$RUNNER_TEMP/locked-validation/bin/python"
 
+          BINARY_ARGS=(--only-binary=:all:)
+
+          if [ "$GROUP" = "typing" ]; then
+            BINARY_ARGS=()
+          fi
+
           "$PY" -m pip install \
             --require-hashes \
-            --only-binary=:all: \
+            "${BINARY_ARGS[@]}" \
             -r "generated-locks/$GROUP-py$PYTHON_VERSION.txt"
 
           "$PY" -m pip check
