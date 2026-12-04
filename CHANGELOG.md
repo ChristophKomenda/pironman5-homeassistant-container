@@ -2,6 +2,50 @@
 
 <!-- markdownlint-configure-file {"MD024": {"siblings_only": true}} -->
 
+## [1.13.2] - 2026-12-04
+
+### Security remediation
+
+- Update the transitive CI Markdown dependency
+  KaTeX to 0.18.2 to address GHSA-238p-pmpm-9mq7.
+- Update the CI asset validation dependency
+  Pillow from 12.2.0 to 13.0.0.
+- Pin Pillow to an exact version.
+- Verify official PyPI wheel SHA256 hashes.
+- Refresh the affected dependency locks and checksums.
+- Restrict CI image decoding to PNG.
+- Validate mathematical Markdown compatibility.
+
+### Verified security baseline
+
+- Reduce open Dependabot alerts from 57 to zero.
+- Restore OpenSSF Vulnerabilities to 10/10.
+- Preserve Pinned-Dependencies at 10/10.
+- Achieve an OpenSSF Scorecard baseline of 6.7/10.
+- Preserve all 14 required repository quality gates.
+
+These results describe the security baseline after
+the remediation merges, not a guarantee of
+the absence of undiscovered vulnerabilities.
+
+### Compatibility
+
+- Python SDK remains at version 0.8.0.
+- Home Assistant compatibility floor remains unchanged.
+- No changes to integration runtime logic.
+- No new runtime dependencies.
+- No changes to device or entity identity handling.
+- No changes to hardware control behavior.
+- Existing HACS installation mechanism preserved.
+
+### Pull requests
+
+- #71: KaTeX security remediation.
+- #72: Pillow security remediation and PNG hardening.
+
+Release-specific validation and publication evidence
+will be provided with the published release assets.
+
 ## [1.13.1] - 2026-12-04
 
 ### Security and supply chain
