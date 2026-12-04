@@ -48,7 +48,10 @@ jobs:
       - name: Prepare isolated resolver
         run: |
           python -m venv "$RUNNER_TEMP/resolver"
-          "$RUNNER_TEMP/resolver/bin/python" -m pip install uv
+          "$RUNNER_TEMP/resolver/bin/python" -m pip install \
+            --require-hashes --only-binary=:all: \
+            -r requirements/ci/locks/resolver-py3-linux-x86_64.txt
+          "$RUNNER_TEMP/resolver/bin/uv" --version
 
       - name: Generate hash-locked dependencies
         env:

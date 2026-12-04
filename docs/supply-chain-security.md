@@ -189,3 +189,37 @@ identifier obtained solely from the artifact itself.
 
 Main-branch workflows bind release attestations
 to the corresponding main-branch source commit.
+
+## Dependency resolver bootstrap
+
+The dependency lock generation workflow uses an
+explicitly version-pinned and SHA-256-locked uv
+distribution for Linux x86_64 GitHub-hosted runners.
+
+The resolver version matches the version recorded
+in the original validated dependency lock evidence.
+
+The resolver wheel hash is included in the repository
+lockfile integrity inventory.
+
+This prevents silent resolver version drift.
+The initial resolver hash is anchored in PyPI
+distribution metadata, not independently verified
+publisher provenance.
+
+## Repository security governance
+
+Repository protection settings must be inspected
+before applying configuration changes.
+
+Security controls should preserve existing protection
+rules and avoid introducing circular CI dependencies.
+
+Required status checks must run for every applicable
+pull request. Path-filtered workflows and main-only
+attestation jobs must not become unconditional
+pull-request merge requirements.
+
+Source distribution build dependencies in the Home
+Assistant typing environment remain a separate trust
+boundary until their build toolchains are locked.
