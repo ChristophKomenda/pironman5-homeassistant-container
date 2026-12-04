@@ -15,12 +15,12 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Pull Home Assistant runtime
         run: |
           docker pull \
-            ghcr.io/home-assistant/home-assistant:2026.11.1
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82
 
       - name: Prepare Python SDK
         run: |
@@ -29,11 +29,14 @@ jobs:
           docker run --rm \
             --entrypoint python \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            -v "$GITHUB_WORKSPACE/requirements/ci:/locks:ro" \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -m pip install \
             --no-deps \
             --target /dependencies \
-            python-pironman==0.5.0
+            --require-hashes \
+            --only-binary=:all: \
+            -r /locks/sdk-wheel.txt
 
       - name: Run isolated native registry checks
         shell: bash
@@ -46,7 +49,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_registry.py \
             2>&1 | tee "$RUNNER_TEMP/native-registry.log"
 
@@ -71,7 +74,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_measurements.py \
             2>&1 | tee "$RUNNER_TEMP/native-measurements.log"
 
@@ -89,7 +92,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_runtime.py \
             2>&1 | tee "$RUNNER_TEMP/native-runtime.log"
 
@@ -107,7 +110,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_config_flow.py \
             2>&1 | tee "$RUNNER_TEMP/native-config-flow.log"
 
@@ -125,7 +128,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_entity_platforms.py \
             2>&1 | tee "$RUNNER_TEMP/native-entity-platforms.log"
 
@@ -143,7 +146,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_flow_coordinator.py \
             2>&1 | tee "$RUNNER_TEMP/native-flow-coordinator.log"
 
@@ -161,7 +164,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_sensor_identity.py \
             2>&1 | tee "$RUNNER_TEMP/native-sensor-identity.log"
 
@@ -179,7 +182,7 @@ jobs:
             -e PYTHONPATH="/dependencies:/workspace" \
             -v "$GITHUB_WORKSPACE:/workspace:ro" \
             -v "$RUNNER_TEMP/pironman-dependencies:/dependencies:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.11.1 \
+            ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82 \
             -u /workspace/native_tests/test_final_coverage.py \
             2>&1 | tee "$RUNNER_TEMP/native-final-coverage.log"
 
@@ -188,7 +191,7 @@ jobs:
 
       - name: Upload native validation evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: native-registry-validation
           path: |

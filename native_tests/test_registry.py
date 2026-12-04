@@ -462,7 +462,7 @@ async def main():
     print("=== NATIVE HOME ASSISTANT ENVIRONMENT ===")
 
     assert version("homeassistant") == "2026.11.1"
-    assert version("python-pironman") == "0.5.0"
+    assert version("python-pironman") == "0.8.0"
 
     print("Home Assistant:", version("homeassistant"))
     print("Python SDK:", version("python-pironman"))

@@ -1,0 +1,2 @@
+# CI dependency resolver for Linux x86_64.
+uv==0.13.12 --hash=sha256:b474962e22ab0a1ee00921698763df427e944c166e27b0699c7f87db4dc80f7a

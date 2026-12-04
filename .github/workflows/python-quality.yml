@@ -19,14 +19,18 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
 
       - name: Install quality tools
-        run: python -m pip install ruff
+        run: |
+          python -m pip install \
+            --require-hashes --only-binary=:all: \
+            -r requirements/ci/locks/quality-py3.13.txt
+          python -m pip check
 
       - name: Ruff lint baseline
         run: |
@@ -46,7 +50,7 @@ jobs:
 
       - name: Upload static analysis evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-static-analysis
           path: |
@@ -60,17 +64,18 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
 
       - name: Install test dependencies
         run: |
           python -m pip install \
-            python-pironman==0.5.0 \
-            pytest pytest-asyncio pytest-cov
+            --require-hashes --only-binary=:all: \
+            -r requirements/ci/locks/coverage-py3.13.txt
+          python -m pip check
 
       - name: Measure unit coverage
         env:
@@ -90,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1
+          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82
 
           COVERAGE_VERSION="$(python -c           'from importlib.metadata import version; print(version("coverage"))')"
 
@@ -102,17 +107,18 @@ jobs:
           docker run --rm \
             --entrypoint python \
             -v "$RUNNER_TEMP/pironman-coverage-deps:/dependencies" \
+            -v "$GITHUB_WORKSPACE/requirements/ci:/locks:ro" \
             "$IMAGE" \
             -m pip install --no-deps --target /dependencies \
-            "python-pironman==0.5.0" \
-            "coverage==$COVERAGE_VERSION"
+            --require-hashes --only-binary=:all: \
+            -r /locks/locks/native-coverage.txt
 
       - name: Measure native Home Assistant coverage
         shell: bash
         run: |
           set -euo pipefail
 
-          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1
+          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82
           OUTPUT="$RUNNER_TEMP/pironman-native-coverage"
 
           for TEST in registry measurements runtime config_flow entity_platforms flow_coordinator sensor_identity final_coverage
@@ -245,7 +251,7 @@ jobs:
 
       - name: Upload unified coverage evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-coverage
           path: |
@@ -267,18 +273,18 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
 
       - name: Install typing dependencies
         run: |
           python -m pip install \
-            homeassistant==2026.11.1 \
-            python-pironman==0.5.0 \
-            mypy==2.4.1
+            --require-hashes \
+            -r requirements/ci/locks/typing-py3.14.txt
+          python -m pip check
 
       - name: Run strict mypy validation
         run: |
@@ -291,7 +297,7 @@ jobs:
 
       - name: Upload typing evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-strict-typing
           path: mypy-report.txt
@@ -314,15 +320,15 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           name: python-coverage
           path: ${{ runner.temp }}/verified-coverage

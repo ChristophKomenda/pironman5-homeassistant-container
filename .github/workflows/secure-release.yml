@@ -1,0 +1,134 @@
+name: Secure Integration Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validate integration distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - name: Verify dependency lockfile integrity
+        run: |
+          cd requirements/ci
+          sha256sum -c SHA256SUMS
+
+      - name: Enforce immutable action references
+        run: python scripts/check-action-pins.py
+
+      - name: Run packaging security regression tests
+        run: python -m unittest discover -s security_tests -v
+
+      - name: Build integration distribution twice
+        run: |
+          python scripts/build-secure-release.py dist
+          python scripts/build-secure-release.py dist-repeat
+          cmp dist/pironman5.zip dist-repeat/pironman5.zip
+
+      - name: Generate SDK runtime CycloneDX SBOM
+        run: bash scripts/generate-runtime-sbom.sh dist
+
+      - name: Generate complete evidence checksums
+        run: |
+          cd dist
+          sha256sum -- \
+            pironman5.zip \
+            build-metadata.json \
+            runtime-sbom.json \
+            runtime-dependencies.txt \
+            sbom-tooling-dependencies.txt \
+            > SHA256SUMS
+
+      - name: Verify distribution integrity
+        run: |
+          python scripts/verify-release-evidence.py dist "$GITHUB_SHA"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: pironman5-secure-distribution
+          path: dist/
+          if-no-files-found: error
+
+  attest:
+    name: Attest integration distribution
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: pironman5-secure-distribution
+          path: dist
+
+      - name: Verify artifact checksum
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: |
+            dist/pironman5.zip
+            dist/SHA256SUMS
+
+
+  verify:
+    name: Independently verify signed release evidence
+    if: github.ref == 'refs/heads/main'
+    needs: attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      attestations: read
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: pironman5-secure-distribution
+          path: dist
+
+      - name: Verify signed archive and evidence manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          bash scripts/verify-release-attestations.sh dist "$GITHUB_SHA" verification-evidence
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: pironman5-verified-release-evidence
+          path: verification-evidence/
+          if-no-files-found: error

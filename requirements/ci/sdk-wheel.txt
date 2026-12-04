@@ -1,0 +1,1 @@
+python-pironman==0.8.0 --hash=sha256:f3d665f0be47942b62df36f42e72f65c1fee87ddf272d4fc0258ad071400792a

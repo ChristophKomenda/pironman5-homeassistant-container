@@ -25,3 +25,7 @@ This integration uses the Pironman local REST API, normally on TCP port `34001`.
 ## Scope
 
 This repository maintains the Home Assistant integration, not the upstream SunFounder Pironman software. Please also notify upstream maintainers if the vulnerability affects their software.
+
+## Private vulnerability reporting
+
+Use [GitHub private vulnerability reporting](https://github.com/ChristophKomenda/pironman5-homeassistant-container/security/advisories/new) when enabled.

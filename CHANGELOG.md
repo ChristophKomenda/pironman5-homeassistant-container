@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.13.0] - 2026-12-04
+
+### Security and supply chain
+
+- Upgrade the Python SDK dependency to 0.8.0.
+- Verify published SDK provenance in CI.
+- Pin remote GitHub Actions to immutable commit hashes.
+- Add Dependabot workflow dependency updates.
+- Preserve GitHub-managed CodeQL Default Setup.
+- Add OpenSSF Scorecard security assessment.
+- Update native SDK compatibility assertions.
+- Generate deterministic integration ZIP distributions.
+- Generate SHA-256 checksums and build metadata.
+- Configure GitHub build provenance attestations.
+- Document supply chain trust boundaries.
+
+### Compatibility
+
+- Preserve the existing HACS installation mechanism.
+- Preserve the existing entity and device identity logic.
+- Preserve the Home Assistant compatibility floor.
+- Preserve the existing IR host bridge implementation.
+- No intentional hardware behavior changes.
+
+Release validation and production migration verification
+remain pending.
+
+
 ## [Unreleased]
 
 ### Documentation
