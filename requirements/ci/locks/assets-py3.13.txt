@@ -1,0 +1,3 @@
+# Linux x86_64 / CPython 3.13
+# Complete resolved wheel hashes.
+pillow==12.2.0 --hash=sha256:03f6fab9219220f041c74aeaa2939ff0062bd5c364ba9ce037197f4c6d498cd9

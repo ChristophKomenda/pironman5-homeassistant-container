@@ -33,6 +33,10 @@ jobs:
             python: "3.13"
           - group: sbom
             python: "3.13"
+          - group: assets
+            python: "3.13"
+          - group: audit
+            python: "3.13"
           - group: typing
             python: "3.14"
 
