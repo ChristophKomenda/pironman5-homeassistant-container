@@ -139,3 +139,53 @@ Assistant or the IR host bridge.
 
 The release evidence includes dependency inventories,
 build metadata and SHA-256 checksums.
+
+## Cryptographic release evidence verification
+
+The secure integration workflow attests both the
+integration ZIP and its SHA-256 evidence manifest.
+
+The manifest binds the distribution to its SBOM,
+runtime inventory, tooling inventory and build metadata.
+
+A separate verification job uses read-only repository
+and attestation permissions. It verifies:
+
+- Repository identity.
+- Signing workflow identity.
+- Main branch source reference.
+- Expected source and signer commit.
+- GitHub-hosted runner provenance.
+- SLSA provenance predicate.
+- Cryptographic artifact integrity.
+- Complete evidence manifest integrity.
+- Archive and manifest consistency.
+- SDK version consistency across evidence files.
+
+Attestation and cryptographic verification run only
+on main. Pull requests validate the evidence structure
+and security regression tests without signing privileges.
+
+The verification job produces machine-readable evidence.
+
+Checksum validation alone does not establish provenance.
+The signed checksum manifest must be verified before
+its hashes can be treated as authenticated release evidence.
+
+These guarantees apply to the supplementary secure ZIP
+and its evidence, not automatically to standard HACS
+repository-based installation.
+
+### Pull request build identity
+
+Pull request workflows validate GitHub's synthetic
+merge commit rather than the pull request head alone.
+
+Build metadata records the actual checked-out commit.
+
+External verification must use the independently
+confirmed workflow checkout commit, not a commit
+identifier obtained solely from the artifact itself.
+
+Main-branch workflows bind release attestations
+to the corresponding main-branch source commit.

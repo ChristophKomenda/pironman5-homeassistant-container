@@ -79,7 +79,7 @@ with zipfile.ZipFile(
         assert not path.is_symlink(), name
         assert path.is_file(), name
         assert not any(part.startswith(".") for part in parts), name
-        assert "\\\\" not in relative, name
+        assert chr(92) not in relative, name
         assert not any(ord(char) < 32 for char in relative), name
 
         allowed_suffixes = {

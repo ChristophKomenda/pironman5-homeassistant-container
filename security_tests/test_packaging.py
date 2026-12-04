@@ -212,6 +212,14 @@ class PackagingSecurityTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("LICENSE", result.stderr)
 
+    def test_reject_single_backslash_path(self):
+        self.track("unsafe" + chr(92) + "path.py")
+
+        result = self.run_build()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unsafe", result.stderr)
+
     def test_valid_package(self):
         result = self.run_build()
         self.assertEqual(result.returncode, 0, result.stderr)
