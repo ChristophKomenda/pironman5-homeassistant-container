@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
 
@@ -46,7 +46,7 @@ jobs:
 
       - name: Upload static analysis evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-static-analysis
           path: |
@@ -60,16 +60,16 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
 
       - name: Install test dependencies
         run: |
           python -m pip install \
-            python-pironman==0.5.0 \
+            python-pironman==0.8.0 \
             pytest pytest-asyncio pytest-cov
 
       - name: Measure unit coverage
@@ -104,7 +104,7 @@ jobs:
             -v "$RUNNER_TEMP/pironman-coverage-deps:/dependencies" \
             "$IMAGE" \
             -m pip install --no-deps --target /dependencies \
-            "python-pironman==0.5.0" \
+            "python-pironman==0.8.0" \
             "coverage==$COVERAGE_VERSION"
 
       - name: Measure native Home Assistant coverage
@@ -245,7 +245,7 @@ jobs:
 
       - name: Upload unified coverage evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-coverage
           path: |
@@ -267,9 +267,9 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
 
@@ -277,7 +277,7 @@ jobs:
         run: |
           python -m pip install \
             homeassistant==2026.11.1 \
-            python-pironman==0.5.0 \
+            python-pironman==0.8.0 \
             mypy==2.4.1
 
       - name: Run strict mypy validation
@@ -291,7 +291,7 @@ jobs:
 
       - name: Upload typing evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: python-strict-typing
           path: mypy-report.txt
@@ -314,15 +314,15 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.sha }}
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           name: python-coverage
           path: ${{ runner.temp }}/verified-coverage

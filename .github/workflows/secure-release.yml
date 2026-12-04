@@ -1,0 +1,69 @@
+name: Secure Integration Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validate integration distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - name: Build integration distribution twice
+        run: |
+          python scripts/build-secure-release.py dist
+          python scripts/build-secure-release.py dist-repeat
+          cmp dist/pironman5.zip dist-repeat/pironman5.zip
+
+      - name: Verify distribution integrity
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: pironman5-secure-distribution
+          path: dist/
+          if-no-files-found: error
+
+  attest:
+    name: Attest integration distribution
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: pironman5-secure-distribution
+          path: dist
+
+      - name: Verify artifact checksum
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: dist/pironman5.zip

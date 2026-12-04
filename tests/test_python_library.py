@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "pironman5"
 
 def test_manifest_dependency():
     manifest = json.loads((ROOT / "manifest.json").read_text())
-    assert "python-pironman==0.5.0" in manifest["requirements"]
+    assert "python-pironman==0.8.0" in manifest["requirements"]
 
 
 def test_coordinator_uses_library():

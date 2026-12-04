@@ -1,0 +1,79 @@
+name: SDK Supply Chain Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-sdk:
+    name: Verify published Python SDK
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - name: Install provenance verification tooling
+        run: python -m pip install pypi-attestations
+
+      - name: Verify SDK distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="$(python - <<'PYTHON'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(
+              Path("custom_components/pironman5/manifest.json").read_text()
+          )
+
+          requirement = next(
+              item for item in manifest["requirements"]
+              if item.startswith("python-pironman==")
+          )
+
+          print(requirement.split("==", 1)[1])
+          PYTHON
+          )"
+
+          mkdir -p sdk-evidence
+
+          python -m pip download \
+            --no-deps \
+            --only-binary=:all: \
+            --dest sdk-evidence \
+            "python-pironman==$VERSION"
+
+          pypi-attestations verify pypi \
+            --repository https://github.com/ChristophKomenda/python-pironman \
+            sdk-evidence/*.whl \
+            | tee sdk-evidence/verification.log
+
+          python -m pip freeze \
+            > sdk-evidence/verifier-dependencies.txt
+
+          (
+            cd sdk-evidence
+            sha256sum -- *.whl > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-sdk-evidence
+          path: sdk-evidence/
+          if-no-files-found: error
