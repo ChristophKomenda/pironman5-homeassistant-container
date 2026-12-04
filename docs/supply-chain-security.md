@@ -103,3 +103,39 @@ installation policy.
 Source distribution build dependencies constitute
 an additional trust boundary and require separate
 hardening before claiming fully locked builds.
+
+## Adopted dependency locks
+
+Validated Linux CI dependency locks are maintained
+separately for Python 3.13 and Python 3.14.
+
+Regression, coverage, static analysis, typing and
+provenance workflows install dependencies with
+mandatory hash verification.
+
+The SDK dependency is restricted to the independently
+verified python-pironman 0.8.0 wheel hash.
+
+Native coverage uses the corresponding locked
+coverage version and published distribution hashes.
+
+The native Home Assistant image remains digest-pinned.
+
+The strict typing environment permits hash-verified
+source distributions. Their isolated build dependencies
+remain an additional trust boundary.
+
+## Software bill of materials
+
+The secure integration build generates a CycloneDX 1.6
+SBOM from an isolated SDK runtime environment.
+
+The SBOM generator itself uses a separate hash-locked
+tooling environment.
+
+The SBOM describes the resolved SDK runtime dependency
+environment, not every dependency installed in Home
+Assistant or the IR host bridge.
+
+The release evidence includes dependency inventories,
+build metadata and SHA-256 checksums.
