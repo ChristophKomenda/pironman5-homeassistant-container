@@ -8,7 +8,9 @@
 - Verify published SDK provenance in CI.
 - Pin remote GitHub Actions to immutable commit hashes.
 - Add Dependabot workflow dependency updates.
-- Add CodeQL and OpenSSF Scorecard workflows.
+- Preserve GitHub-managed CodeQL Default Setup.
+- Add OpenSSF Scorecard security assessment.
+- Update native SDK compatibility assertions.
 - Generate deterministic integration ZIP distributions.
 - Generate SHA-256 checksums and build metadata.
 - Configure GitHub build provenance attestations.

@@ -26,8 +26,12 @@ unchanged until ZIP installation compatibility is validated.
 
 ## Security analysis
 
-CodeQL and OpenSSF Scorecard provide automated
-security assessment evidence.
+GitHub CodeQL Default Setup and OpenSSF Scorecard
+provide automated security assessment evidence.
+
+The repository retains GitHub-managed CodeQL Default
+Setup rather than maintaining a conflicting advanced
+CodeQL workflow.
 
 These assessments do not guarantee absence of defects
 or constitute a security certification.
