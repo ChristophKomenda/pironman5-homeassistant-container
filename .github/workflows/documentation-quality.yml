@@ -35,7 +35,8 @@ jobs:
           requirements/ci/markdown/node_modules/.bin/markdownlint-cli2 \
             "README.md" \
             "CONTRIBUTING.md" \
-            "docs/**/*.md"
+            "docs/**/*.md" \
+            "CHANGELOG.md"
 
   assets:
     runs-on: ubuntu-latest
