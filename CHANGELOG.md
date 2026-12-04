@@ -1,5 +1,52 @@
 # Changelog
 
+<!-- markdownlint-configure-file {"MD024": {"siblings_only": true}} -->
+
+## [1.13.1] - 2026-12-04
+
+### Security and supply chain
+
+- Update seven GitHub Actions dependencies while
+  preserving immutable commit references.
+- Export portable Sigstore JSON provenance bundles.
+- Independently verify release artifact attestations
+  against the expected repository and source commit.
+- Preserve strict signer workflow and runner policies.
+- Hash-lock CI asset validation and audit dependencies.
+- Verify 29 Python wheels against official PyPI hashes.
+- Lock 88 npm packages with SHA-512 integrity metadata.
+- Replace dynamic Markdownlint installation with npm ci.
+- Extend dependency checksum verification.
+- Expand automated dependency lock generation
+  from seven to nine groups.
+
+### Maintenance
+
+- Group compatible GitHub Actions version updates.
+- Enable grouped npm maintenance for Markdown tooling.
+- Keep major dependency updates separate.
+- Preserve all 14 required repository quality gates.
+
+### Compatibility
+
+- Python SDK remains at version 0.8.0.
+- Home Assistant compatibility floor remains unchanged.
+- Preserve the existing HACS installation mechanism.
+- No changes to integration runtime logic.
+- No changes to entity or device identity handling.
+- No changes to hardware control behavior.
+- No new runtime dependencies.
+
+### Pull requests
+
+- #65 and #66: GitHub Actions dependency maintenance.
+- #67: Portable release provenance.
+- #68: CI dependency hash locking.
+- #69: Grouped dependency maintenance.
+
+Release-specific validation and publication evidence
+will be provided with the published release assets.
+
 ## [1.13.0] - 2026-12-04
 
 ### Security and supply chain
@@ -26,7 +73,6 @@
 
 Release validation and production migration verification
 remain pending.
-
 
 ## [Unreleased]
 
@@ -283,7 +329,6 @@ Production upgrade validation is pending.
 - [python-pironman 0.4.0](https://pypi.org/project/python-pironman/0.4.0/)
 - [SDK release evidence](https://github.com/ChristophKomenda/python-pironman/releases/tag/v0.4.0)
 
-
 ## [1.9.2] - 2026-12-01
 
 ### Fixed
@@ -324,7 +369,6 @@ Local candidate validation:
 
 Physical-device production validation is pending.
 
-
 ## [1.9.1] - 2026-12-01
 
 ### Fixed
@@ -340,7 +384,6 @@ Physical-device production validation is pending.
 - Add native Home Assistant registry validation to CI.
 - Validate registry behavior against Home Assistant 2026.11.1.
 - Preserve the existing Python SDK dependency and entity identifiers.
-
 
 ## [1.9.0] - 2026-12-01
 
@@ -418,7 +461,6 @@ device identities. See README.md for details.
   with Pironman 5 Max.
 - Home Assistant runtime validation pending.
 
-
 ## [1.6.0]
 
 ### Changed
@@ -447,6 +489,7 @@ Existing IR handling remains unchanged.
 ## [1.4.0] - 2026-11-18
 
 ### Added
+
 - Optional per-interface IP address diagnostic sensors using `GET /api/v1.0/get-ips`.
 - Read-only RGB LED count sensor when provided by the API.
 - Software version and API-reported peripherals on the model diagnostic sensor.
@@ -455,46 +498,52 @@ Existing IR handling remains unchanged.
 - Automated tests for network payload parsing, Pro Max identification, optional endpoint handling and diagnostic privacy.
 
 ### Changed
+
 - Throttle optional IP metadata requests to at most one per 60 seconds.
 - Preserve existing entity unique IDs and legacy capability handling for previously supported controls.
 - Do not interrupt core monitoring when the optional network endpoint fails.
 
 ### Validation and limitations
+
 - 76 local Python tests passed; GitHub HACS and Hassfest validation passed on PR #14.
 - Pro Max support is software-ready but **not yet hardware-verified**.
 - Camera, touchscreen, audio, IR and power-button events are **not** part of this release.
 - RGB LED count is read-only pending verified device-specific write limits.
 - v1.4.0 integration code is on `main`; check GitHub Releases for the publication status of the v1.4.0 tag.
 
-
 ## [1.3.3] - 2026-11-09
 
 ### Improved
+
 - Suggested readable network transfer rates in kB/s, used RAM in GiB and CPU frequency in GHz.
 - Configured sensible display precision for network, memory, CPU frequency and temperatures.
 - Identified CPU frequency as a frequency sensor and exposed measurement state classes.
 
 ### Fixed
+
 - Report PWM fan speed as rpm instead of the incorrect percentage unit.
 
 ### Compatibility
+
 - Raw Pironman API values, existing entity unique IDs, hardware discovery and device controls remain unchanged.
 - Previously configured Home Assistant display units may need manual adjustment.
 - Added regression tests for the new sensor display metadata.
 
-
 ## [1.3.2] - 2026-10-30
 
 ### Added
+
 - Support for multiple Pironman 5 devices in one Home Assistant instance.
 - Raspberry Pi microSD storage monitoring (`/dev/mmcblk0`).
 - Regression tests for multi-device configuration and SD card discovery.
 
 ### Changed
+
 - Removed the single-config-entry restriction.
 - Extended dynamic storage discovery to include `mmcblk` devices.
 
 ### Verified
+
 - 66 automated tests passed during development.
 - Successfully tested two Pironman 5 Max devices simultaneously.
 - Confirmed independent hardware sensors and microSD monitoring.
@@ -502,16 +551,19 @@ Existing IR handling remains unchanged.
 ## [1.3.1] - 2026-10-28
 
 ### Added
+
 - Persistent storage absence tracking infrastructure with a 24-hour threshold.
 - Non-destructive storage cleanup dry-run logging.
 - Guarded entity registry cleanup utilities with deletion disabled by default.
 - Automated regression tests for tracking, registry safety, and lifecycle handling.
 
 ### Changed
+
 - Treat ambiguous storage API values (`None`, `0`, or missing data) as unknown.
 - Improve storage tracking task serialization and integration unload handling.
 
 ### Safety
+
 - Automatic entity removal remains disabled.
 - Physical drive removal cannot yet be reliably confirmed through the current API.
 - Existing entity unique IDs remain unchanged.
@@ -519,16 +571,18 @@ Existing IR handling remains unchanged.
 ## [1.3.0] - 2026-10-28
 
 ### Added
+
 - Dynamic NVMe and USB storage discovery.
 - Hot-plug sensor registration without a Home Assistant restart.
 - Availability handling for disconnected storage devices.
 - Nine storage discovery regression tests.
 
 ### Changed
+
 - Centralized storage discovery logic in the coordinator.
 - Preserved existing NVMe entity identifiers.
 
 ### Known limitations
+
 - Linux device paths may change after reconnecting a drive.
 - Stable physical disk identification is not yet supported.
-
