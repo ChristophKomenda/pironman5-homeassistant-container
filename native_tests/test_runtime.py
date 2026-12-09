@@ -364,9 +364,13 @@ async def main():
 
         assert sensor_a.unique_id != sensor_b.unique_id
 
-        assert coordinator_a.device_info["identifiers"] != (
-            coordinator_b.device_info["identifiers"]
-        )
+        identifiers_a = coordinator_a.device_info.identifiers
+        identifiers_b = coordinator_b.device_info.identifiers
+
+        assert identifiers_a
+        assert identifiers_b
+
+        assert identifiers_a != identifiers_b
 
         passed("Independent device and entity identities")
 
