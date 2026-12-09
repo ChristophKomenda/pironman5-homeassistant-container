@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.14.0 — Stable Python SDK Adoption
+## [1.14.0] - Stable Python SDK Adoption
 
 Development candidate; publication requires successful validation.
 
@@ -12,7 +12,6 @@ Development candidate; publication requires successful validation.
 - No intended entity or device identity changes.
 - No new hardware compatibility claims.
 - No automated physical write testing.
-
 
 <!-- markdownlint-configure-file {"MD024": {"siblings_only": true}} -->
 

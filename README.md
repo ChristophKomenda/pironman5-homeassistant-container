@@ -303,7 +303,6 @@ the conformance toolkit for normal operation.
 · [Write compatibility guide](https://github.com/ChristophKomenda/python-pironman/blob/main/docs/write-compatibility.md)
 · [SDK v1.0.0 release](https://github.com/ChristophKomenda/python-pironman/releases/tag/v1.0.0)
 
-
 ### Validation boundaries
 
 - v1.10.0 validation used isolated Home Assistant instances and read-only hardware access.
