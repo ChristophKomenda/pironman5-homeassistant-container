@@ -291,9 +291,15 @@ covered by the stable SDK public API compatibility promise.
 
 **Standalone SDK:** [python-pironman v1.0.0](https://pypi.org/project/python-pironman/1.0.0/).
 
-The latest published integration v1.13.2 uses SDK v0.8.0.
-The v1.14.0 development candidate targets SDK v1.0.0,
-subject to release and hardware validation.
+The stable integration v1.14.0 uses the stable
+python-pironman v1.0.0 SDK.
+
+The SDK migration has been validated through physical
+API conformance, native Home Assistant runtime comparisons,
+copied registry compatibility checks and independently
+verified software supply chain evidence.
+
+[Integration v1.14.0 release and validation evidence](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.14.0)
 
 Home Assistant users do not need to install
 the conformance toolkit for normal operation.
@@ -303,7 +309,46 @@ the conformance toolkit for normal operation.
 · [Write compatibility guide](https://github.com/ChristophKomenda/python-pironman/blob/main/docs/write-compatibility.md)
 · [SDK v1.0.0 release](https://github.com/ChristophKomenda/python-pironman/releases/tag/v1.0.0)
 
+### Verified stable SDK migration
+
+Integration v1.14.0 adopts the stable Python SDK v1.0.0
+without changes to the integration runtime logic.
+
+| Validation area | Verified result |
+| --- | --- |
+| Pull request workflows | 8/8 passed |
+| Main branch workflows | 8/8 passed |
+| Physical API conformance | 52/52 successful check executions |
+| Physical hardware | Two Pironman 5 Max devices |
+| Native runtime comparison | 22/22 assertions per version |
+| Home Assistant runtime | 2026.12.0 |
+| Copied registry entities | 149/149 identities preserved |
+| Copied registry devices | 3/3 identities preserved |
+| Configuration entries | 2/2 preserved |
+| Coordinator identities | 2/2 matched existing devices |
+| Identity collisions | None observed |
+| Release integrity | Deterministic ZIP and SHA-256 checksums |
+| Software bill of materials | CycloneDX runtime SBOM |
+| Build provenance | Verified portable Sigstore bundles |
+
+Physical conformance was repeated twice on both devices.
+Native runtime assertions used simulated device I/O.
+Registry validation used isolated copies of existing
+Home Assistant registries.
+
+The release archive and its original checksum manifest
+have independently verified provenance attestations.
+Supplemental validation reports are not individually
+covered by those attestations.
+
+[Explore the verified release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.14.0)
+
 ### Validation boundaries
+
+- v1.14.0 validation did not perform a production upgrade.
+- Physical hardware write operations were not validated.
+- Registry compatibility checks did not constitute a complete
+  production startup migration.
 
 - v1.10.0 validation used isolated Home Assistant instances and read-only hardware access.
 - A production upgrade to v1.10.0 has not been validated.
@@ -328,7 +373,7 @@ An independent community member also validated the optional
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
 | **Integration version** | [Latest stable release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest) |
-| **Python SDK** | v0.8.0 (published integration); v1.0.0 (development candidate) |
+| **Python SDK** | v1.0.0 (stable) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
 
