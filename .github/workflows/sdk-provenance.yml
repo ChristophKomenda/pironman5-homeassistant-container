@@ -63,7 +63,7 @@ jobs:
             --require-hashes \
             -r requirements/ci/sdk-wheel.txt
 
-          test "$VERSION" = "0.8.0"
+          test "$VERSION" = "1.0.0"
 
           pypi-attestations verify pypi \
             --repository https://github.com/ChristophKomenda/python-pironman \

@@ -261,45 +261,47 @@ Python Quality measurement from the main branch.
 
 ### Independent API conformance toolkit
 
-**Validate the hardware API behind your integration.**
+**Build. Validate. Secure. Ship with confidence.**
 
-The Pironman integration uses a separately maintained
-Python SDK for local REST API communication.
+The integration uses the independently maintained
+Python SDK for local Pironman REST API communication.
 
-Hardware vendors, developers and advanced users
-can independently validate their Pironman API using
-the optional Python Conformance Toolkit.
+The standalone SDK and API Conformance Toolkit
+are available as a stable v1.0.0 release on PyPI.
 
 [![Conformance Toolkit](https://img.shields.io/pypi/v/python-pironman?label=conformance%20toolkit&logo=pypi)](https://pypi.org/project/python-pironman/)
 
-| Toolkit v0.7.0 capability | Benefit |
+| Toolkit capability | Benefit |
 | --- | --- |
-| SDK endpoint inventory | Understand the implemented REST API scope |
-| API contract validation | Detect malformed metadata and numeric payloads |
-| Version comparisons | Identify regressions between software releases |
-| Strict read-only validation | Test hardware without changing settings |
-| Compatibility matrices | Document reproducible hardware evidence |
+| Stable asynchronous SDK | Reusable local API communication |
+| API endpoint inventory | Understand implemented API coverage |
+| Read-only API conformance | Validate hardware without changing settings |
+| API compatibility comparisons | Detect vendor software regressions |
+| Write policy and dry-run planning | Evaluate write prerequisites |
+| Offline write compatibility | Compare saved planning evidence |
+| Structured validation reports | Support reproducible engineering decisions |
+| Supply chain evidence | Verify published software distributions |
 
-The standalone v0.7.0 release achieved:
+The write planning workflow performs no physical writes.
+Planning eligibility is not proof of successful hardware
+control or physical restoration.
 
-- 100% SDK statement and branch coverage.
-- 100% combined inventory and contract coverage.
-- 31 additional automated tests passed.
-- 26/26 published-package physical conformance checks.
+Experimental execution and recovery internals are not
+covered by the stable SDK public API compatibility promise.
 
-These measurements belong to the standalone SDK and
-toolkit, not to the Home Assistant integration.
+**Standalone SDK:** [python-pironman v1.0.0](https://pypi.org/project/python-pironman/1.0.0/).
 
-**Current integration dependency:** python-pironman 0.5.0.
-The standalone v0.7.0 release does not change the
-dependency installed by this integration.
+The latest published integration v1.13.2 uses SDK v0.8.0.
+The v1.14.0 development candidate targets SDK v1.0.0,
+subject to release and hardware validation.
 
 Home Assistant users do not need to install
 the conformance toolkit for normal operation.
 
 [Explore the SDK](https://github.com/ChristophKomenda/python-pironman)
-· [Validate your hardware API](https://github.com/ChristophKomenda/python-pironman#validate-your-api)
-· [Inspect endpoint coverage](https://github.com/ChristophKomenda/python-pironman/blob/main/conformance/ENDPOINTS.md)
+· [Endpoint inventory](https://github.com/ChristophKomenda/python-pironman/blob/main/conformance/ENDPOINTS.md)
+· [Write compatibility guide](https://github.com/ChristophKomenda/python-pironman/blob/main/docs/write-compatibility.md)
+· [SDK v1.0.0 release](https://github.com/ChristophKomenda/python-pironman/releases/tag/v1.0.0)
 
 ### Validation boundaries
 
@@ -326,7 +328,7 @@ An independent community member also validated the optional
 | **Home Assistant types** | Home Assistant OS and Home Assistant Container |
 | **Deployment** | Same Raspberry Pi or a separate LAN host |
 | **Integration version** | [Latest stable release](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/latest) |
-| **Python SDK** | [python-pironman v0.5.0](https://pypi.org/project/python-pironman/0.5.0/) |
+| **Python SDK** | v0.8.0 (published integration); v1.0.0 (development candidate) |
 
 The Pironman software must be installed and its REST API running. This integration does **not** replace the upstream Pironman software. Feature and sensor availability depend on your model and API version.
 
@@ -765,7 +767,7 @@ and explicit device identity migration.
 
 Home Assistant automatically installs the SDK dependency pinned by the
 integration manifest. The current pin is
-[python-pironman 0.5.0](https://pypi.org/project/python-pironman/0.5.0/).
+[python-pironman](https://pypi.org/project/python-pironman/).
 
 No additional vendor API changes are required for the
 validated identity scenario. Advanced diagnostic fields
@@ -850,7 +852,7 @@ hardware identity remain open.
 New installations use the Ethernet MAC returned by the
 existing Pironman REST API whenever available.
 
-The integration uses python-pironman 0.5.0 to normalize
+The integration uses python-pironman to normalize
 and validate the identity.
 
 Existing configurations retain their legacy registry

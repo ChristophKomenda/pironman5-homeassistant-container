@@ -764,7 +764,7 @@ pytest-cov==7.1.0 \
     --hash=sha256:30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2 \
     --hash=sha256:a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678
     # via -r requirements/ci/coverage.in
-python-pironman==0.8.0 --hash=sha256:f3d665f0be47942b62df36f42e72f65c1fee87ddf272d4fc0258ad071400792a
+python-pironman==1.0.0 --hash=sha256:ee83c03936d62e56005069a2913ee267c7010c1229737f16591c9d06615643b1
     # via -r requirements/ci/runtime.in
 yarl==1.25.1 \
     --hash=sha256:0136d640dfa9b0523853e411430a99f8a91eca85774c6420285a33b755bc6de3 \

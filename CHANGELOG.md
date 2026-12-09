@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.14.0] - Stable Python SDK Adoption
+
+Development candidate; publication requires successful validation.
+
+- Target the stable python-pironman v1.0.0 dependency.
+- Update hash-locked SDK dependencies.
+- Preserve existing runtime dependency ranges.
+- Update SDK provenance and runtime SBOM validation.
+- Refresh SDK and conformance toolkit documentation.
+- No intended entity or device identity changes.
+- No new hardware compatibility claims.
+- No automated physical write testing.
+
 <!-- markdownlint-configure-file {"MD024": {"siblings_only": true}} -->
 
 ## [1.13.2] - 2026-12-04

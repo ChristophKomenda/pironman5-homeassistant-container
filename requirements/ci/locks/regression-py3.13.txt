@@ -636,7 +636,7 @@ pytest-asyncio==1.5.0 \
     --hash=sha256:557f255ee03cc84f84a8d5f438bc9c6e0f714bf86970ae743c7ecb5a38d7e07d \
     --hash=sha256:92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7
     # via -r requirements/ci/regression.in
-python-pironman==0.8.0 --hash=sha256:f3d665f0be47942b62df36f42e72f65c1fee87ddf272d4fc0258ad071400792a
+python-pironman==1.0.0 --hash=sha256:ee83c03936d62e56005069a2913ee267c7010c1229737f16591c9d06615643b1
     # via -r requirements/ci/runtime.in
 yarl==1.25.1 \
     --hash=sha256:0136d640dfa9b0523853e411430a99f8a91eca85774c6420285a33b755bc6de3 \

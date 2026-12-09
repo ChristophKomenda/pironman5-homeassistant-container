@@ -61,7 +61,7 @@ components = data["components"]
 
 assert any(
     component["name"] == "python-pironman"
-    and component["version"] == "0.8.0"
+    and component["version"] == "1.0.0"
     for component in components
 )
 
