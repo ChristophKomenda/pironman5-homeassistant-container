@@ -34,7 +34,7 @@ class PackagingSecurityTests(unittest.TestCase):
             json.dumps({
                 "domain": "pironman5",
                 "version": "1.13.0",
-                "requirements": ["python-pironman==0.8.0"],
+                "requirements": ["python-pironman==1.0.0"],
             })
         )
 

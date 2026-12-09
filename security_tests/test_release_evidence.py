@@ -36,7 +36,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
         manifest = {
             "domain": "pironman5",
             "version": "1.13.0",
-            "requirements": ["python-pironman==0.8.0"],
+            "requirements": ["python-pironman==1.0.0"],
         }
 
         archive = self.root / "pironman5.zip"
@@ -69,7 +69,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 "components": [
                     {
                         "name": "python-pironman",
-                        "version": "0.8.0",
+                        "version": "1.0.0",
                     }
                 ],
             },
@@ -77,7 +77,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
         (
             self.root / "runtime-dependencies.txt"
-        ).write_text("python-pironman==0.8.0\n")
+        ).write_text("python-pironman==1.0.0\n")
 
         (
             self.root / "sbom-tooling-dependencies.txt"

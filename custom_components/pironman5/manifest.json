@@ -10,7 +10,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/ChristophKomenda/pironman5-homeassistant-container/issues",
   "requirements": [
-    "python-pironman==0.8.0"
+    "python-pironman==1.0.0"
   ],
-  "version": "1.13.2"
+  "version": "1.14.0"
 }

@@ -1,3 +1,3 @@
 homeassistant==2026.11.1
-python-pironman==0.8.0
+python-pironman==1.0.0
 mypy==2.4.1
