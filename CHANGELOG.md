@@ -1,17 +1,46 @@
 # Changelog
 
-## [1.14.0] - Stable Python SDK Adoption
+## [1.14.0] - 2026-12-09
 
-Development candidate; publication requires successful validation.
+### Stable Python SDK adoption
 
-- Target the stable python-pironman v1.0.0 dependency.
+- Adopt the stable python-pironman v1.0.0 dependency.
+- Verify identical published GitHub and PyPI SDK artifacts.
 - Update hash-locked SDK dependencies.
 - Preserve existing runtime dependency ranges.
 - Update SDK provenance and runtime SBOM validation.
 - Refresh SDK and conformance toolkit documentation.
-- No intended entity or device identity changes.
+- Preserve existing integration runtime logic.
+
+### Verified compatibility
+
+- Pass all eight PR workflows and eight main workflows.
+- Complete two strict read-only conformance runs
+  on two physical Pironman 5 Max devices.
+- Pass all 52 physical API check executions.
+- Pass 22 native runtime assertions per version
+  on Home Assistant 2026.12.0.
+- Preserve all 149 entity identities, three registry devices
+  and two configuration entries in isolated registry copies.
+- Match both coordinator identities without collisions.
+
+### Release integrity
+
+- Publish the deterministic integration ZIP.
+- Verify release artifact SHA-256 checksums.
+- Publish the CycloneDX runtime SBOM.
+- Independently verify portable Sigstore provenance bundles
+  in GitHub CI and locally on ARM64.
+- Publish sanitized compatibility and validation evidence.
+
+### Validation scope
+
 - No new hardware compatibility claims.
-- No automated physical write testing.
+- No physical write validation.
+- No complete production startup migration claimed.
+- No production deployment during release validation.
+
+[Release and verification evidence](https://github.com/ChristophKomenda/pironman5-homeassistant-container/releases/tag/v1.14.0)
 
 <!-- markdownlint-configure-file {"MD024": {"siblings_only": true}} -->
 
