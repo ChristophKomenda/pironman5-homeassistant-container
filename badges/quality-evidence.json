@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "passed": true,
-  "commit": "66df8cdd584e03445e9fe8cdeac29adb42af43ae",
-  "workflow_run": "48270174852",
+  "commit": "b19bd446c1fc4b1611ac29efed6d1660ac4d4951",
+  "workflow_run": "48273104258",
   "baseline": {
     "pull_request": 52,
     "workflow_run": 47185741252,
