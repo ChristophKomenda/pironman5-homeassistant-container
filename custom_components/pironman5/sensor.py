@@ -29,6 +29,7 @@ from .coordinator import (
 from .entity import PironmanEntity
 from .extended_metrics import configure_extended_sensor
 from .measurement import numeric_measurement
+from .optional_metrics import optional_readings, optional_spec
 from .system_metrics import (
     CORE_PATTERN,
     discover_system_metrics,
@@ -189,6 +190,32 @@ async def async_setup_entry(
                 known.add(key)
                 entities.append(
                     PironmanSystemMetric(coordinator, entry.entry_id, metric)
+                )
+
+        # Explicit PiPower capability and valid data are required for new entities.
+        optional = set(
+            optional_readings(
+                data,
+                ups=coordinator.supports_explicit("pipower5") is True,
+                storage=coordinator.storage_devices,
+            )
+        )
+        optional_prefix = f"{entry.entry_id}_optional_"
+        for reg_entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if (
+                reg_entity.domain == "sensor"
+                and reg_entity.platform == "pironman5"
+                and reg_entity.unique_id.startswith(optional_prefix)
+            ):
+                metric = reg_entity.unique_id[len(optional_prefix) :]
+                if optional_spec(metric) is not None:
+                    optional.add(metric)
+        for metric in sorted(optional):
+            key = f"optional_{metric}"
+            if key not in known:
+                known.add(key)
+                entities.append(
+                    PironmanOptionalMetric(coordinator, entry.entry_id, metric)
                 )
 
         # Network addresses require a successful optional vendor API response.
@@ -396,6 +423,42 @@ class PironmanSensor(PironmanEntity, SensorEntity):
     @property
     def native_value(self) -> int | float | None:
         return numeric_measurement((self.coordinator.data or {}).get(self._data_key))
+
+
+class PironmanOptionalMetric(PironmanEntity, SensorEntity):
+    """Expose optional UPS or whole-disk temperature telemetry."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self, coordinator: PironmanCoordinator, entry_id: str, metric: str
+    ) -> None:
+        super().__init__(coordinator)
+        spec = optional_spec(metric)
+        if spec is None:
+            raise ValueError(f"Unsupported optional metric: {metric}")
+        name, device_class, unit = spec
+        self._metric = metric
+        self._attr_name = name
+        self._attr_unique_id = f"{entry_id}_optional_{metric}"
+        self._attr_device_class = (
+            SensorDeviceClass(device_class) if device_class is not None else None
+        )
+        self._attr_native_unit_of_measurement = unit
+        if unit is not None:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self) -> int | float | str | None:
+        return optional_readings(
+            self.coordinator.data or {},
+            ups=self.coordinator.supports_explicit("pipower5") is True,
+            storage=self.coordinator.storage_devices,
+        ).get(self._metric)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.native_value is not None
 
 
 class PironmanModelSensor(PironmanEntity, SensorEntity):

@@ -9,6 +9,7 @@ MODEL_NAMES = {
     "mini": "Pironman 5 Mini",
     "max": "Pironman 5 Max",
     "pro_max": "Pironman 5 Pro Max",
+    "ultra": "Pironman 5 Ultra",
 }
 
 MODEL_IDS = {
@@ -16,6 +17,8 @@ MODEL_IDS = {
     "pironman5-mini": "mini",
     "pironman5-max": "max",
     "pironman5-pro-max": "pro_max",
+    "pironman5-ultra": "ultra",
+    "ups": "ultra",
 }
 
 CONF_MODEL = "model"
@@ -29,7 +32,7 @@ def normalize_model(value: object) -> str | None:
     key = value.strip().casefold().replace("_", "-")
     if key in MODEL_IDS:
         return MODEL_IDS[key]
-    if key in ("base", "mini", "max", "pro-max"):
+    if key in ("base", "mini", "max", "pro-max", "ultra"):
         return "pro_max" if key == "pro-max" else key
     names = {name.casefold(): key for key, name in MODEL_NAMES.items()}
     return names.get(key)
