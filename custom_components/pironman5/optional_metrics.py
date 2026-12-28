@@ -1,7 +1,8 @@
 """Optional telemetry already available on recent vendor API versions."""
 
 import re
-from collections.abc import Mapping, Set
+from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
 
 from .measurement import numeric_measurement
 from .power import POWER_KEYS, PowerReading, power_measurements
@@ -34,7 +35,7 @@ def optional_spec(key: str) -> tuple[str, str | None, str | None] | None:
 
 
 def optional_readings(
-    data: Mapping[str, object], *, ups: bool, storage: Set[str]
+    data: Mapping[str, object], *, ups: bool, storage: AbstractSet[str]
 ) -> dict[str, PowerReading]:
     """Collect valid measurements without guessing hardware presence."""
     result = power_measurements(data, supported=ups)
