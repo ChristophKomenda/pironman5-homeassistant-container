@@ -8,6 +8,8 @@ mkdir -p "$OUT"
 
 OUT="$(realpath "$OUT")"
 
+VERSION="$(python scripts/verify-sdk-pin.py)"
+
 WORK="$(mktemp -d)"
 
 trap 'rm -rf "$WORK"' EXIT
@@ -45,7 +47,7 @@ TOOL="$WORK/tooling/bin/python"
 "$TOOL" -m pip freeze \
   > "$OUT/sbom-tooling-dependencies.txt"
 
-python - "$OUT/runtime-sbom.json" <<'PY'
+python - "$OUT/runtime-sbom.json" "$VERSION" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -61,7 +63,7 @@ components = data["components"]
 
 assert any(
     component["name"] == "python-pironman"
-    and component["version"] == "1.0.0"
+    and component["version"] == sys.argv[2]
     for component in components
 )
 

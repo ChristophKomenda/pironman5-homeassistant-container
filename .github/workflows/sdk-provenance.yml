@@ -37,22 +37,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          VERSION="$(python - <<'PYTHON'
-          import json
-          from pathlib import Path
-
-          manifest = json.loads(
-              Path("custom_components/pironman5/manifest.json").read_text()
-          )
-
-          requirement = next(
-              item for item in manifest["requirements"]
-              if item.startswith("python-pironman==")
-          )
-
-          print(requirement.split("==", 1)[1])
-          PYTHON
-          )"
+          VERSION="$(python scripts/verify-sdk-pin.py)"
 
           mkdir -p sdk-evidence
 
@@ -63,7 +48,7 @@ jobs:
             --require-hashes \
             -r requirements/ci/sdk-wheel.txt
 
-          test "$VERSION" = "1.0.0"
+          test "$VERSION" = "$(python scripts/verify-sdk-pin.py sdk-evidence/*.whl)"
 
           pypi-attestations verify pypi \
             --repository https://github.com/ChristophKomenda/python-pironman \
