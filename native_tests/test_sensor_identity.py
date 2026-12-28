@@ -37,6 +37,9 @@ def make_coordinator():
         lambda key: key in coordinator.peripherals
     )
 
+    coordinator.supports_explicit.side_effect = (
+        lambda key: key in coordinator.peripherals
+    )
     coordinator.network_addresses = {}
     coordinator.storage_devices = frozenset()
 
@@ -287,6 +290,51 @@ def verify_optional_sensors():
     passed("Model, network, RGB and system metric sensors")
 
 
+def verify_ups_and_disk_sensors():
+    coordinator = make_coordinator()
+    coordinator.peripherals |= {"pipower5"}
+    coordinator.storage_devices = frozenset({"nvme0n1"})
+    coordinator.data = {
+        "battery_percentage": 0,
+        "input_voltage": 5000,
+        "input_current": 1000,
+        "power_source": 1,
+        "disk_/dev/nvme0n1_temperature": 41,
+    }
+    for metric, reading in {
+        "battery_percentage": 0,
+        "input_power": 5.0,
+        "power_source": "battery",
+        "storage_nvme0n1_temperature": 41,
+    }.items():
+        entity = s.PironmanOptionalMetric(coordinator, ENTRY_ID, metric)
+        assert entity.unique_id == f"{ENTRY_ID}_optional_{metric}"
+        assert entity.available
+        assert entity.native_value == reading
+        coordinator.last_update_success = False
+        assert not entity.available
+        coordinator.last_update_success = True
+
+    power = s.PironmanOptionalMetric(coordinator, ENTRY_ID, "input_power")
+    coordinator.peripherals -= {"pipower5"}
+    assert not power.available
+    assert power.native_value is None
+
+    disk = s.PironmanOptionalMetric(
+        coordinator, ENTRY_ID, "storage_nvme0n1_temperature"
+    )
+    coordinator.storage_devices = frozenset()
+    assert not disk.available
+
+    try:
+        s.PironmanOptionalMetric(coordinator, ENTRY_ID, "unsupported")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Unsupported optional metric accepted")
+    passed("UPS capability, units and optional entity availability")
+
+
 async def verify_dynamic_discovery():
     coordinator = make_coordinator()
 
@@ -326,6 +374,8 @@ async def verify_dynamic_discovery():
     existing = [
         registered("system_memory_total"),
         registered("system_unsupported"),
+        registered("optional_storage_sdc_temperature"),
+        registered("optional_unsupported"),
         registered("storage_mmcblk0_usage"),
         registered("nvme_usage"),
         registered("invalid_suffix"),
@@ -379,6 +429,7 @@ async def verify_dynamic_discovery():
             "system_cpu_count",
             "system_cpu_0_percent",
             "system_memory_total",
+            "optional_storage_sdc_temperature",
             "rgb_led_count",
             "network_ip_eth0",
             "nvme_usage",
@@ -419,7 +470,11 @@ async def verify_dynamic_discovery():
 
         coordinator.storage_devices |= {"sdb"}
 
-        coordinator.peripherals |= {"pwm_fan_speed"}
+        coordinator.peripherals |= {"pwm_fan_speed", "pipower5"}
+        coordinator.data.update({
+            "battery_percentage": 50,
+            "disk_/dev/nvme0n1_temperature": 42,
+        })
 
         discover()
 
@@ -428,6 +483,8 @@ async def verify_dynamic_discovery():
             f"{ENTRY_ID}_network_ip_wlan0",
             f"{ENTRY_ID}_storage_sdb_usage",
             f"{ENTRY_ID}_fan_speed",
+            f"{ENTRY_ID}_optional_battery_percentage",
+            f"{ENTRY_ID}_optional_storage_nvme0n1_temperature",
         }
 
         add.reset_mock()
@@ -718,6 +775,7 @@ async def main():
     verify_storage_helpers()
     verify_sensor_states()
     verify_optional_sensors()
+    verify_ups_and_disk_sensors()
 
     await verify_dynamic_discovery()
 
