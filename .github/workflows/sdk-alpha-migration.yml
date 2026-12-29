@@ -29,3 +29,48 @@ jobs:
           name: alpha-sdk-evidence
           path: sdk-evidence/
           if-no-files-found: error
+  generate:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - group: runtime
+            python: "3.13"
+          - group: typing
+            python: "3.14"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Generate and validate candidate lock
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHON_VERSION: ${{ matrix.python }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/resolver"
+          "$RUNNER_TEMP/resolver/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements/ci/locks/resolver-py3-linux-x86_64.txt
+          mkdir -p generated-locks
+          sed 's/python-pironman==1.0.0/python-pironman==1.1.0a1/' "requirements/ci/$GROUP.in" > "generated-locks/$GROUP.in"
+          LOCK="generated-locks/$GROUP-py$PYTHON_VERSION.txt"
+          BINARY_ARGS=(--only-binary :all:)
+          if [ "$GROUP" = typing ]; then BINARY_ARGS=(); fi
+          "$RUNNER_TEMP/resolver/bin/uv" pip compile "generated-locks/$GROUP.in" --python "$(command -v python)" --generate-hashes "${BINARY_ARGS[@]}" --output-file "$LOCK"
+          python -m venv "$RUNNER_TEMP/validation"
+          PY="$RUNNER_TEMP/validation/bin/python"
+          "$PY" -m pip install --require-hashes "${BINARY_ARGS[@]}" -r "$LOCK"
+          "$PY" -m pip check
+          "$PY" -c 'from pironman.power import POWER_KEYS, PowerReading, power_measurements; from importlib.metadata import version; assert version("python-pironman") == "1.1.0a1"'
+          cat "$LOCK"
+          sha256sum "$LOCK"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: alpha-lock-${{ matrix.group }}
+          path: generated-locks/
+          if-no-files-found: error
