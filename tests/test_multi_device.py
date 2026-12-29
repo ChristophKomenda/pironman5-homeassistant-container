@@ -1,6 +1,7 @@
 """Static regression checks for multiple Pironman config entries."""
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,12 +30,35 @@ def test_device_registry_uses_host():
     assert "CONF_DEVICE_IDENTITY, self.host" in source
 
 
+def valid_release_version(version):
+    """Accept stable releases and numbered alpha, beta and RC versions."""
+    pattern = (
+        r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+        r"(?:-(?:alpha|beta|rc)\.(?:0|[1-9][0-9]*))?"
+    )
+    return re.fullmatch(pattern, version) is not None
+
+
+def test_release_version_formats():
+    for version in ("1.14.0", "1.15.0-alpha.1", "1.15.0-beta.2", "1.15.0-rc.3"):
+        assert valid_release_version(version)
+    for version in (
+        "1.15",
+        "01.15.0",
+        "1.15.0-alpha",
+        "1.15.0-alpha.01",
+        "1.15.0-unknown.1",
+        "1.15.0.1",
+        "1.15.0\n",
+        "１.15.0",
+    ):
+        assert not valid_release_version(version)
+
+
 def test_manifest_version():
     manifest = json.loads((COMPONENT / "manifest.json").read_text())
     version = manifest["version"]
-    parts = version.split(".")
-    assert len(parts) == 3
-    assert all(part.isascii() and part.isdecimal() for part in parts)
+    assert valid_release_version(version)
 
     changelog = (Path(__file__).resolve().parents[1] / "CHANGELOG.md").read_text(
         encoding="utf-8"

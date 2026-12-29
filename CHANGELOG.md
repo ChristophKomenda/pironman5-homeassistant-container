@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.15.0-alpha.1] - 2026-12-29
+
+### SDK and synthetic hardware validation
+
+- Adopt the attested python-pironman 1.1.0a1 SDK.
+- Centralize optional power telemetry in the SDK.
+- Verify all SDK dependency locks and checksums.
+- Add isolated HTTP simulation for Ultra, PiPower 5, dual NVMe,
+  API failure and recovery, and Max without UPS.
+- Preserve existing quality and security gates.
+
+### Validation scope
+
+- All nine PR #83 workflows passed, including synthetic hardware tests.
+- Physical Ultra and PiPower 5 validation remains pending.
+- Alpha only; no production deployment or stable compatibility claim.
+
 ## [1.14.0] - 2026-12-09
 
 ### Stable Python SDK adoption
