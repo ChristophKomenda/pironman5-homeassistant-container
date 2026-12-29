@@ -1,0 +1,35 @@
+name: Synthetic Hardware Validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare pinned native runtime and SDK
+        run: |
+          set -euo pipefail
+          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82
+          mkdir -p "$RUNNER_TEMP/simulation-deps"
+          docker pull "$IMAGE"
+          docker run --rm --entrypoint python \
+            -v "$RUNNER_TEMP/simulation-deps:/dependencies" \
+            -v "$GITHUB_WORKSPACE/requirements/ci:/locks:ro" \
+            "$IMAGE" -m pip install --no-deps --target /dependencies \
+            --require-hashes --only-binary=:all: -r /locks/sdk-wheel.txt
+      - name: Run loopback-only synthetic hardware scenarios
+        run: |
+          set -euo pipefail
+          IMAGE=ghcr.io/home-assistant/home-assistant:2026.11.1@sha256:6785d1eca68747a524c156faae1b139ed415c07357386ae6fe17291986e59e82
+          docker run --rm --network none --entrypoint python \
+            -e PYTHONPATH=/dependencies:/workspace \
+            -v "$GITHUB_WORKSPACE:/workspace:ro" \
+            -v "$RUNNER_TEMP/simulation-deps:/dependencies:ro" \
+            "$IMAGE" -u /workspace/native_tests/test_hardware_simulation.py
