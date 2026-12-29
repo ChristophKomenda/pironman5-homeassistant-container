@@ -43,6 +43,9 @@ class SDKPinTests(unittest.TestCase):
             "sdk-wheel.txt",
             "locks/runtime-py3.13.txt",
             "locks/typing-py3.14.txt",
+            "locks/regression-py3.13.txt",
+            "locks/coverage-py3.13.txt",
+            "locks/native-coverage.txt",
         ):
             (self.ci / filename).write_text(self.lock)
 
@@ -57,9 +60,19 @@ class SDKPinTests(unittest.TestCase):
 
     def test_mismatched_lock_hash(self):
         wrong = f"{self.pin} --hash=sha256:{'0' * 64}\n"
-        (self.ci / "locks/typing-py3.14.txt").write_text(wrong)
-        with self.assertRaises(ValueError):
-            sdk.verify_pin(self.root)
+        for filename in (
+            "runtime-py3.13.txt",
+            "typing-py3.14.txt",
+            "regression-py3.13.txt",
+            "coverage-py3.13.txt",
+            "native-coverage.txt",
+        ):
+            with self.subTest(filename=filename):
+                path = self.ci / "locks" / filename
+                path.write_text(wrong)
+                with self.assertRaises(ValueError):
+                    sdk.verify_pin(self.root)
+                path.write_text(self.lock)
 
     def test_duplicate_manifest_pin(self):
         self.manifest.write_text(json.dumps({"requirements": [self.pin, self.pin]}))

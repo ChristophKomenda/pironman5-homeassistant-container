@@ -49,7 +49,13 @@ def verify_pin(root: Path) -> tuple[str, str]:
     if locked is None or locked.group(1) != version:
         raise ValueError("SDK wheel lock must match the manifest with one SHA-256")
 
-    for filename in ("runtime-py3.13.txt", "typing-py3.14.txt"):
+    for filename in (
+        "runtime-py3.13.txt",
+        "typing-py3.14.txt",
+        "regression-py3.13.txt",
+        "coverage-py3.13.txt",
+        "native-coverage.txt",
+    ):
         if sdk_line(ci / "locks" / filename) != wheel_line:
             raise ValueError(f"SDK wheel hash or version mismatch in {filename}")
 

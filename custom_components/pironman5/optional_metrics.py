@@ -4,8 +4,9 @@ import re
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 
+from pironman.power import POWER_KEYS, PowerReading, power_measurements
+
 from .measurement import numeric_measurement
-from .power import POWER_KEYS, PowerReading, power_measurements
 
 _STORAGE_TEMPERATURE = re.compile(
     r"storage_(nvme\d+n\d+|sd[a-z]+|mmcblk\d+)_temperature"
