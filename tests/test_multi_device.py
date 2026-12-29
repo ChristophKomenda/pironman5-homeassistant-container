@@ -32,11 +32,11 @@ def test_device_registry_uses_host():
 
 def valid_release_version(version):
     """Accept stable releases and numbered alpha, beta and RC versions."""
-    return re.fullmatch(
+    pattern = (
         r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
         r"(?:-(?:alpha|beta|rc)\.(?:0|[1-9][0-9]*))?",
-        version,
-    ) is not None
+    )
+    return re.fullmatch(pattern, version) is not None
 
 
 def test_release_version_formats():
