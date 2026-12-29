@@ -34,7 +34,7 @@ def valid_release_version(version):
     """Accept stable releases and numbered alpha, beta and RC versions."""
     pattern = (
         r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
-        r"(?:-(?:alpha|beta|rc)\.(?:0|[1-9][0-9]*))?",
+        r"(?:-(?:alpha|beta|rc)\.(?:0|[1-9][0-9]*))?"
     )
     return re.fullmatch(pattern, version) is not None
 
