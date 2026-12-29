@@ -29,57 +29,28 @@ jobs:
           name: alpha-sdk-evidence
           path: sdk-evidence/
           if-no-files-found: error
-  generate:
+  remaining-locks:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - group: runtime
-            python: "3.13"
-          - group: typing
-            python: "3.14"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: ${{ matrix.python }}
-      - name: Generate and validate candidate lock
-        env:
-          GROUP: ${{ matrix.group }}
-          PYTHON_VERSION: ${{ matrix.python }}
-        shell: bash
+          python-version: "3.13"
+      - name: Validate remaining test locks
         run: |
           set -euo pipefail
-          python -m venv "$RUNNER_TEMP/resolver"
-          "$RUNNER_TEMP/resolver/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements/ci/locks/resolver-py3-linux-x86_64.txt
-          mkdir -p generated-locks
-          sed 's/python-pironman==1.0.0/python-pironman==1.1.0a1/' "requirements/ci/$GROUP.in" > "generated-locks/$GROUP.in"
-          LOCK="generated-locks/$GROUP-py$PYTHON_VERSION.txt"
-          BINARY_ARGS=(--only-binary :all:)
-          if [ "$GROUP" = typing ]; then BINARY_ARGS=(); fi
-          "$RUNNER_TEMP/resolver/bin/uv" pip compile "generated-locks/$GROUP.in" --python "$(command -v python)" --generate-hashes "${BINARY_ARGS[@]}" --output-file "$LOCK"
-          python -m venv "$RUNNER_TEMP/validation"
-          PY="$RUNNER_TEMP/validation/bin/python"
-          "$PY" -m pip install --require-hashes "${BINARY_ARGS[@]}" -r "$LOCK"
-          "$PY" -m pip check
-          "$PY" -c 'from pironman.power import POWER_KEYS, PowerReading, power_measurements; from importlib.metadata import version; assert version("python-pironman") == "1.1.0a1"'
-          # Preserve the existing lock set; change only the verified SDK pin.
-          cp "requirements/ci/locks/$GROUP-py$PYTHON_VERSION.txt" "$LOCK"
-          sed -i 's/python-pironman==1.0.0 --hash=sha256:ee83c03936d62e56005069a2913ee267c7010c1229737f16591c9d06615643b1/python-pironman==1.1.0a1 --hash=sha256:cccec26a05e23d575b6fe6fe1cf92e616f9e4623e886bd63dd84ad941359c1e6/' "$LOCK"
-          grep -Fx 'python-pironman==1.1.0a1 --hash=sha256:cccec26a05e23d575b6fe6fe1cf92e616f9e4623e886bd63dd84ad941359c1e6' "$LOCK"
-          python -m venv "$RUNNER_TEMP/minimal-validation"
-          PY="$RUNNER_TEMP/minimal-validation/bin/python"
-          "$PY" -m pip install --require-hashes "${BINARY_ARGS[@]}" -r "$LOCK"
-          "$PY" -m pip check
-          "$PY" -c 'from pironman.power import POWER_KEYS, PowerReading, power_measurements; from importlib.metadata import version; assert version("python-pironman") == "1.1.0a1"'
-          sha256sum "$LOCK"
-          printf '%s\n' 'python-pironman==1.1.0a1 --hash=sha256:cccec26a05e23d575b6fe6fe1cf92e616f9e4623e886bd63dd84ad941359c1e6' | sha256sum
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: alpha-lock-${{ matrix.group }}
-          path: generated-locks/
-          if-no-files-found: error
+          for group in regression-py3.13 coverage-py3.13 native-coverage; do
+            lock="requirements/ci/locks/$group.txt"
+            sed -i 's/python-pironman==1.0.0 --hash=sha256:ee83c03936d62e56005069a2913ee267c7010c1229737f16591c9d06615643b1/python-pironman==1.1.0a1 --hash=sha256:cccec26a05e23d575b6fe6fe1cf92e616f9e4623e886bd63dd84ad941359c1e6/' "$lock"
+            sha256sum "$lock"
+            if [ "$group" != native-coverage ]; then
+              python -m venv "$RUNNER_TEMP/$group"
+              py="$RUNNER_TEMP/$group/bin/python"
+              "$py" -m pip install --require-hashes --only-binary=:all: -r "$lock"
+              "$py" -m pip check
+              "$py" -m pytest tests/test_optional_power_storage.py -q
+            fi
+          done
