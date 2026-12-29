@@ -43,8 +43,14 @@ def test_release_version_formats():
     for version in ("1.14.0", "1.15.0-alpha.1", "1.15.0-beta.2", "1.15.0-rc.3"):
         assert valid_release_version(version)
     for version in (
-        "1.15", "01.15.0", "1.15.0-alpha", "1.15.0-alpha.01",
-        "1.15.0-unknown.1", "1.15.0.1", "1.15.0\n", "１.15.0",
+        "1.15",
+        "01.15.0",
+        "1.15.0-alpha",
+        "1.15.0-alpha.01",
+        "1.15.0-unknown.1",
+        "1.15.0.1",
+        "1.15.0\n",
+        "１.15.0",
     ):
         assert not valid_release_version(version)
 
