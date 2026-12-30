@@ -4,6 +4,12 @@
 
 Bring your SunFounder Pironman hardware into Home Assistant and use the dashboards, alerts and automations you already know.
 
+[![Open in HACS / Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
+
+**Pironman 5** is included in the [HACS default catalog](https://github.com/hacs/default/pull/12242). Open the repository, download the integration and follow the setup guide. Compatible Pironman software and its local REST API are required.
+
+[Quick start](#quick-start--choose-your-home-assistant-installation) · [Check hardware compatibility](#hardware-compatibility-and-testing)
+
 - **Stay aware:** monitor temperatures, CPU, memory, storage and network activity.
 - **Stay prepared:** identify potential issues early with dashboards and alerts.
 - **Stay ahead:** respond proactively with automations for supported fans, RGB lighting and OLED displays.
@@ -20,11 +26,6 @@ Whether you monitor one Raspberry Pi or several devices, you can manage them fro
 [![Combined coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FChristophKomenda%2Fpironman5-homeassistant-container%2Fcoverage-badges%2Fbadges%2Fcoverage.json&cacheSeconds=300)](https://github.com/ChristophKomenda/pironman5-homeassistant-container/actions/workflows/python-quality.yml)
 [![License: MIT](https://img.shields.io/github/license/ChristophKomenda/pironman5-homeassistant-container)](LICENSE)
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5)](https://github.com/hacs/default/pull/12242)
-
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChristophKomenda&repository=pironman5-homeassistant-container&category=integration)
-
-**Ready to connect your Pironman?**
-Open the integration in HACS using the button above.
 
 [Install Pironman 5](#quick-start--choose-your-home-assistant-installation)
 · [Check compatibility](#hardware-compatibility-and-testing)
