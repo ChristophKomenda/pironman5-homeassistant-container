@@ -9,6 +9,7 @@ PLATFORMS = [
     "light",
     "number",
     "switch",
+    "text",
 ]
 
 
