@@ -709,6 +709,7 @@ async def verify_preview_controls():
                 entities[entity.key] = entity
     assert len(entities) == 9
     assert all(entity.entity_registry_enabled_default for entity in entities.values())
+    assert all(entity.name.endswith("(Experimental)") for entity in entities.values())
     coordinator.async_preview_write.assert_not_awaited()
     coordinator._async_verify_identity.assert_not_awaited()
     assert all(entity.available for entity in entities.values())

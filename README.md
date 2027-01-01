@@ -46,13 +46,15 @@ and automated coverage quality gates support maintainability.
 > Search for **Pironman 5** in HACS.
 > No custom repository URL is needed.
 
-## Extended hardware controls (alpha preview)
+## Extended hardware controls (experimental)
 
-The alpha preview exposes device controls for temperature display units,
+Version 1.15.0 is a stable integration release with experimental extensions.
+Experimental controls expose device temperature display units,
 RGB LED count, RGB matrix enable/effect/colors/brightness/speed and legacy OLED
 storage selection. Each entity requires explicit peripheral metadata, valid
-reported configuration and an available SDK command. Starting with alpha.3,
-newly discovered compatible controls are enabled by default. Existing entity
+reported configuration and an available SDK command. Newly discovered
+compatible controls are enabled by default and named `(Experimental)` in
+Home Assistant. Existing entity
 registry preferences are preserved: previously disabled controls (including
 those from alpha.2) can be enabled individually in Home Assistant. No hardware
 setting is changed during setup or discovery.
@@ -61,7 +63,9 @@ Matrix colors accept hexadecimal `#RRGGBB` values. LED count is bounded by the
 reported limits (or the current count as the maximum if no maximum is reported).
 OLED disk options are based on present whole disks; the vendor marks this route
 as deprecated. Device temperature-unit selection is separate from Home Assistant's
-sensor display preferences. Physical hardware validation is pending.
+sensor display preferences. Physical hardware validation of the controls,
+Ultra/PiPower 5 telemetry and new hardware variants is pending; stable release
+status does not certify these experimental features or additional models.
 
 ## Before you install
 

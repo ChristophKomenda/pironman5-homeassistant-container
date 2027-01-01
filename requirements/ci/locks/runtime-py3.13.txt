@@ -610,7 +610,7 @@ propcache==0.5.4 \
     # via
     #   aiohttp
     #   yarl
-python-pironman==1.1.0a2 --hash=sha256:19cf8a6dc6087360ccb64945c76a7e096b07182ac3569b6348094c10c9967abf
+python-pironman==1.1.0 --hash=sha256:e1682f8aa9640187fb72492e300f55d6f40f23355cda2a5a4bd9109c1827e64a
     # via -r requirements/ci/runtime.in
 yarl==1.25.1 \
     --hash=sha256:0136d640dfa9b0523853e411430a99f8a91eca85774c6420285a33b755bc6de3 \

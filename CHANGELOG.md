@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.15.0] - 2027-01-01
+
+- Stable integration release with stable python-pironman 1.1.0; retain existing secure, hash-pinned SDK adoption and identity/command validation.
+- Optional Ultra/PiPower 5 telemetry and nine extended hardware controls remain **experimental**. The new controls are explicitly labeled `(Experimental)` in Home Assistant and remain enabled by default only when discovered as compatible. Existing entity registry preferences and unique IDs remain unchanged.
+- No automatic hardware writes during setup or discovery. Physical hardware validation for the experimental extensions and new models is pending; no new model compatibility claim.
+
 ## [1.15.0-alpha.3] - 2027-01-01
 
 - Enable newly discovered compatible preview hardware controls by default.
