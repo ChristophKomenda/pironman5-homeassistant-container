@@ -53,8 +53,8 @@ Experimental controls expose device temperature display units,
 RGB LED count, RGB matrix enable/effect/colors/brightness/speed and legacy OLED
 storage selection. Each entity requires explicit peripheral metadata, valid
 reported configuration and an available SDK command. Newly discovered
-compatible controls are enabled by default and named `(Experimental)` in
-Home Assistant. Existing entity
+compatible controls are enabled by default and use their regular names in
+Home Assistant. Their experimental status is documented here. Existing entity
 registry preferences are preserved: previously disabled controls (including
 those from alpha.2) can be enabled individually in Home Assistant. No hardware
 setting is changed during setup or discovery.
