@@ -679,7 +679,7 @@ async def verify_diagnostics():
 
 
 async def verify_preview_controls():
-    """Validate opt-in entities, exact SDK dispatch and unsupported hardware."""
+    """Validate default-enabled entities, exact SDK dispatch and capability gates."""
     config = {
         "temperature_unit": "C",
         "rgb_led_count": 12,
@@ -708,7 +708,9 @@ async def verify_preview_controls():
             if "_preview_" in entity.unique_id:
                 entities[entity.key] = entity
     assert len(entities) == 9
-    assert all(not entity.entity_registry_enabled_default for entity in entities.values())
+    assert all(entity.entity_registry_enabled_default for entity in entities.values())
+    coordinator.async_preview_write.assert_not_awaited()
+    coordinator._async_verify_identity.assert_not_awaited()
     assert all(entity.available for entity in entities.values())
     assert entities["temperature_unit"].options == ["C", "F"]
     assert entities["temperature_unit"].current_option == "C"
@@ -807,6 +809,18 @@ async def verify_preview_controls():
     add = MagicMock()
     await text.async_setup_entry(MagicMock(), make_entry(coordinator), add)
     assert [entity.key for entity in add.call_args.args[0]] == ["rgb_matrix_color2"]
+
+    coordinator.peripherals = frozenset({"temperature_unit"})
+    discovered = []
+    for module in (select, number, switch, text):
+        add = MagicMock()
+        await module.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+        discovered.extend(
+            entity.key
+            for entity in add.call_args.args[0]
+            if "_preview_" in entity.unique_id
+        )
+    assert discovered == ["temperature_unit"]
 
     coordinator.peripherals = None
     assert not entities["rgb_matrix_enable"].available
