@@ -1,4 +1,4 @@
-"""Opt-in native Home Assistant entities for preview hardware writes."""
+"""Native Home Assistant entities for preview hardware writes."""
 
 from typing import Any
 
@@ -26,7 +26,7 @@ class PironmanPreviewEntity(PironmanEntity):
 
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_entity_registry_enabled_default = False
+    _attr_entity_registry_enabled_default = True
 
     def __init__(
         self,
