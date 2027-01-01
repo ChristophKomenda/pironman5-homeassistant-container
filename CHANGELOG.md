@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0-alpha.3] - 2027-01-01
+
+- Enable newly discovered compatible preview hardware controls by default.
+- Preserve existing entity registry preferences and stable entity IDs; previously disabled controls remain disabled until enabled by the user.
+- Keep capability, configuration, SDK command, identity and write validation checks unchanged. No automatic hardware writes during setup or discovery.
+- Extend native platform checks for default activation, capability isolation and setup without writes. Physical hardware validation remains pending.
+
 ## [1.15.0-alpha.2] - 2027-01-01
 
 - Adopt python-pironman 1.1.0a2 through the existing hash-locked dependency boundary.
