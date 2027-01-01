@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "passed": true,
-  "commit": "f7afbd98b82c7ac5ed1bcbeeb895d3e758069111",
-  "workflow_run": "52773760710",
+  "commit": "b2f8cb50a6ef57ebf6dc3d6922947417eac183a3",
+  "workflow_run": "53140790077",
   "baseline": {
     "pull_request": 52,
     "workflow_run": 47185741252,
@@ -12,42 +12,42 @@
     {
       "scope": "combined",
       "metric": "statement",
-      "measured": 99.45122,
+      "measured": 99.501937,
       "minimum": 99.4,
       "passed": true
     },
     {
       "scope": "combined",
       "metric": "branch",
-      "measured": 97.849462,
+      "measured": 97.979798,
       "minimum": 97.7,
       "passed": true
     },
     {
       "scope": "combined",
       "metric": "combined",
-      "measured": 99.044586,
+      "measured": 99.125364,
       "minimum": 99.0,
       "passed": true
     },
     {
       "scope": "integration",
       "metric": "statement",
-      "measured": 99.445983,
+      "measured": 99.503414,
       "minimum": 99.4,
       "passed": true
     },
     {
       "scope": "integration",
       "metric": "branch",
-      "measured": 98.140496,
+      "measured": 98.269231,
       "minimum": 98.0,
       "passed": true
     },
     {
       "scope": "integration",
       "metric": "combined",
-      "measured": 99.118257,
+      "measured": 99.202252,
       "minimum": 99.0,
       "passed": true
     },
