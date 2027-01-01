@@ -17,6 +17,7 @@ from .const import API_PATH, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .identity import CONF_DEVICE_IDENTITY, identity_matches
 from .models import AUTO, CONF_MODEL, MODEL_NAMES, resolve_model
 from .network import extract_ip_addresses
+from .preview_controls import CONTROLS, current_value, normalize_value
 from .storage_cleanup import StorageCleanupTracker
 
 _LOGGER = logging.getLogger(__name__)
@@ -73,6 +74,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             timeout=5,
         )
         self.device_info_data: dict[str, Any] = {}
+        self.preview_config: dict[str, Any] = {}
         self.peripherals: frozenset[str] | None = None
         self.model_key: str | None = None
         self.model_source = "unknown"
@@ -189,6 +191,7 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if self.supports("storage")
                 else frozenset()
             )
+            self.preview_config = dict(config)
             return merged
         except Exception as err:
             raise UpdateFailed(
@@ -252,3 +255,26 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return result
         except Exception as err:
             raise UpdateFailed(f"Pironman API request failed: {err}") from err
+
+    async def async_preview_write(self, key: str, value: str | int | bool) -> None:
+        """Use explicit SDK methods only after checking current device evidence."""
+        try:
+            if (
+                not self.last_update_success
+                or key not in CONTROLS
+                or current_value(
+                    key, self.preview_config, self.peripherals, self.storage_devices
+                ) is None
+            ):
+                raise ValueError("Unsupported or unavailable preview control")
+            normalized = normalize_value(
+                key, value, self.preview_config, self.storage_devices
+            )
+            if normalized is None:
+                raise ValueError("Invalid preview control value")
+            await self._async_verify_identity()
+            method = getattr(self.client, CONTROLS[key].method)
+            await method(normalized)
+            await self.async_request_refresh()
+        except Exception as err:
+            raise UpdateFailed(f"Pironman preview request failed: {err}") from err
