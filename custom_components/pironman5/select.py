@@ -5,6 +5,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import PironmanConfigEntry, PironmanCoordinator
 from .entity import PironmanEntity
 from .oled import PironmanOLED
+from .preview_entities import PironmanPreviewSelect, preview_keys
 
 FAN_MODES = {
     "Always On": 0,
@@ -67,6 +68,10 @@ async def async_setup_entry(
             ]
         )
 
+    entities.extend(
+        PironmanPreviewSelect(coordinator, entry.entry_id, key)
+        for key in preview_keys(coordinator, "select")
+    )
     async_add_entities(entities)
 
 
