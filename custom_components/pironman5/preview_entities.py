@@ -40,7 +40,7 @@ class PironmanPreviewEntity(PironmanEntity):
         self._attr_unique_id = f"{entry_id}_preview_{key}"
 
     @property
-    def value(self) -> str | int | bool | None:
+    def _preview_value(self) -> str | int | bool | None:
         return current_value(
             self.key,
             self.coordinator.preview_config,
@@ -50,7 +50,7 @@ class PironmanPreviewEntity(PironmanEntity):
 
     @property
     def available(self) -> bool:
-        return super().available and self.value is not None
+        return super().available and self._preview_value is not None
 
     async def async_apply(self, value: object) -> None:
         """Reject unavailable controls and invalid commands before I/O."""
@@ -74,7 +74,7 @@ class PironmanPreviewSelect(PironmanPreviewEntity, SelectEntity):
 
     @property
     def current_option(self) -> str | None:
-        value = self.value
+        value = self._preview_value
         return value if isinstance(value, str) else None
 
     async def async_select_option(self, option: str) -> None:
@@ -97,7 +97,7 @@ class PironmanPreviewNumber(PironmanPreviewEntity, NumberEntity):
 
     @property
     def native_value(self) -> float | None:
-        value = self.value
+        value = self._preview_value
         return float(value) if type(value) is int else None
 
     @property
@@ -113,7 +113,7 @@ class PironmanPreviewNumber(PironmanPreviewEntity, NumberEntity):
 class PironmanPreviewSwitch(PironmanPreviewEntity, SwitchEntity):
     @property
     def is_on(self) -> bool | None:
-        value = self.value
+        value = self._preview_value
         return value if isinstance(value, bool) else None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
@@ -130,7 +130,7 @@ class PironmanPreviewText(PironmanPreviewEntity, TextEntity):
 
     @property
     def native_value(self) -> str | None:
-        value = self.value
+        value = self._preview_value
         return value if isinstance(value, str) else None
 
     async def async_set_value(self, value: str) -> None:
