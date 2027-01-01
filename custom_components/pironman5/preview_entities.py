@@ -36,7 +36,7 @@ class PironmanPreviewEntity(PironmanEntity):
     ) -> None:
         super().__init__(coordinator)
         self.key = key
-        self._attr_name = f"{CONTROLS[key].name} (Experimental)"
+        self._attr_name = CONTROLS[key].name
         self._attr_unique_id = f"{entry_id}_preview_{key}"
 
     @property
