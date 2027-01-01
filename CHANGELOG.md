@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0-alpha.2] - 2027-01-01
+
+- Adopt python-pironman 1.1.0a2 through the existing hash-locked dependency boundary.
+- Add nine opt-in hardware controls for temperature units, RGB LED count, RGB matrix and legacy OLED disk selection.
+- Require reported peripheral capabilities and valid configuration; no automatic hardware writes.
+- Keep preview entities disabled by default; physical hardware validation remains pending.
+
 ## [1.15.0-alpha.1] - 2026-12-29
 
 ### SDK and synthetic hardware validation
