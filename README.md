@@ -48,11 +48,14 @@ and automated coverage quality gates support maintainability.
 
 ## Extended hardware controls (alpha preview)
 
-The next alpha adds opt-in device controls for temperature display units,
+The alpha preview exposes device controls for temperature display units,
 RGB LED count, RGB matrix enable/effect/colors/brightness/speed and legacy OLED
-storage selection. Each entity requires explicit peripheral metadata and valid
-reported configuration. Enable individual preview entities in the Home Assistant
-entity registry; no setting is changed during setup or discovery.
+storage selection. Each entity requires explicit peripheral metadata, valid
+reported configuration and an available SDK command. Starting with alpha.3,
+newly discovered compatible controls are enabled by default. Existing entity
+registry preferences are preserved: previously disabled controls (including
+those from alpha.2) can be enabled individually in Home Assistant. No hardware
+setting is changed during setup or discovery.
 
 Matrix colors accept hexadecimal `#RRGGBB` values. LED count is bounded by the
 reported limits (or the current count as the maximum if no maximum is reported).
