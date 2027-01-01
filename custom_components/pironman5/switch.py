@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import PironmanConfigEntry, PironmanCoordinator
 from .entity import PironmanEntity
 from .oled import PironmanOLED
+from .preview_entities import PironmanPreviewSwitch, preview_keys
 
 
 async def async_setup_entry(
@@ -17,13 +18,20 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    entities: list[SwitchEntity] = []
     if coordinator.supports("oled"):
-        async_add_entities(
+        entities.extend(
             [
                 PironmanOLEDEnabledSwitch(coordinator, entry.entry_id),
                 PironmanOLEDAlwaysOnSwitch(coordinator, entry.entry_id),
             ]
         )
+    entities.extend(
+        PironmanPreviewSwitch(coordinator, entry.entry_id, key)
+        for key in preview_keys(coordinator, "switch")
+    )
+    if entities:
+        async_add_entities(entities)
 
 
 class PironmanOLEDEnabledSwitch(PironmanEntity, SwitchEntity):
