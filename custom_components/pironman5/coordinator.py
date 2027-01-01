@@ -264,7 +264,8 @@ class PironmanCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 or key not in CONTROLS
                 or current_value(
                     key, self.preview_config, self.peripherals, self.storage_devices
-                ) is None
+                )
+                is None
             ):
                 raise ValueError("Unsupported or unavailable preview control")
             normalized = normalize_value(
