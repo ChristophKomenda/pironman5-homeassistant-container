@@ -776,6 +776,38 @@ async def verify_preview_controls():
     else:
         raise AssertionError("SDK error was swallowed")
 
+    coordinator.client.async_set_rgb_matrix_enabled.reset_mock()
+    for key, value in (("rgb_matrix_enable", 1), ("unknown", True)):
+        try:
+            await PironmanCoordinator.async_preview_write(coordinator, key, value)
+        except UpdateFailed:
+            pass
+        else:
+            raise AssertionError("Invalid coordinator command was accepted")
+    coordinator.client.async_set_rgb_matrix_enabled.assert_not_awaited()
+
+    coordinator.last_update_success = False
+    try:
+        await PironmanCoordinator.async_preview_write(
+            coordinator, "rgb_matrix_enable", True
+        )
+    except UpdateFailed:
+        pass
+    else:
+        raise AssertionError("A stale configuration was accepted")
+    coordinator.last_update_success = True
+
+    coordinator.preview_config = None
+    add = MagicMock()
+    await text.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+    add.assert_called_once_with([])
+    coordinator.preview_config = config
+
+    coordinator.client.async_set_rgb_matrix_color = None
+    add = MagicMock()
+    await text.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+    assert [entity.key for entity in add.call_args.args[0]] == ["rgb_matrix_color2"]
+
     coordinator.peripherals = None
     assert not entities["rgb_matrix_enable"].available
     assert entities["rgb_matrix_enable"].is_on is None
