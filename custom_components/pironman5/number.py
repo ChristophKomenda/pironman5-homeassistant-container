@@ -8,6 +8,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import PironmanConfigEntry, PironmanCoordinator
 from .entity import PironmanEntity
 from .oled import PironmanOLED
+from .preview_entities import PironmanPreviewNumber, preview_keys
 
 
 async def async_setup_entry(
@@ -25,6 +26,10 @@ async def async_setup_entry(
     if coordinator.supports("oled"):
         entities.append(PironmanOLEDSleepTimeout(coordinator, entry.entry_id))
 
+    entities.extend(
+        PironmanPreviewNumber(coordinator, entry.entry_id, key)
+        for key in preview_keys(coordinator, "number")
+    )
     async_add_entities(entities)
 
 

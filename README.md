@@ -46,6 +46,20 @@ and automated coverage quality gates support maintainability.
 > Search for **Pironman 5** in HACS.
 > No custom repository URL is needed.
 
+## Extended hardware controls (alpha preview)
+
+The next alpha adds opt-in device controls for temperature display units,
+RGB LED count, RGB matrix enable/effect/colors/brightness/speed and legacy OLED
+storage selection. Each entity requires explicit peripheral metadata and valid
+reported configuration. Enable individual preview entities in the Home Assistant
+entity registry; no setting is changed during setup or discovery.
+
+Matrix colors accept hexadecimal `#RRGGBB` values. LED count is bounded by the
+reported limits (or the current count as the maximum if no maximum is reported).
+OLED disk options are based on present whole disks; the vendor marks this route
+as deprecated. Device temperature-unit selection is separate from Home Assistant's
+sensor display preferences. Physical hardware validation is pending.
+
 ## Before you install
 
 Check these four requirements before getting started.

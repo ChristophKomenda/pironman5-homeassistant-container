@@ -11,7 +11,11 @@ from custom_components.pironman5 import (
     number,
     select,
     switch,
+    text,
 )
+from custom_components.pironman5.coordinator import PironmanCoordinator
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.update_coordinator import UpdateFailed
 from custom_components.pironman5.oled import PironmanOLED
 
 
@@ -22,6 +26,10 @@ def make_coordinator(data=None, capabilities=()):
         lambda capability: capability in capabilities
     )
     coordinator.last_update_success = True
+    coordinator.preview_config = {}
+    coordinator.peripherals = frozenset(capabilities)
+    coordinator.storage_devices = frozenset()
+    coordinator.async_preview_write = AsyncMock()
     coordinator.post = AsyncMock(return_value={"status": True})
     coordinator.async_request_refresh = AsyncMock()
     coordinator.device_info = {
@@ -670,6 +678,161 @@ async def verify_diagnostics():
     assert result["last_update_success"] is False
 
 
+async def verify_preview_controls():
+    """Validate opt-in entities, exact SDK dispatch and unsupported hardware."""
+    config = {
+        "temperature_unit": "C",
+        "rgb_led_count": 12,
+        "rgb_led_count_min": 4,
+        "rgb_led_count_max": 16,
+        "rgb_matrix_enable": False,
+        "rgb_matrix_style": "rainbow",
+        "rgb_matrix_color": "#ABCDEF",
+        "rgb_matrix_color2": "#123456",
+        "rgb_matrix_brightness": 40,
+        "rgb_matrix_speed": 25,
+        "oled_disk": None,
+    }
+    coordinator = make_coordinator(
+        capabilities=("temperature_unit", "ws2812", "rgb_matrix", "oled")
+    )
+    coordinator.preview_config = config
+    coordinator.storage_devices = frozenset({"nvme0n1"})
+    coordinator.client = MagicMock()
+    coordinator._async_verify_identity = AsyncMock()
+    entities = {}
+    for module in (select, number, switch, text):
+        add = MagicMock()
+        await module.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+        for entity in add.call_args.args[0]:
+            if "_preview_" in entity.unique_id:
+                entities[entity.key] = entity
+    assert len(entities) == 9
+    assert all(not entity.entity_registry_enabled_default for entity in entities.values())
+    assert all(entity.available for entity in entities.values())
+    assert entities["temperature_unit"].options == ["C", "F"]
+    assert entities["temperature_unit"].current_option == "C"
+    assert entities["oled_disk"].current_option == "total"
+    assert entities["oled_disk"].options == ["total", "/dev/nvme0n1"]
+    assert len(entities["rgb_matrix_style"].options) == 8
+    assert entities["rgb_matrix_style"].current_option == "rainbow"
+    assert entities["rgb_led_count"].native_min_value == 4
+    assert entities["rgb_led_count"].native_max_value == 16
+    assert entities["rgb_led_count"].native_value == 12
+    assert entities["rgb_led_count"].native_unit_of_measurement is None
+    assert entities["rgb_matrix_speed"].native_unit_of_measurement == "%"
+    assert entities["rgb_matrix_brightness"].native_value == 40
+    assert entities["rgb_matrix_enable"].is_on is False
+    assert entities["rgb_matrix_color"].native_value == "#abcdef"
+
+    for key, action, value, normalized in (
+        ("temperature_unit", "async_select_option", "F", "F"),
+        ("oled_disk", "async_select_option", "/dev/nvme0n1", "/dev/nvme0n1"),
+        ("rgb_matrix_style", "async_select_option", "dual_spin", "dual_spin"),
+        ("rgb_led_count", "async_set_native_value", 8.0, 8),
+        ("rgb_matrix_brightness", "async_set_native_value", 100.0, 100),
+        ("rgb_matrix_speed", "async_set_native_value", 0.0, 0),
+        ("rgb_matrix_color", "async_set_value", "#AABBCC", "#aabbcc"),
+        ("rgb_matrix_color2", "async_set_value", "#112233", "#112233"),
+    ):
+        await getattr(entities[key], action)(value)
+        coordinator.async_preview_write.assert_awaited_with(key, normalized)
+
+    await entities["rgb_matrix_enable"].async_turn_on()
+    coordinator.async_preview_write.assert_awaited_with("rgb_matrix_enable", True)
+    await entities["rgb_matrix_enable"].async_turn_off()
+    coordinator.async_preview_write.assert_awaited_with("rgb_matrix_enable", False)
+
+    coordinator.async_preview_write.reset_mock()
+    for key, action, value in (
+        ("rgb_led_count", "async_set_native_value", 17.0),
+        ("rgb_matrix_brightness", "async_set_native_value", 2.5),
+        ("rgb_matrix_color", "async_set_value", "#bad"),
+        ("oled_disk", "async_select_option", "/dev/sdz"),
+    ):
+        try:
+            await getattr(entities[key], action)(value)
+        except HomeAssistantError:
+            pass
+        else:
+            raise AssertionError("Invalid preview value was accepted")
+    coordinator.async_preview_write.assert_not_awaited()
+
+    coordinator.client.async_set_rgb_matrix_enabled = AsyncMock()
+    await PironmanCoordinator.async_preview_write(
+        coordinator, "rgb_matrix_enable", True
+    )
+    coordinator._async_verify_identity.assert_awaited_once()
+    coordinator.client.async_set_rgb_matrix_enabled.assert_awaited_once_with(True)
+    coordinator.async_request_refresh.assert_awaited_once()
+    coordinator.client.async_set_rgb_matrix_enabled.reset_mock()
+    coordinator.client.async_set_rgb_matrix_enabled.side_effect = RuntimeError("offline")
+    try:
+        await PironmanCoordinator.async_preview_write(
+            coordinator, "rgb_matrix_enable", True
+        )
+    except UpdateFailed:
+        pass
+    else:
+        raise AssertionError("SDK error was swallowed")
+
+    coordinator.client.async_set_rgb_matrix_enabled.reset_mock()
+    for key, value in (("rgb_matrix_enable", 1), ("unknown", True)):
+        try:
+            await PironmanCoordinator.async_preview_write(coordinator, key, value)
+        except UpdateFailed:
+            pass
+        else:
+            raise AssertionError("Invalid coordinator command was accepted")
+    coordinator.client.async_set_rgb_matrix_enabled.assert_not_awaited()
+
+    coordinator.last_update_success = False
+    try:
+        await PironmanCoordinator.async_preview_write(
+            coordinator, "rgb_matrix_enable", True
+        )
+    except UpdateFailed:
+        pass
+    else:
+        raise AssertionError("A stale configuration was accepted")
+    coordinator.last_update_success = True
+
+    coordinator.preview_config = None
+    add = MagicMock()
+    await text.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+    add.assert_called_once_with([])
+    coordinator.preview_config = config
+
+    coordinator.client.async_set_rgb_matrix_color = None
+    add = MagicMock()
+    await text.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+    assert [entity.key for entity in add.call_args.args[0]] == ["rgb_matrix_color2"]
+
+    coordinator.peripherals = None
+    assert not entities["rgb_matrix_enable"].available
+    assert entities["rgb_matrix_enable"].is_on is None
+    assert entities["rgb_matrix_color"].native_value is None
+    assert entities["rgb_matrix_style"].current_option is None
+    assert entities["rgb_matrix_speed"].native_value is None
+    try:
+        await entities["rgb_matrix_enable"].async_turn_on()
+    except HomeAssistantError:
+        pass
+    else:
+        raise AssertionError("Unavailable preview control was writable")
+    try:
+        await PironmanCoordinator.async_preview_write(
+            coordinator, "rgb_matrix_enable", True
+        )
+    except UpdateFailed:
+        pass
+    else:
+        raise AssertionError("Unknown capabilities were accepted")
+    add = MagicMock()
+    await text.async_setup_entry(MagicMock(), make_entry(coordinator), add)
+    add.assert_called_once_with([])
+
+
 async def main():
     checks = (
         verify_platform_setup,
@@ -680,6 +843,7 @@ async def main():
         verify_oled_validation,
         verify_binary_sensors,
         verify_diagnostics,
+        verify_preview_controls,
     )
 
     for check in checks:

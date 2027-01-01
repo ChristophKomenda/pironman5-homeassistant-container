@@ -2524,7 +2524,7 @@ python-dateutil==2.9.0.post0 \
     --hash=sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3 \
     --hash=sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427
     # via botocore
-python-pironman==1.1.0a1 --hash=sha256:cccec26a05e23d575b6fe6fe1cf92e616f9e4623e886bd63dd84ad941359c1e6
+python-pironman==1.1.0a2 --hash=sha256:19cf8a6dc6087360ccb64945c76a7e096b07182ac3569b6348094c10c9967abf
     # via -r requirements/ci/typing.in
 python-slugify==9.1.3 \
     --hash=sha256:90e997f2e0987239ce95e12f700086eb18e1d1d3ee22624fbbdbd095afca42b6 \
